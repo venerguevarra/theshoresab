@@ -18,9 +18,12 @@ export default function App() {
         <Text className={styles.status}>New website coming soon</Text>
       </div>
       <div className={styles.landscape} aria-hidden="true" />
-      <Text component="footer" size="sm" className={styles.footer}>
-        © {new Date().getFullYear()} Richland Developments AB LTD. All rights reserved.
-      </Text>
+      <footer className={styles.footer}>
+        <Text size="sm">© {new Date().getFullYear()} Richland Developments AB LTD. All rights reserved.</Text>
+        <Text component="address" size="sm" className={styles.address}>
+          20612 98th Ave. NW, Edmonton, Alberta T5T 4V9
+        </Text>
+      </footer>
     </main>
   );
 }

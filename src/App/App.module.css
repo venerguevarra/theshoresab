@@ -69,6 +69,11 @@
   padding: .85rem 1rem;
 }
 
+.address {
+  font-style: normal;
+  margin-top: .25rem;
+}
+
 @media (max-width: 42rem) {
   .title em { display: block; white-space: nowrap; }
   .landscape { background-position: 64% center; }
