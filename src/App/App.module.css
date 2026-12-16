@@ -1,0 +1,46 @@
+.page {
+  --ink: #123f43;
+  --sky: #fffdf6;
+  --horizon: #ffddb4;
+  --mantine-color-bright: var(--ink);
+  color: var(--ink);
+  background: linear-gradient(var(--sky) 32%, var(--horizon) 76%);
+  text-align: center;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  padding-top: 7svh;
+  position: relative;
+}
+
+.brand {
+  font-weight: 700;
+  letter-spacing: .26em;
+  text-indent: .26em;
+}
+
+.title {
+  margin: max(3rem, 13svh) 1rem 9svh;
+  font-size: clamp(2rem, 5.2vw, 5.5rem);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -.035em;
+  color: var(--mantine-color-bright);
+}
+
+.landscape {
+  flex: 1 0 max(45svh, 15rem);
+  background: url('/lake.svg') center bottom / max(100%, 135svh, 45rem) 100% no-repeat;
+}
+
+@media (max-width: 42rem) {
+  .title { font-size: 8.8vw; }
+}
+
+:global([data-mantine-color-scheme="dark"]) .page {
+  --ink: #fff5df;
+  --sky: #102f3b;
+  --horizon: #47787b;
+
+  .landscape { filter: brightness(.72); }
+}
