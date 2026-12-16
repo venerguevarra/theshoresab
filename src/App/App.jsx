@@ -19,7 +19,7 @@ export default function App() {
       </div>
       <div className={styles.landscape} aria-hidden="true" />
       <Text component="footer" size="sm" className={styles.footer}>
-        © {new Date().getFullYear()} The Shores at Lake Isle. All rights reserved.
+        © {new Date().getFullYear()} Richland Developments AB LTD. All rights reserved.
       </Text>
     </main>
   );
