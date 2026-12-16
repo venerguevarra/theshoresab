@@ -4,11 +4,23 @@ import styles from './App.module.css';
 export default function App() {
   return (
     <main className={styles.page}>
-      <Text component="header" className={styles.brand} size="sm">THE SHORES AB</Text>
-      <Title order={1} className={styles.title}>
-        Under <em>construction</em>
-      </Title>
+      <header className={styles.brand}>
+        <img src="/download.png" alt="" width="240" height="202" />
+        <div>
+          <Text className={styles.name}>THE SHORES</Text>
+          <Text className={styles.location}>AT LAKE ISLE</Text>
+        </div>
+      </header>
+      <div className={styles.intro}>
+        <Title order={1} className={styles.title}>
+          Make room for <em>more lake days.</em>
+        </Title>
+        <Text className={styles.status}>New website coming soon</Text>
+      </div>
       <div className={styles.landscape} aria-hidden="true" />
+      <Text component="footer" size="sm" className={styles.footer}>
+        © {new Date().getFullYear()} The Shores at Lake Isle. All rights reserved.
+      </Text>
     </main>
   );
 }

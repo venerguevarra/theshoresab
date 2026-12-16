@@ -5,4 +5,4 @@
 - Run the Mantine UI checker and review desktop and mobile previews in light and dark mode after UI changes.
 - Use pnpm and verify production builds with pnpm build.
 - Keep the design minimalist with short copy, light typography and generous whitespace.
-- Keep the site name as text only. Do not add a logo or branded favicon.
+- Use the supplied download.png logo with The Shores at Lake Isle text on white. Keep the favicon unbranded.

@@ -8,8 +8,14 @@ try {
       const page = await browser.newPage({ colorScheme, viewport: { width, height } });
       page.on('pageerror', console.error);
       await page.goto('http://127.0.0.1:4173/');
-      await page.getByRole('heading', { name: 'Under construction' }).waitFor({ timeout: 3000 });
+      await page.getByRole('heading', { name: 'Make room for more lake days.' }).waitFor({ timeout: 3000 });
+      await page.getByText('New website coming soon', { exact: true }).waitFor({ timeout: 3000 });
+      assert.match(await page.locator('footer').innerText(), new RegExp(`© ${new Date().getFullYear()} The Shores at Lake Isle`));
       await page.evaluate(() => document.fonts.ready);
+      assert.deepEqual(await page.locator('main').evaluate((el) => {
+        const style = getComputedStyle(el);
+        return [style.backgroundColor, style.backgroundImage];
+      }), ['rgb(255, 255, 255)', 'none']);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
       await page.screenshot({ path: `screenshots/${colorScheme}-${width}.png`, fullPage: true });
       await page.close();
