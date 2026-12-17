@@ -32,7 +32,9 @@ try {
         'The Shores at a glance', 'The long-term vision', 'Explore Phase 1A', 'Planning a visit?',
       ]);
       const facts = page.getByRole('region', { name: 'The Shores at a glance' });
-      assert.deepEqual(await facts.locator('dd').allTextContents(), ['77', '58.6 acres', '36%+']);
+      assert.deepEqual(await facts.locator('dd').allTextContents(), ['77', '261', '58.6 acres', '36%+', '45–55 min']);
+      await facts.getByText('Proposed future units', { exact: true }).waitFor();
+      await facts.getByText('West of Edmonton (estimated)', { exact: true }).waitFor();
       for (const selector of ['dd', 'dt']) {
         const edges = await facts.locator(selector).evaluateAll((items, narrow) => items.map((item) => {
           const box = item.getBoundingClientRect();

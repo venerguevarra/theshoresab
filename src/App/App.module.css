@@ -244,6 +244,13 @@
   color: #e2ebf4;
 }
 
+@media (min-width: 68rem) {
+  .facts {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    column-gap: 1.5rem;
+  }
+}
+
 .overview {
   padding-block: clamp(2rem, 5vw, 4rem);
 }
@@ -539,7 +546,7 @@
   }
 
   .facts > div {
-    grid-template-columns: 7rem 1fr;
+    grid-template-columns: 7.5rem 1fr;
     grid-template-rows: auto;
     align-items: baseline;
     gap: .75rem;
