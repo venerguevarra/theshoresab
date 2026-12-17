@@ -22,6 +22,7 @@
 - **Photo filenames.** Use descriptive lowercase words separated by hyphens, with the exported pixel width before the extension, such as `lake-isle-sunset-640.jpg` and `lake-isle-sunset-1280.jpg`.
 - **Branding.** The header uses `download.png` and wordmark outlines from `Logo Files/SVG Vector/5/5_9.svg` in the branding kit.
 - **Before launch.** Add a usable Phase 1A map and verified inventory when available, connect a working inquiry channel, and verify HTTPS on the custom domain.
+- **Contact configuration.** Set the public build variables `VITE_CONTACT_EMAIL` and `VITE_CONTACT_PHONE` to the approved display values. Set `VITE_INQUIRY_ENDPOINT` to an approved HTTPS endpoint that accepts a cross-origin multipart POST and returns JSON on success, or HTTP 204. These values are public. Configure delivery, spam protection, and validation with the receiving provider. The active team-preview workflow needs the same variables on its preview build step if the team should test real delivery.
 
 ## Decision log
 
@@ -58,3 +59,4 @@
 - **2026-12-17** — Reworked the closing cards with real photographs: an aerial view for Phase 1A and a Lake Isle sunset for visit inquiries. Shortened the copy and used the navy and gold treatment on the Phase 1A card to distinguish the primary action.
 - **2026-12-17** — At the owner’s request, led the Home vision copy with the proposed phases east of Phase 1A. Confirmed the direction using the north arrow and phase legend on `Whole site 2025.pdf`.
 - **2026-12-17** — Matched the Home cards with navy backgrounds and white text. The lot details action is gold and the contact action uses the same white outline as the hero’s vision link.
+- **2026-12-17** — Added field-level inquiry validation, focus on the first invalid field, submission feedback and retry, and configurable email and phone links. The form can send once an HTTPS endpoint is configured. Without one, it keeps draft preview mode. Public contact links appear when approved values are supplied.

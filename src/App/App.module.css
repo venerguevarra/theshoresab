@@ -620,6 +620,27 @@
   color: white;
 }
 
+.form .inquiryInput[aria-invalid='true'] {
+  border-color: #ffb4ab;
+}
+
+.form .inquiryError {
+  color: #ffb4ab;
+}
+
+.contactOptions {
+  display: grid;
+  justify-items: start;
+  gap: .5rem;
+  font-style: normal;
+}
+
+.contactOptions a {
+  color: var(--light-gold);
+  overflow-wrap: anywhere;
+  text-underline-offset: .2em;
+}
+
 .form .inquiryInput:focus,
 .splitPanel .primaryAction:focus-visible {
   outline: 2px solid var(--light-gold);

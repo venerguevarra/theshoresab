@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Button, Modal, Paper, ScrollArea, Text, Textarea, TextInput, Title } from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
+import { contactEmail, contactPhone, inquiryEndpoint, inquiryLimits, sendInquiry, validateInquiry } from './inquiry.js';
 import styles from './App.module.css';
 
 const publicBase = import.meta.env.BASE_URL;
@@ -407,17 +408,70 @@ function Lots() {
 
 function Contact() {
   const [inquiry, setInquiry] = useState(null);
+  const [errors, setErrors] = useState({});
+  const [submission, setSubmission] = useState(null);
+  const [sending, setSending] = useState(false);
+  const submissionInProgress = useRef(false);
 
-  function previewInquiry(event) {
+  async function submitInquiry(event) {
     event.preventDefault();
-    const values = new FormData(event.currentTarget);
-    setInquiry({
-      name: values.get('name'),
-      email: values.get('email'),
-      phone: values.get('phone').trim(),
-      lotOrPhase: values.get('lot-or-phase').trim(),
-      message: values.get('message'),
+    if (submissionInProgress.current) return;
+
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    const values = Object.fromEntries(Object.keys(inquiryLimits).map((name) => [name, data.get(name).trim()]));
+    const fieldErrors = validateInquiry(values);
+    setErrors(fieldErrors);
+    setSubmission(null);
+    setInquiry(null);
+
+    const firstError = Array.from(form.elements).find(({ name }) => fieldErrors[name]);
+    if (firstError) {
+      requestAnimationFrame(() => firstError.focus());
+      return;
+    }
+
+    if (!inquiryEndpoint) {
+      setInquiry(values);
+      return;
+    }
+
+    Object.entries(values).forEach(([name, value]) => {
+      data.set(name, value);
     });
+    submissionInProgress.current = true;
+    setSending(true);
+    try {
+      const error = await sendInquiry(data);
+      if (error) setSubmission({ error });
+      else {
+        form.reset();
+        setSubmission({ success: true });
+      }
+    } catch {
+      setSubmission({ error: 'We couldn’t confirm delivery. Please try again.' });
+    } finally {
+      submissionInProgress.current = false;
+      setSending(false);
+    }
+  }
+
+  function handleInquiryChange(event) {
+    const { name } = event.target;
+    if (errors[name]) setErrors((current) => ({ ...current, [name]: undefined }));
+    setInquiry(null);
+    setSubmission(null);
+  }
+
+  function fieldProps(name) {
+    return {
+      name,
+      maxLength: inquiryLimits[name],
+      classNames: inquiryFieldStyles,
+      size: 'md',
+      error: errors[name],
+      readOnly: sending,
+    };
   }
 
   return (
@@ -427,16 +481,32 @@ function Contact() {
         <Text className={styles.lead}>
           Tell us which lot or phase interests you, or ask about visiting The Shores.
         </Text>
+        {(contactEmail || contactPhone) && (
+          <address className={styles.contactOptions}>
+            {contactEmail && <a href={`mailto:${contactEmail}`}>{contactEmail}</a>}
+            {contactPhone && <a href={`tel:${contactPhone.replace(/[^\d+]/gu, '')}`}>{contactPhone}</a>}
+          </address>
+        )}
       </section>
-      <form className={styles.form} aria-describedby="inquiry-note" onSubmit={previewInquiry} onChange={() => setInquiry(null)}>
-        <TextInput name="name" label="Name" autoComplete="name" classNames={inquiryFieldStyles} required size="md" />
-        <TextInput name="email" type="email" label="Email" autoComplete="email" classNames={inquiryFieldStyles} required size="md" />
-        <TextInput name="phone" type="tel" label="Phone" autoComplete="tel" classNames={inquiryFieldStyles} size="md" />
-        <TextInput name="lot-or-phase" label="Unit or phase of interest" classNames={inquiryFieldStyles} size="md" />
-        <Textarea name="message" label="Message" classNames={inquiryFieldStyles} required rows={4} size="md" />
+      <form
+        className={styles.form}
+        aria-describedby={inquiryEndpoint ? undefined : 'inquiry-note'}
+        noValidate
+        onSubmit={submitInquiry}
+        onChange={handleInquiryChange}
+      >
+        <TextInput {...fieldProps('name')} label="Name" autoComplete="name" required />
+        <TextInput {...fieldProps('email')} type="email" label="Email" autoComplete="email" required />
+        <TextInput {...fieldProps('phone')} type="tel" label="Phone" autoComplete="tel" />
+        <TextInput {...fieldProps('lotOrPhase')} label="Unit or phase of interest" />
+        <Textarea {...fieldProps('message')} label="Message" required rows={4} />
         <div className={styles.inquiryActions}>
-          <Button type="submit" size="md" radius={actionRadius} className={styles.primaryAction}>Preview inquiry</Button>
-          <Text id="inquiry-note" size="sm">Online submissions are currently closed.</Text>
+          <Button type="submit" size="md" radius={actionRadius} className={styles.primaryAction} loading={sending}>
+            {inquiryEndpoint ? 'Send inquiry' : 'Preview inquiry'}
+          </Button>
+          {!inquiryEndpoint && <Text id="inquiry-note" size="sm">Preview only. Your message won’t be sent.</Text>}
+          {submission?.error && <Text role="alert" size="sm">{submission.error}</Text>}
+          {submission?.success && <Text role="status" size="sm">Thank you. Your inquiry was sent.</Text>}
         </div>
         {inquiry && (
           <div className={styles.inquiryReview}>
@@ -453,7 +523,12 @@ function Contact() {
   );
 }
 
-const inquiryFieldStyles = { label: styles.inquiryLabel, input: styles.inquiryInput, required: styles.inquiryRequired };
+const inquiryFieldStyles = {
+  label: styles.inquiryLabel,
+  input: styles.inquiryInput,
+  required: styles.inquiryRequired,
+  error: styles.inquiryError,
+};
 
 const pageContent = { home: Home, lots: Lots, contact: Contact };
 

@@ -167,6 +167,16 @@ try {
       await askAboutLot.click();
       await checkPage(page, 'Ask about a lot or phase', `contact-${colorScheme}-${width}`, width);
       assert.equal(await page.locator('form [placeholder]').count(), 0);
+      await page.getByLabel('Name').fill('   ');
+      await page.getByLabel('Email').fill('invalid');
+      await page.getByLabel('Phone').fill('not a phone');
+      await page.getByRole('button', { name: 'Preview inquiry' }).click();
+      await page.getByText('Enter your name.', { exact: true }).waitFor();
+      await page.getByText('Enter a valid email address.', { exact: true }).waitFor();
+      await page.getByText('Enter a valid phone number.', { exact: true }).waitFor();
+      await page.getByText('Enter a message.', { exact: true }).waitFor();
+      await page.waitForFunction(() => document.activeElement?.name === 'name');
+      await page.getByLabel('Phone').fill('');
       await page.getByLabel('Name').fill('Test Buyer');
       await page.getByLabel('Email').fill('buyer@example.com');
       await page.getByLabel('Message').fill('I would like to visit.');
