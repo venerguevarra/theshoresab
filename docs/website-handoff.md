@@ -41,3 +41,4 @@
 - **2026-12-17** — Retitled the real sunset photo section “Life by the lake” and tightened its spacing and copy to give it a distinct role below the concept renderings.
 - **2026-12-17** — Added three project figures directly below the Home hero. Phase 1A has 77 registered units. The development presentation reports 58.6 acres of mainland holdings and 36%+ dedicated to conservation and park reserve. The future lot count and drive time remain off the page because the supplied figures disagree.
 - **2026-12-17** — Removed the standalone “Life by the lake” panel so the story moves directly from the vision to lot details and visits. Kept the sunset photo files available for future use.
+- **2026-12-17** — Aligned the Home figures and labels in shared rows on desktop and consistent columns on phones. Used lining numerals to align the visible digits.

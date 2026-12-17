@@ -33,6 +33,13 @@ try {
       ]);
       const facts = page.getByRole('region', { name: 'The Shores at a glance' });
       assert.deepEqual(await facts.locator('dd').allTextContents(), ['77', '58.6 acres', '36%+']);
+      for (const selector of ['dd', 'dt']) {
+        const edges = await facts.locator(selector).evaluateAll((items, narrow) => items.map((item) => {
+          const box = item.getBoundingClientRect();
+          return narrow ? box.left : box.top;
+        }), mobile);
+        assert.ok(Math.max(...edges) - Math.min(...edges) < 1);
+      }
       assert.equal(await page.getByRole('link', { name: 'See Phase 1A lot details' }).getAttribute('href'), '#/lots');
       const homeContact = page.getByRole('link', { name: 'Contact The Shores' });
       assert.equal(await homeContact.getAttribute('href'), '#/contact');
