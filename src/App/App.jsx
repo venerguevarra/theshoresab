@@ -11,8 +11,10 @@ const pages = [
   { id: 'contact', label: 'Contact Us' },
 ];
 
-function getPage() {
-  return pages.find(({ id }) => window.location.hash === `#/${id}`)?.id ?? 'home';
+const overviewHash = '#/home/overview';
+
+function getPage(hash) {
+  return pages.find(({ id }) => hash === `#/${id}`)?.id ?? 'home';
 }
 
 function PhotoPreview({ photo, children, ...modalProps }) {
@@ -172,13 +174,24 @@ function Home() {
 
   return (
     <>
-      <section className={styles.hero}>
+      <section className={styles.hero} aria-labelledby="home-title">
+        <img className={styles.heroImage} src={`${publicBase}lake-isle.jpg`} alt="" fetchPriority="high" />
         <div className={styles.container}>
           <div className={styles.heroCopy}>
-            <Title order={1}>Make room for <em>more lake days.</em></Title>
+            <Title order={1} id="home-title">Make room for <em>more lake days.</em></Title>
             <Text className={styles.lead}>Lots for sale at Lake Isle, Alberta.</Text>
           </div>
-          <figure className={styles.heroMedia}>
+          <div className={styles.heroActions}>
+            <Button component="a" href="#/lots" size="xl" radius={999} className={styles.heroAction}>Explore lots</Button>
+            <a className={styles.textLink} href={overviewHash}>Watch the overview</a>
+          </div>
+          <Text size="sm" className={styles.heroDisclosure}>Artist’s rendering</Text>
+        </div>
+      </section>
+      <section className={styles.overview} id="project-overview" tabIndex={-1} aria-labelledby="overview-heading">
+        <div className={styles.container}>
+          <Title order={2} id="overview-heading">Project overview</Title>
+          <figure className={styles.overviewMedia}>
             <video
               className={styles.siteVideo}
               aria-label="The Shores at Lake Isle project overview"
@@ -199,7 +212,6 @@ function Home() {
               Includes artist’s renderings of the planned community.
             </Text>
           </figure>
-          <Button component="a" href="#/lots" size="xl" radius={999} className={styles.heroAction}>Explore lots</Button>
         </div>
       </section>
       <section className={styles.homeSection} aria-labelledby="home-setting">
@@ -320,19 +332,26 @@ function Contact() {
 const pageContent = { home: Home, lots: Lots, contact: Contact };
 
 export default function App() {
-  const [activePage, setActivePage] = useState(getPage);
+  const [hash, setHash] = useState(() => window.location.hash);
+  const activePage = getPage(hash);
   const Page = pageContent[activePage];
 
   useEffect(() => {
-    function navigate() {
-      setActivePage(getPage());
-      window.scrollTo(0, 0);
-      document.getElementById('content')?.focus({ preventScroll: true });
-    }
-
+    const navigate = () => setHash(window.location.hash);
     window.addEventListener('hashchange', navigate);
     return () => window.removeEventListener('hashchange', navigate);
   }, []);
+
+  useEffect(() => {
+    if (hash === overviewHash) {
+      const overview = document.getElementById('project-overview');
+      overview?.focus({ preventScroll: true });
+      overview?.scrollIntoView();
+      return;
+    }
+    window.scrollTo(0, 0);
+    document.getElementById('content')?.focus({ preventScroll: true });
+  }, [hash]);
 
   useEffect(() => {
     const title = pages.find(({ id }) => id === activePage).label;

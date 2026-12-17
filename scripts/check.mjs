@@ -29,24 +29,30 @@ try {
       assert.equal(await viewLotsLink.getAttribute('href'), '#/lots');
       const homeSections = page.getByRole('main').getByRole('heading', { level: 2 });
       assert.deepEqual(await homeSections.allTextContents(), [
-        'A place of your own at Lake Isle', 'Explore Phase 1A', 'Planning a visit?',
+        'Project overview', 'A place of your own at Lake Isle', 'Explore Phase 1A', 'Planning a visit?',
       ]);
       assert.equal(await page.getByRole('link', { name: 'See Phase 1A lot details' }).getAttribute('href'), '#/lots');
       const homeContact = page.getByRole('link', { name: 'Contact The Shores' });
       assert.equal(await homeContact.getAttribute('href'), '#/contact');
       assert.equal(await page.locator('video').count(), 1);
       assert.equal(await page.getByRole('img', { name: /^Sunset reflected on Lake Isle/ }).count(), 1);
+      await page.getByText('Artist’s rendering', { exact: true }).waitFor();
       await page.getByText('Includes artist’s renderings of the planned community.', { exact: true }).waitFor();
+      const bannerBounds = await overview.boundingBox();
+      const linkBounds = await viewLotsLink.boundingBox();
+      assert.ok(linkBounds.y + linkBounds.height < bannerBounds.y);
+      assert.ok(linkBounds.height >= 60);
+      assert.equal(await viewLotsLink.evaluate((link) => getComputedStyle(link).color), 'rgb(16, 31, 52)');
+      await page.getByRole('link', { name: 'Watch the overview' }).click();
+      const overviewSection = page.getByRole('region', { name: 'Project overview' });
+      await page.waitForFunction(() => document.activeElement?.id === 'project-overview');
+      assert.equal(new URL(page.url()).hash, '#/home/overview');
+      assert.ok((await overviewSection.boundingBox()).y >= -1);
       await page.waitForFunction(() => {
         const video = document.querySelector('main video');
         return video?.autoplay && video.muted && !video.paused && video.currentTime > 0;
       });
       assert.equal(await overview.evaluate((video) => video.videoWidth), 1280);
-      const bannerBounds = await overview.boundingBox();
-      const linkBounds = await viewLotsLink.boundingBox();
-      assert.ok(bannerBounds.y + bannerBounds.height <= linkBounds.y);
-      assert.ok(linkBounds.height >= 60);
-      assert.ok(Math.abs(linkBounds.x + linkBounds.width / 2 - bannerBounds.x - bannerBounds.width / 2) < 1);
       const navRows = await page.getByRole('navigation').getByRole('link').evaluateAll((links) =>
         links.map((link) => link.getBoundingClientRect().top));
       assert.equal(new Set(navRows).size, 1);
