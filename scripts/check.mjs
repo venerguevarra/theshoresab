@@ -29,7 +29,7 @@ try {
       assert.equal(await viewLotsLink.getAttribute('href'), '#/lots');
       const homeSections = page.getByRole('main').getByRole('heading', { level: 2 });
       assert.deepEqual(await homeSections.allTextContents(), [
-        'The long-term vision', 'A place of your own at Lake Isle', 'Explore Phase 1A', 'Planning a visit?',
+        'The long-term vision', 'Life by the lake', 'Explore Phase 1A', 'Planning a visit?',
       ]);
       assert.equal(await page.getByRole('link', { name: 'See Phase 1A lot details' }).getAttribute('href'), '#/lots');
       const homeContact = page.getByRole('link', { name: 'Contact The Shores' });

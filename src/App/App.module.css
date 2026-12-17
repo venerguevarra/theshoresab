@@ -190,11 +190,12 @@
 
 .homeSection {
   background: #f7f3eb;
-  padding-block: clamp(2rem, 5vw, 4.5rem);
+  padding-block: clamp(1.75rem, 4vw, 3.25rem);
 }
 
 .homeSection .container {
   align-items: center;
+  gap: clamp(1.25rem, 3.5vw, 3rem);
 }
 
 .homeDetail {
@@ -426,6 +427,10 @@
 
 .communityCopy {
   grid-column: 2;
+}
+
+.communityCopy .lead {
+  max-width: 36ch;
 }
 
 .textLink {

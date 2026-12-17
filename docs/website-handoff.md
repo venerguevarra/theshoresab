@@ -38,3 +38,4 @@
 - **2026-12-17** — Added a full-width Home rendering with the primary lot link and moved the project video into the next section. Deferred the proposed statistics until the figures are reconciled with the developer’s materials.
 - **2026-12-17** — Removed the secondary overview link and rendering label from the Home hero. Kept the video and its disclosure in the next section.
 - **2026-12-17** — Replaced the generic overview heading with a long-term vision section and four labeled concepts from the supplied `Pics/vision` folder. Removed the programmatic focus outline around the section and kept focus indicators on interactive elements.
+- **2026-12-17** — Retitled the real sunset photo section “Life by the lake” and tightened its spacing and copy to give it a distinct role below the concept renderings.

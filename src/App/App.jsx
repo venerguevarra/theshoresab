@@ -234,9 +234,9 @@ function Home() {
       <section className={styles.homeSection} aria-labelledby="home-setting">
         <div className={styles.container}>
           <div className={styles.communityCopy}>
-            <Title order={2} id="home-setting">A place of your own at Lake Isle</Title>
+            <Title order={2} id="home-setting">Life by the lake</Title>
             <Text className={styles.lead}>
-              Picture an unrushed morning by the water and more time outdoors in Lac Ste. Anne County, Alberta.
+              Quiet evenings by the water and more time outdoors. That’s the appeal of Lake Isle.
             </Text>
           </div>
           <SitePhoto
