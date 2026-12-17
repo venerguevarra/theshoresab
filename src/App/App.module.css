@@ -66,15 +66,27 @@
 }
 
 .footer {
-  padding: .85rem 1rem;
+  padding: 1.25rem 1rem;
+  color: #425867;
+}
+
+.copyright {
+  color: #223e63;
+  line-height: 1.45;
+}
+
+.rights {
+  color: #425867;
 }
 
 .address {
   font-style: normal;
-  margin-top: .25rem;
+  margin-top: .45rem;
+  line-height: 1.45;
 }
 
 @media (max-width: 42rem) {
   .title em { display: block; white-space: nowrap; }
   .landscape { background-position: 64% center; }
+  .rights { display: block; }
 }

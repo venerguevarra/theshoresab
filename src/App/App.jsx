@@ -15,11 +15,14 @@ export default function App() {
         <Title order={1} className={styles.title}>
           Make room for <em>more lake days.</em>
         </Title>
-        <Text className={styles.status}>New website coming soon</Text>
+        <Text className={styles.status}>More of The Shores, coming soon.</Text>
       </div>
       <div className={styles.landscape} aria-hidden="true" />
       <footer className={styles.footer}>
-        <Text size="sm">© {new Date().getFullYear()} Richland Developments AB LTD. All rights reserved.</Text>
+        <Text size="sm" className={styles.copyright}>
+          © {new Date().getFullYear()} Richland Developments AB LTD.{' '}
+          <span className={styles.rights}>All rights reserved.</span>
+        </Text>
         <Text component="address" size="sm" className={styles.address}>
           20612 98th Ave. NW, Edmonton, Alberta T5T 4V9
         </Text>
