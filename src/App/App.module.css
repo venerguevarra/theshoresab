@@ -206,7 +206,8 @@
 }
 
 .heroActions a:focus-visible,
-.homeDetailCopy a:focus-visible {
+.homeDetailCopy a:focus-visible,
+.locationDetails a:focus-visible {
   outline: 2px solid white;
   outline-offset: 4px;
 }
@@ -518,7 +519,6 @@
   margin-top: clamp(2.5rem, 5vw, 4rem);
 }
 
-.location,
 .progress {
   display: grid;
   gap: 1.25rem;
@@ -527,18 +527,34 @@
   border-top: 1px solid var(--line);
 }
 
+.location {
+  gap: clamp(1.25rem, 3vw, 2.5rem);
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+  padding: clamp(1.25rem, 3vw, 2rem);
+  color: white;
+}
+
 .locationDetails {
   display: grid;
-  align-content: start;
+  align-content: center;
   justify-items: start;
   gap: .75rem;
+}
+
+.locationDetails h2,
+.locationDetails .lead {
+  color: inherit;
+}
+
+.locationDetails a {
+  margin-block-start: .25rem;
 }
 
 .locationMap {
   display: block;
   width: 100%;
   height: clamp(17rem, 34vw, 27rem);
-  border: 1px solid var(--line);
+  border: 0;
   border-radius: var(--mantine-radius-md);
   background: white;
 }
@@ -546,7 +562,6 @@
 @media (min-width: 48rem) {
   .location {
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-    column-gap: clamp(1.5rem, 4vw, 3rem);
   }
 
   .locationMap {

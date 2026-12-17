@@ -366,15 +366,22 @@ function Lots() {
           <Button component="a" href="#/contact" size="md" radius={actionRadius} className={styles.primaryAction}>Ask about a lot</Button>
         </section>
       </div>
-      <section className={styles.location} aria-labelledby="location-heading">
+      <Paper
+        component="section"
+        aria-labelledby="location-heading"
+        className={styles.location}
+        display="grid"
+        bg="var(--navy-panel)"
+        radius="1.5rem"
+      >
         <div className={styles.locationDetails}>
-          <Title order={2} id="location-heading">Location</Title>
+          <Title order={2} id="location-heading">Find The Shores</Title>
           <Text className={styles.lead}>
             North shore of Lake Isle<br />
             Lac Ste. Anne County, Alberta
           </Text>
-          <Button component="a" href={siteMapLink} variant="default" size="md" radius={actionRadius} className={styles.secondaryAction}>
-            View map
+          <Button component="a" href={siteMapLink} variant="default" size="md" radius={actionRadius} vars={outlinedActionOnDark}>
+            Open in Google Maps
           </Button>
         </div>
         <iframe
@@ -384,7 +391,7 @@ function Lots() {
           loading="lazy"
           allowFullScreen
         />
-      </section>
+      </Paper>
       <section className={styles.progress} aria-labelledby="progress-heading">
         <Title order={2} id="progress-heading">Development progress</Title>
         <video

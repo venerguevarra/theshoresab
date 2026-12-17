@@ -60,3 +60,4 @@
 - **2026-12-17** — At the owner’s request, led the Home vision copy with the proposed phases east of Phase 1A. Confirmed the direction using the north arrow and phase legend on `Whole site 2025.pdf`.
 - **2026-12-17** — Matched the Home cards with navy backgrounds and white text. The lot details action is gold and the contact action uses the same white outline as the hero’s vision link.
 - **2026-12-17** — Added field-level inquiry validation, focus on the first invalid field, submission feedback and retry, and configurable email and phone links. The form can send once an HTTPS endpoint is configured. Without one, it keeps draft preview mode. Public contact links appear when approved values are supplied.
+- **2026-12-17** — Grouped the Google map, location details, and **Open in Google Maps** link in a single navy card on Explore Lots. The map takes most of the desktop width and the location details come first on phones.

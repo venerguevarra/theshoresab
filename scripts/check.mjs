@@ -109,10 +109,10 @@ try {
       assert.equal(await askAboutLot.evaluate((link) => getComputedStyle(link).backgroundColor), goldAction);
       await listing.getByText('Registered plan 172 1569', { exact: true }).waitFor();
       const listingBounds = await listing.boundingBox();
-      const location = page.getByRole('region', { name: 'Location', exact: true });
+      const location = page.getByRole('region', { name: 'Find The Shores', exact: true });
       const map = location.locator('iframe[title="Map of The Shores at Lake Isle"]');
       const mapUrl = new URL(await map.getAttribute('src'));
-      const mapLink = new URL(await location.getByRole('link', { name: 'View map' }).getAttribute('href'));
+      const mapLink = new URL(await location.getByRole('link', { name: 'Open in Google Maps' }).getAttribute('href'));
       assert.equal(mapUrl.hostname, 'maps.google.com');
       assert.equal(mapLink.hostname, 'www.google.com');
       assert.equal(mapUrl.searchParams.get('q'), mapLink.searchParams.get('query'));
