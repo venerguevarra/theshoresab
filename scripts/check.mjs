@@ -100,18 +100,39 @@ try {
       await page.goBack();
       await viewLotsLink.click();
       await checkPage(page, 'Lots at Lake Isle', `lots-${colorScheme}-${width}`, width);
-      const sitePlan = page.getByRole('region', { name: 'Explore the site plan' });
+      const sitePlan = page.getByRole('region', { name: 'Lots at Lake Isle' });
       const unitMap = sitePlan.getByRole('group', { name: 'Phase 1A unit map' });
       assert.equal(await unitMap.getByRole('button', { name: /^Select unit \d+$/ }).count(), 77);
       const unit36 = unitMap.getByRole('button', { name: 'Select unit 36', exact: true });
-      await unit36.locator('polygon').click();
-      await sitePlan.getByRole('heading', { name: 'Unit 36', exact: true }).waitFor();
+      if (mobile) {
+        await unit36.locator('polygon').tap();
+      } else {
+        await unit36.locator('polygon').hover();
+        await sitePlan.getByText('Unit 36', { exact: true }).waitFor();
+        await page.screenshot({ path: `screenshots/lots-hover-${colorScheme}-${width}.png` });
+        await page.keyboard.press('Escape');
+        await sitePlan.getByText('Unit 36', { exact: true }).waitFor({ state: 'detached' });
+        await unit36.locator('polygon').click();
+      }
+      const sidePanel = sitePlan.getByRole('complementary', { name: 'Unit details' });
+      const unitDetails = mobile ? page.getByRole('dialog', { name: /Unit 36$/ }) : sidePanel;
+      await unitDetails.waitFor();
+      await unitDetails.getByText('Status to be confirmed').waitFor();
+      await page.screenshot({ path: `screenshots/lots-details-${colorScheme}-${width}.png`, animations: 'disabled' });
+      if (mobile) {
+        const dialogBounds = await unitDetails.boundingBox();
+        assert.ok(dialogBounds.x >= 12);
+        assert.ok(Math.abs(dialogBounds.x - (width - dialogBounds.x - dialogBounds.width)) < 2);
+        assert.equal(await sidePanel.isVisible(), false);
+        await unitDetails.getByRole('button', { name: 'Close unit details' }).click();
+        await unitDetails.waitFor({ state: 'hidden' });
+      } else {
+        await sidePanel.getByRole('heading', { name: 'Unit 36', exact: true }).waitFor();
+        await unitMap.getByRole('button', { name: 'Select unit 37', exact: true }).locator('polygon').hover();
+        await sitePlan.getByText('Unit 37', { exact: true }).waitFor();
+        await sidePanel.getByRole('link', { name: 'Ask about unit 36', exact: true }).waitFor();
+      }
       assert.equal(await unit36.getAttribute('aria-pressed'), 'true');
-      await sitePlan.getByRole('button', { name: 'Show survey drawing' }).click();
-      await unitMap.locator('image').waitFor();
-      assert.equal(await unit36.getAttribute('aria-pressed'), 'true');
-      await sitePlan.getByRole('button', { name: 'Hide survey drawing' }).click();
-      await unitMap.locator('image').waitFor({ state: 'detached' });
       const originalViewBox = await unitMap.getAttribute('viewBox');
       await sitePlan.getByRole('button', { name: 'Zoom in' }).click();
       assert.notEqual(await unitMap.getAttribute('viewBox'), originalViewBox);
@@ -122,12 +143,20 @@ try {
       await page.getByRole('option', { name: 'Unit 77', exact: true }).waitFor();
       await unitFinder.press('ArrowDown');
       await unitFinder.press('Enter');
-      await sitePlan.getByRole('heading', { name: 'Unit 77', exact: true }).waitFor();
+      const searchedUnit = mobile ? page.getByRole('dialog', { name: /Unit 77$/ }) : sidePanel;
+      if (mobile) {
+        await searchedUnit.waitFor();
+        await page.keyboard.press('Escape');
+        await searchedUnit.waitFor({ state: 'hidden' });
+      } else {
+        await sidePanel.getByRole('heading', { name: 'Unit 77', exact: true }).waitFor();
+      }
       await sitePlan.getByRole('button', { name: 'Whole site', exact: true }).click();
       const wholePlan = sitePlan.getByRole('img', { name: /Whole site plan showing Phase 1A/ });
       await wholePlan.evaluate((image) => image.decode());
       await sitePlan.getByRole('button', { name: 'Phase 1A', exact: true }).click();
-      const unitInquiry = sitePlan.getByRole('link', { name: 'Ask about unit 77', exact: true });
+      await unitMap.getByRole('button', { name: 'Select unit 77', exact: true }).press('Enter');
+      const unitInquiry = searchedUnit.getByRole('link', { name: 'Ask about unit 77', exact: true });
       assert.equal(await unitInquiry.evaluate((link) => getComputedStyle(link).backgroundColor), goldAction);
       await unitInquiry.click();
       assert.equal(await page.getByLabel('Unit or phase of interest').inputValue(), 'Phase 1A, Unit 77');
@@ -136,10 +165,28 @@ try {
       const progressVideo = page.locator('video');
       assert.ok(await progressVideo.evaluate((video) => video.paused && !video.autoplay));
       const gallery = page.getByRole('region', { name: 'A closer look at the site' });
-      const listing = page.getByRole('region', { name: 'Lots at Lake Isle', exact: true });
-      assert.equal(await listing.evaluate((section) => getComputedStyle(section).backgroundColor), navyPanel);
-      await sitePlan.getByRole('link', { name: 'Registered plan 172 1569 (PDF)', exact: true }).waitFor();
-      const listingBounds = await listing.boundingBox();
+      const planHeader = sitePlan.locator('header');
+      assert.equal(await planHeader.evaluate((header) => getComputedStyle(header).backgroundColor), navyPanel);
+      const phaseView = planHeader.getByRole('button', { name: 'Phase 1A', exact: true });
+      const wholeView = planHeader.getByRole('button', { name: 'Whole site', exact: true });
+      assert.equal(await phaseView.getAttribute('aria-pressed'), 'true');
+      assert.notEqual(
+        await phaseView.evaluate((button) => getComputedStyle(button).backgroundColor),
+        await wholeView.evaluate((button) => getComputedStyle(button).backgroundColor),
+      );
+      const planTitleBounds = await planHeader.getByRole('heading', { level: 1 }).boundingBox();
+      const unitFinderBounds = await unitFinder.boundingBox();
+      const unitMapBounds = await unitMap.boundingBox();
+      assert.ok(Math.abs(planTitleBounds.x - unitFinderBounds.x) < 1);
+      assert.ok(Math.abs(planTitleBounds.x - unitMapBounds.x) < 1);
+      const surveyLink = sitePlan.getByRole('link', { name: 'Registered plan 172 1569 (PDF)', exact: true });
+      await surveyLink.waitFor();
+      if (width === 1440 && colorScheme === 'light') {
+        const survey = await page.request.get(new URL(await surveyLink.getAttribute('href'), page.url()).href);
+        assert.ok(survey.ok());
+        assert.match(survey.headers()['content-type'], /^application\/pdf/);
+      }
+      const listingBounds = await sitePlan.boundingBox();
       const location = page.getByRole('region', { name: 'Find The Shores', exact: true });
       const map = location.locator('iframe[title="Map of The Shores at Lake Isle"]');
       const mapUrl = new URL(await map.getAttribute('src'));

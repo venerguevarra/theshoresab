@@ -354,12 +354,6 @@ function Home() {
 function Lots() {
   return (
     <>
-      <section className={styles.lotsIntro} aria-labelledby="lots-heading">
-        <Title order={1} id="lots-heading">Lots at Lake Isle</Title>
-        <Text className={styles.lead}>
-          Select one of the 77 registered Phase 1A units to view its details.
-        </Text>
-      </section>
       <SitePlan actionRadius={actionRadius} actionClassName={styles.primaryAction} />
       <Paper
         component="section"

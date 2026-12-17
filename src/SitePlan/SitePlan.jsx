@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
-import { ActionIcon, Badge, Button, Paper, Select, Text, Title } from '@mantine/core';
+import { ActionIcon, Badge, Button, Modal, Paper, Select, Text, Title } from '@mantine/core';
+import { useHotkeys, useMediaQuery } from '@mantine/hooks';
 import units from './phase-one-units.json';
 import inventory from './phase-one-inventory.json';
 import styles from './SitePlan.module.css';
@@ -22,13 +23,35 @@ function planViewport(selected, zoom) {
   ].join(' ');
 }
 
-function UnitPlan({ selected, zoom, showSurvey, onSelect }) {
+function UnitPlan({ selected, zoom, wide, onSelect }) {
   const map = useRef(null);
+  const [preview, setPreview] = useState(null);
+  const visiblePreview = wide && preview?.zoom === zoom ? preview : null;
+  useHotkeys([['Escape', () => setPreview(null), { preventDefault: false }]]);
+
+  function previewUnit(event, unit) {
+    if (!wide || event.pointerType !== 'mouse') return;
+    const frame = map.current.getBoundingClientRect();
+    const plot = event.currentTarget.getBoundingClientRect();
+    const onLeft = plot.left + plot.width / 2 > frame.left + frame.width / 2;
+    setPreview({
+      unit,
+      zoom,
+      x: (onLeft ? plot.left : plot.right) - frame.left,
+      y: plot.top + plot.height / 2 - frame.top,
+      onLeft,
+    });
+  }
+
+  function openUnit(number) {
+    setPreview(null);
+    onSelect(number);
+  }
 
   function handleKey(event, number) {
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
-      onSelect(number);
+      openUnit(number);
       return;
     }
 
@@ -40,22 +63,14 @@ function UnitPlan({ selected, zoom, showSurvey, onSelect }) {
     map.current.querySelector(`[data-unit="${next}"]`)?.focus();
   }
 
-  return (
+  const drawing = (
     <svg
       ref={map}
-      className={showSurvey ? `${styles.unitPlan} ${styles.survey}` : styles.unitPlan}
+      className={styles.unitPlan}
       viewBox={planViewport(selected, zoom)}
       role="group"
       aria-label="Phase 1A unit map"
     >
-      {showSurvey && (
-        <image
-          href={`${assetBase}images/phase-1a-registered-plan.webp`}
-          width="962"
-          height="1650"
-          aria-hidden="true"
-        />
-      )}
       <g aria-hidden="true" className={styles.north}>
         <path d="M662 50 650 81 662 75 674 81Z" />
         <text x="662" y="106" textAnchor="middle">N</text>
@@ -70,117 +85,125 @@ function UnitPlan({ selected, zoom, showSurvey, onSelect }) {
             role="button"
             aria-label={`Select unit ${unit.number}`}
             aria-pressed={isSelected}
+            aria-haspopup={wide ? undefined : 'dialog'}
             tabIndex={unit.number === (selected?.number ?? 1) ? 0 : -1}
-            onClick={() => onSelect(unit.number)}
+            onPointerEnter={(event) => previewUnit(event, unit)}
+            onClick={() => openUnit(unit.number)}
             onKeyDown={(event) => handleKey(event, unit.number)}
           >
             <polygon points={unit.points} />
-            {!showSurvey && <text x={unit.center[0]} y={unit.center[1]} aria-hidden="true">{unit.number}</text>}
+            <text x={unit.center[0]} y={unit.center[1]} aria-hidden="true">{unit.number}</text>
           </g>
         );
       })}
     </svg>
   );
-}
-
-function UnitDetails({ unit, actionRadius, actionClassName, detailsRef }) {
-  const details = inventory[unit?.number];
 
   return (
-    <Paper component="aside" ref={detailsRef} className={styles.details} bg="white" radius="lg" withBorder p="xl">
-      <div aria-live="polite">
-        <Text className={styles.phaseLabel} size="sm">Phase 1A</Text>
-        <Title order={3}>{unit ? `Unit ${unit.number}` : 'Choose a unit'}</Title>
-        {unit && (
-          <>
-            <Badge variant="default" size="md" className={styles.status}>
-              {details?.status ?? 'Status to be confirmed'}
-            </Badge>
-            <dl className={styles.properties}>
-              <div><dt>Area</dt><dd>{details?.areaM2 ? `${numberFormat.format(details.areaM2)} m²` : 'To be confirmed'}</dd></div>
-              <div><dt>Frontage</dt><dd>{details?.frontageM ? `${numberFormat.format(details.frontageM)} m` : 'To be confirmed'}</dd></div>
-              <div><dt>Price</dt><dd>{details?.priceCad ? `$${numberFormat.format(details.priceCad)} CAD` : 'To be announced'}</dd></div>
-            </dl>
-          </>
-        )}
-      </div>
-      {unit ? (
-        <Button
-          component="a"
-          href={`#/contact?unit=${unit.number}`}
-          size="md"
-          radius={actionRadius}
-          className={actionClassName}
+    <div className={styles.mapFrame} onPointerLeave={() => setPreview(null)}>
+      {drawing}
+      {visiblePreview && (
+        <Paper
+          aria-hidden="true"
+          className={styles.preview}
+          data-side={visiblePreview.onLeft ? 'left' : 'right'}
+          style={{ '--plot-x': `${visiblePreview.x}px`, '--plot-y': `${visiblePreview.y}px` }}
+          bg="white"
+          p="sm"
+          withBorder
+          shadow="md"
         >
-          Ask about unit {unit.number}
-        </Button>
-      ) : (
-        <Text className={styles.muted}>Select a lot on the plan or search by unit number to see its details.</Text>
+          <Text className={styles.previewTitle}>{`Unit ${visiblePreview.unit.number}`}</Text>
+          <UnitFacts unit={visiblePreview.unit} />
+        </Paper>
       )}
-    </Paper>
+    </div>
+  );
+}
+
+function UnitFacts({ unit }) {
+  const details = inventory[unit.number];
+
+  return (
+    <>
+      <Badge variant="default" size="md" className={styles.status}>
+        {details?.status ?? 'Status to be confirmed'}
+      </Badge>
+      <dl className={styles.properties}>
+        <div><dt>Area</dt><dd>{details?.areaM2 ? `${numberFormat.format(details.areaM2)} m²` : 'To be confirmed'}</dd></div>
+        <div><dt>Frontage</dt><dd>{details?.frontageM ? `${numberFormat.format(details.frontageM)} m` : 'To be confirmed'}</dd></div>
+        <div><dt>Price</dt><dd>{details?.priceCad ? `$${numberFormat.format(details.priceCad)} CAD` : 'To be announced'}</dd></div>
+      </dl>
+    </>
   );
 }
 
 export default function SitePlan({ actionRadius, actionClassName }) {
+  const wide = useMediaQuery('(min-width: 56rem)');
   const [view, setView] = useState('phase');
   const [selectedNumber, setSelectedNumber] = useState(null);
   const [zoom, setZoom] = useState(1);
-  const [showSurvey, setShowSurvey] = useState(false);
-  const detailsRef = useRef(null);
+  const [detailsOpen, setDetailsOpen] = useState(false);
   const selected = units.find(({ number }) => number === selectedNumber);
 
-  function selectUnit(number, scrollToDetails = true) {
+  function selectUnit(number, openDetails = true) {
     setSelectedNumber(number);
-    if (number && scrollToDetails && window.matchMedia('(width < 56rem)').matches) {
-      requestAnimationFrame(() => detailsRef.current?.scrollIntoView({ block: 'nearest' }));
-    }
+    if (number && openDetails && !wide) setDetailsOpen(true);
   }
 
+  const inquiry = selected && (
+    <Button component="a" href={`#/contact?unit=${selected.number}`} mt="lg" radius={actionRadius} className={actionClassName}>
+      Ask about unit {selected.number}
+    </Button>
+  );
+
   return (
-    <section className={styles.section} aria-labelledby="site-plan-heading">
-      <Title order={2} id="site-plan-heading">Explore the site plan</Title>
-      <div className={styles.views} aria-label="Site plan view" role="group">
-        <Button variant="default" aria-pressed={view === 'phase'} onClick={() => setView('phase')}>Phase 1A</Button>
-        <Button variant="default" aria-pressed={view === 'whole'} onClick={() => setView('whole')}>Whole site</Button>
-      </div>
-      {view === 'phase' ? (
-        <div className={styles.layout}>
-          <Paper className={styles.mapCard} bg="white" radius="lg" withBorder>
-            <div className={styles.toolbar}>
-              <Select
-                label="Find a unit"
-                placeholder="Search by unit number"
-                searchable
-                clearable
-                nothingFoundMessage="No matching unit"
-                maxDropdownHeight={260}
-                data={options}
-                value={selected ? String(selected.number) : null}
-                onChange={(value) => selectUnit(value ? Number(value) : null)}
-              />
-              <div className={styles.zoom} role="group" aria-label="Map zoom">
-                <ActionIcon
-                  variant="default"
-                  size="lg"
-                  aria-label="Zoom in"
-                  disabled={zoom >= 2}
-                  onClick={() => setZoom((level) => Math.min(2, level + 0.5))}
-                >+</ActionIcon>
-                <ActionIcon
-                  variant="default"
-                  size="lg"
-                  aria-label="Zoom out"
-                  disabled={zoom === 1}
-                  onClick={() => setZoom((level) => Math.max(1, level - 0.5))}
-                >−</ActionIcon>
-                <Button variant="default" onClick={() => setZoom(1)}>Reset</Button>
+    <Paper component="section" className={styles.section} aria-labelledby="lots-heading" radius="lg" withBorder>
+      <header className={styles.header}>
+        <div>
+          <Title order={1} id="lots-heading">Lots at Lake Isle</Title>
+          <Text>Select one of 77 registered Phase 1A units.</Text>
+        </div>
+        <div className={styles.views} aria-label="Site plan view" role="group">
+          <Button variant="default" radius={actionRadius} aria-pressed={view === 'phase'} onClick={() => setView('phase')}>Phase 1A</Button>
+          <Button variant="default" radius={actionRadius} aria-pressed={view === 'whole'} onClick={() => setView('whole')}>Whole site</Button>
+        </div>
+      </header>
+      <div className={styles.content}>
+        {view === 'phase' ? (
+          <div className={styles.layout}>
+            <div className={styles.mapContent}>
+              <div className={styles.toolbar}>
+                <Select
+                  label="Find a unit"
+                  placeholder="Search by unit number"
+                  searchable
+                  clearable
+                  nothingFoundMessage="No matching unit"
+                  maxDropdownHeight={260}
+                  data={options}
+                  value={selected ? String(selected.number) : null}
+                  onChange={(value) => selectUnit(value ? Number(value) : null)}
+                />
+                <div className={styles.zoom} role="group" aria-label="Map zoom">
+                  <ActionIcon
+                    variant="default"
+                    size="lg"
+                    aria-label="Zoom in"
+                    disabled={zoom >= 2}
+                    onClick={() => setZoom((level) => Math.min(2, level + 0.5))}
+                  >+</ActionIcon>
+                  <ActionIcon
+                    variant="default"
+                    size="lg"
+                    aria-label="Zoom out"
+                    disabled={zoom === 1}
+                    onClick={() => setZoom((level) => Math.max(1, level - 0.5))}
+                  >−</ActionIcon>
+                  <Button variant="default" onClick={() => setZoom(1)}>Reset</Button>
+                </div>
               </div>
-            </div>
-            <UnitPlan selected={selected} zoom={zoom} showSurvey={showSurvey} onSelect={selectUnit} />
-            <div className={styles.source}>
-              <Button variant="default" size="sm" aria-pressed={showSurvey} onClick={() => setShowSurvey(!showSurvey)}>
-                {showSurvey ? 'Hide survey drawing' : 'Show survey drawing'}
-              </Button>
+              <UnitPlan selected={selected} zoom={zoom} wide={wide} onSelect={selectUnit} />
               <Text
                 component="a"
                 href={`${assetBase}images/phase-1a-registered-plan-1721569.pdf`}
@@ -190,30 +213,57 @@ export default function SitePlan({ actionRadius, actionClassName }) {
                 Registered plan 172 1569 (PDF)
               </Text>
             </div>
-          </Paper>
-          <UnitDetails unit={selected} actionRadius={actionRadius} actionClassName={actionClassName} detailsRef={detailsRef} />
-        </div>
-      ) : (
-        <Paper className={styles.wholePlan} bg="white" radius="lg" withBorder>
-          <div className={styles.wholeIntro}>
-            <Title order={3}>The whole site</Title>
-            <Text className={styles.muted}>
-              Phase 1A is registered. Future phases are proposed, including the expansion east of Phase 1A.
-            </Text>
-            <Button component="a" href={`${assetBase}images/whole-site-plan.webp`} variant="default" radius={actionRadius}>
-              Open full site plan
-            </Button>
+            {wide && (
+              <aside aria-label="Unit details" className={styles.details}>
+                <div aria-live="polite">
+                  <Title order={2}>{selected ? `Unit ${selected.number}` : 'Unit details'}</Title>
+                  {selected ? <UnitFacts unit={selected} /> : <Text className={styles.muted}>Click a lot or search by unit number.</Text>}
+                </div>
+                {inquiry}
+              </aside>
+            )}
           </div>
-          <img
-            className={styles.wholeImage}
-            src={`${assetBase}images/whole-site-plan.webp`}
-            width="1972"
-            height="1689"
-            alt="Whole site plan showing Phase 1A on the west side and proposed phases extending east"
-            loading="lazy"
-          />
-        </Paper>
-      )}
-    </section>
+        ) : (
+          <div className={styles.wholePlan}>
+            <div className={styles.wholeIntro}>
+              <Title order={2}>The whole site</Title>
+              <Text className={styles.muted}>
+                Phase 1A is registered. Future phases are proposed, including the expansion east of Phase 1A.
+              </Text>
+              <Button component="a" href={`${assetBase}images/whole-site-plan.webp`} variant="default" radius={actionRadius}>
+                Open full site plan
+              </Button>
+            </div>
+            <img
+              className={styles.wholeImage}
+              src={`${assetBase}images/whole-site-plan.webp`}
+              width="1972"
+              height="1689"
+              alt="Whole site plan showing Phase 1A on the west side and proposed phases extending east"
+              loading="lazy"
+            />
+          </div>
+        )}
+      </div>
+      <Modal
+        opened={!wide && detailsOpen && Boolean(selected)}
+        onClose={() => setDetailsOpen(false)}
+        title={selected ? `Phase 1A · Unit ${selected.number}` : undefined}
+        centered
+        size="sm"
+        radius="lg"
+        classNames={{ title: styles.dialogTitle }}
+        styles={{ inner: { insetInline: 0 } }}
+        closeButtonProps={{ 'aria-label': 'Close unit details' }}
+        withinPortal={false}
+      >
+        {selected && (
+          <>
+            <UnitFacts unit={selected} />
+            {inquiry}
+          </>
+        )}
+      </Modal>
+    </Paper>
   );
 }

@@ -116,21 +116,8 @@
 }
 
 .splitPanel .pageIntro h1,
-.splitPanel .lead,
-.lotsIntro h1,
-.lotsIntro .lead {
+.splitPanel .lead {
   color: inherit;
-}
-
-.lotsIntro {
-  display: grid;
-  justify-items: center;
-  gap: .5rem;
-  padding: clamp(1.5rem, 4vw, 2.75rem);
-  border-radius: var(--mantine-radius-md);
-  background: var(--navy-panel);
-  color: white;
-  text-align: center;
 }
 
 @media (min-width: 48rem) {

@@ -1,7 +1,30 @@
 .section {
-  display: grid;
-  gap: 1.125rem;
-  margin-top: clamp(2.5rem, 5vw, 4rem);
+  --paper-border-color: var(--line);
+  --plan-padding: clamp(1rem, 3vw, 2rem);
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  padding: var(--plan-padding);
+  border-start-start-radius: inherit;
+  border-start-end-radius: inherit;
+  background: var(--navy-panel);
+  color: white;
+}
+
+.header h1 {
+  color: inherit;
+  font-size: clamp(2.125rem, 4.5vw, 3.25rem);
+  line-height: 1.05;
+  margin-bottom: .4rem;
+}
+
+.content {
+  padding: var(--plan-padding);
 }
 
 .views,
@@ -13,31 +36,34 @@
 }
 
 .views button {
-  border-radius: 999px;
-}
-
-.views button[aria-pressed='true'] {
-  background: var(--navy-panel);
-  border-color: var(--navy-panel);
+  background: transparent;
+  border-color: rgb(255 255 255 / 64%);
   color: white;
 }
 
-.layout,
+.views button[aria-pressed='false']:hover {
+  background: rgb(255 255 255 / 12%);
+  color: white;
+}
+
+.views button[aria-pressed='true'] {
+  background: white;
+  border-color: white;
+  color: var(--ink);
+}
+
+.views button:focus-visible {
+  outline-color: var(--gold);
+}
+
 .wholePlan {
   display: grid;
   gap: 1rem;
 }
 
-.section .mapCard,
-.section .details,
-.section .wholePlan {
-  --paper-border-color: var(--line);
+.mapContent,
+.details {
   min-width: 0;
-}
-
-.mapCard,
-.wholePlan {
-  overflow: hidden;
 }
 
 .toolbar {
@@ -46,7 +72,7 @@
   align-items: end;
   justify-content: space-between;
   gap: .75rem;
-  padding: 1rem;
+  margin-bottom: .875rem;
 }
 
 .zoom {
@@ -57,12 +83,45 @@
   flex-shrink: 0;
 }
 
+.mapFrame {
+  position: relative;
+}
+
+.preview {
+  --preview-width: min(16rem, calc(100% - 1rem));
+  position: absolute;
+  width: var(--preview-width);
+  top: clamp(7rem, var(--plot-y), calc(100% - 7rem));
+  left: clamp(.5rem, var(--plot-x), calc(100% - var(--preview-width) - .5rem));
+  transform: translateY(-50%);
+  font-size: var(--mantine-font-size-xs);
+}
+
+.preview[data-side='left'] {
+  left: clamp(.5rem, calc(var(--plot-x) - var(--preview-width)), calc(100% - var(--preview-width) - .5rem));
+}
+
+.previewTitle,
+.dialogTitle {
+  color: var(--ink);
+  font-family: var(--mantine-font-family-headings);
+  font-weight: 600;
+}
+
+.previewTitle {
+  font-size: 1.25rem;
+}
+
+.dialogTitle {
+  font-size: 1.75rem;
+}
+
 .unitPlan {
   display: block;
   width: 100%;
   height: clamp(28rem, 70vw, 39rem);
   background: #eef2f6;
-  border-block: 1px solid var(--line);
+  border-radius: var(--mantine-radius-md);
 }
 
 .plot {
@@ -105,58 +164,20 @@
   stroke-width: 2;
 }
 
-.survey .plot polygon {
-  fill: transparent;
-  stroke: transparent;
-}
-
-.survey .plot:hover polygon,
-.survey .plot:focus-visible polygon {
-  stroke: var(--ink);
-}
-
-.survey .plot[aria-pressed='true'] polygon {
-  fill: rgb(189 155 96 / 30%);
-  stroke: var(--ink);
-}
-
 .caption,
 .muted {
   color: var(--muted);
 }
 
-.source {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: .5rem .875rem;
-  padding: .75rem 1rem;
-}
-
 .caption {
+  display: inline-block;
+  margin-top: .75rem;
   text-decoration: underline;
   text-underline-offset: .18em;
 }
 
-.details {
-  display: grid;
-  align-content: start;
-  justify-items: start;
-  align-self: start;
-  gap: .875rem;
-}
-
-.details > div {
-  width: 100%;
-}
-
-.phaseLabel {
-  color: var(--muted);
-  margin-bottom: .35rem;
-}
-
 .status {
-  margin-top: .75rem;
+  margin-top: .25rem;
   max-width: 100%;
 }
 
@@ -183,7 +204,6 @@
   display: grid;
   justify-items: start;
   gap: .75rem;
-  padding: 1.25rem;
   max-width: 55ch;
 }
 
@@ -195,9 +215,20 @@
   margin-inline: auto;
 }
 
+.details {
+  align-self: start;
+  border-inline-start: 1px solid var(--line);
+  padding-inline-start: var(--plan-padding);
+}
+
+.details h2 {
+  margin-bottom: .5rem;
+}
+
 @media (min-width: 56rem) {
   .layout {
-    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
-    gap: 1.5rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
+    gap: var(--plan-padding);
   }
 }
