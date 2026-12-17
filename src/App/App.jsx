@@ -103,8 +103,8 @@ const projectFacts = [
   { value: '77', label: 'Registered Phase 1A units' },
   { value: '261', label: 'Proposed future units' },
   { value: '58.6 acres', label: 'Mainland site area' },
-  { value: '36%+', label: 'Conservation and park reserve' },
-  { value: '45–55 min', label: 'West of Edmonton' },
+  { value: '36%+', label: 'Conservation & park reserve' },
+  { value: '45–55 min', label: 'Estimated drive west of Edmonton' },
 ];
 
 function SiteGallery() {
@@ -241,19 +241,14 @@ function Home() {
       <section className={styles.atAGlance} aria-labelledby="project-facts">
         <div className={`${styles.container} ${styles.factLayout}`}>
           <Title order={2} id="project-facts">The Shores at a glance</Title>
-          <div>
-            <dl className={styles.facts}>
-              {projectFacts.map(({ value, label }) => (
-                <div key={label}>
-                  <dt>{label}</dt>
-                  <dd>{value}</dd>
-                </div>
-              ))}
-            </dl>
-            <Text size="sm" className={styles.factSource}>
-              Source: developer’s presentation. Drive time is estimated.
-            </Text>
-          </div>
+          <dl className={styles.facts}>
+            {projectFacts.map(({ value, label }) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </section>
       <section className={styles.overview} id="project-overview" tabIndex={-1} aria-labelledby="overview-heading">

@@ -36,13 +36,17 @@ try {
       const facts = page.getByRole('region', { name: 'The Shores at a glance' });
       assert.deepEqual(await facts.locator('dd').allTextContents(), ['77', '261', '58.6 acres', '36%+', '45–55 min']);
       await facts.getByText('Proposed future units', { exact: true }).waitFor();
-      await facts.getByText('West of Edmonton', { exact: true }).waitFor();
-      await facts.getByText('Drive time is estimated.', { exact: false }).waitFor();
-      for (const [selector, edge] of [['dt', 'left'], ['dd', 'right']]) {
-        const edges = await facts.locator(selector).evaluateAll((items, side) =>
-          items.map((item) => item.getBoundingClientRect()[side]), edge);
-        assert.ok(Math.max(...edges) - Math.min(...edges) < 1);
-      }
+      await facts.getByText('Estimated drive west of Edmonton', { exact: true }).waitFor();
+      const valueRows = await facts.locator('dd').evaluateAll((values) =>
+        values.map((value) => Math.round(value.getBoundingClientRect().top)));
+      assert.equal(new Set(valueRows).size, mobile ? 3 : 1);
+      const labelAlignment = await facts.locator('dt').evaluateAll((labels) =>
+        labels.map((label) => {
+          const caption = label.getBoundingClientRect();
+          const value = label.nextElementSibling.getBoundingClientRect();
+          return Math.abs(caption.left + caption.width / 2 - value.left - value.width / 2);
+        }));
+      assert.ok(labelAlignment.every((offset) => offset < 1));
       assert.equal(await page.getByRole('link', { name: 'See Phase 1A lot details' }).getAttribute('href'), '#/lots');
       const homeContact = page.getByRole('link', { name: 'Contact The Shores' });
       assert.equal(await homeContact.getAttribute('href'), '#/contact');
