@@ -27,3 +27,4 @@
 - **2026-12-17** — Confirmed the three-page sitemap. Added dedicated Phase 1A and visit sections to Home so visitors can learn about the project by scrolling.
 - **2026-12-17** — Added Previous and Next controls and arrow-key navigation to the Lots photo preview. The gallery wraps from the last photo to the first and vice versa.
 - **2026-12-17** — Moved the development progress video above the Lots photo gallery so buyers see the site overview before browsing individual photos.
+- **2026-12-17** — Standardized the zoomed photo frame to 16:9, with an uncropped fit, so the popup controls stay in place while browsing.

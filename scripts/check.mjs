@@ -88,9 +88,13 @@ try {
       const fullPhoto = dialog.getByRole('img', { name: 'Homes and marked ground near Lake Isle at sunset' });
       await fullPhoto.evaluate((image) => image.decode());
       assert.equal(await fullPhoto.evaluate((image) => getComputedStyle(image).objectFit), 'contain');
+      const frameSize = (image) => [image.clientWidth, image.clientHeight];
+      const initialFrame = await fullPhoto.evaluate(frameSize);
       assert.equal(await dialog.getByRole('status').innerText(), '3 of 3');
       await dialog.getByRole('button', { name: 'Next', exact: true }).click();
-      await dialog.getByRole('img', { name: /^Aerial view showing Lake Isle/ }).evaluate((image) => image.decode());
+      const firstPhoto = dialog.getByRole('img', { name: /^Aerial view showing Lake Isle/ });
+      await firstPhoto.evaluate((image) => image.decode());
+      assert.deepEqual(await firstPhoto.evaluate(frameSize), initialFrame);
       assert.equal(await dialog.getByRole('status').innerText(), '1 of 3');
       if (mobile) await dialog.getByRole('button', { name: 'Previous', exact: true }).tap();
       else await page.keyboard.press('ArrowLeft');

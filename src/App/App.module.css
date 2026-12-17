@@ -241,8 +241,10 @@
   display: block;
   width: 100%;
   height: auto;
+  aspect-ratio: 16 / 9;
   max-height: min(74svh, calc(100svh - 11rem));
   object-fit: contain;
+  background: #f5f7f9;
 }
 
 .previewControls {
