@@ -81,3 +81,4 @@
 - **2026-12-17** — Widened Explore Lots and narrowed the desktop details panel to give the map priority. Selected lots retain the gold fill. Keyboard focus uses a dashed outline that follows the lot polygon.
 - **2026-12-17** — Reset now clears the selected unit and restores the default zoom for the active map view. The button is disabled once the map is reset.
 - **2026-12-17** — Changed Whole site and Phase 1A into keyboard-accessible tabs with a gold underline for the active view.
+- **2026-12-17** — Added a short, staggered fade and rise to the Home figures when they enter view. Labels stay fixed, and the effect respects the reduced-motion preference.

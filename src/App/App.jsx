@@ -214,6 +214,21 @@ function SiteGallery() {
 
 function Home() {
   const reduceMotion = useMediaQuery('(prefers-reduced-motion: reduce)', false, { getInitialValueInEffect: false });
+  const factsRef = useRef(null);
+  const [factsVisible, setFactsVisible] = useState(false);
+
+  useEffect(() => {
+    if (reduceMotion || !('IntersectionObserver' in window)) return;
+
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.intersectionRatio < 0.2) return;
+      setFactsVisible(true);
+      observer.disconnect();
+    }, { threshold: 0.2 });
+
+    observer.observe(factsRef.current);
+    return () => observer.disconnect();
+  }, [reduceMotion]);
 
   return (
     <>
@@ -251,11 +266,11 @@ function Home() {
         <section className={styles.atAGlance} aria-labelledby="project-facts">
           <div className={`${styles.container} ${styles.factLayout}`}>
             <Title order={2} id="project-facts">The Shores at a glance</Title>
-            <dl className={styles.facts}>
-              {projectFacts.map(({ value, label }) => (
+            <dl ref={factsRef} className={styles.facts} data-visible={factsVisible || undefined}>
+              {projectFacts.map(({ value, label }, index) => (
                 <div key={label}>
                   <dt>{label}</dt>
-                  <dd>{value}</dd>
+                  <dd><span className={styles.factValue} style={{ '--fact-index': index }}>{value}</span></dd>
                 </div>
               ))}
             </dl>

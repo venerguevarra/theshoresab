@@ -327,6 +327,29 @@
   white-space: nowrap;
 }
 
+.factValue {
+  display: inline-block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .facts[data-visible] .factValue {
+    animation: reveal-fact .48s ease-out both;
+    animation-delay: calc(var(--fact-index) * 55ms);
+  }
+}
+
+@keyframes reveal-fact {
+  from {
+    opacity: .65;
+    transform: translateY(.35rem);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 @media (min-width: 64rem) {
   .facts {
     grid-template-columns: repeat(5, minmax(0, 1fr));

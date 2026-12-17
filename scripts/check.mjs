@@ -51,6 +51,13 @@ try {
           return Math.abs(caption.left + caption.width / 2 - value.left - value.width / 2);
         }));
       assert.ok(labelAlignment.every((offset) => offset < 1));
+      if (width === 1440 && colorScheme === 'light') {
+        await facts.scrollIntoViewIfNeeded();
+        const firstValue = facts.locator('dd span').first();
+        await firstValue.locator('xpath=ancestor::dl[@data-visible="true"]').waitFor();
+        assert.notEqual(await firstValue.evaluate((value) => getComputedStyle(value).animationName), 'none');
+        await page.evaluate(() => window.scrollTo(0, 0));
+      }
       const phaseLink = page.getByRole('link', { name: 'See lot details', exact: true });
       assert.equal(await phaseLink.getAttribute('href'), '#/lots');
       const homeContact = page.getByRole('link', { name: 'Contact The Shores' });
@@ -309,6 +316,9 @@ try {
   }
   const reducedMotionPage = await browser.newPage({ reducedMotion: 'reduce' });
   await reducedMotionPage.goto(siteUrl);
+  const reducedMotionFacts = reducedMotionPage.getByRole('region', { name: 'The Shores at a glance' });
+  await reducedMotionFacts.scrollIntoViewIfNeeded();
+  assert.equal(await reducedMotionFacts.locator('dd span').first().evaluate((value) => getComputedStyle(value).animationName), 'none');
   assert.ok(await reducedMotionPage.getByLabel('The Shores at Lake Isle project overview')
     .evaluate((video) => video.paused && !video.autoplay));
   await reducedMotionPage.close();
