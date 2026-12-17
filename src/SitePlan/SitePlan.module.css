@@ -1,6 +1,11 @@
 .section {
   --paper-border-color: var(--line);
   --plan-padding: clamp(1rem, 3vw, 2rem);
+  --map-land: #f1eee5;
+  --map-lot: #60768d;
+  --map-proposed: #e8ddc7;
+  --map-proposed-line: #a38757;
+  --map-water: #a8c9e3;
 }
 
 .header {
@@ -56,11 +61,6 @@
   outline-color: var(--gold);
 }
 
-.wholePlan {
-  display: grid;
-  gap: 1rem;
-}
-
 .mapContent,
 .details {
   min-width: 0;
@@ -85,6 +85,10 @@
 
 .mapFrame {
   position: relative;
+}
+
+.siteContext {
+  pointer-events: none;
 }
 
 .preview {
@@ -119,9 +123,77 @@
 .unitPlan {
   display: block;
   width: 100%;
-  height: clamp(28rem, 70vw, 39rem);
-  background: #eef2f6;
+  aspect-ratio: 950 / 895;
+  background: var(--map-land);
   border-radius: var(--mantine-radius-md);
+}
+
+.unitPlan[data-view='phase'] {
+  aspect-ratio: 265 / 431;
+  max-height: 40rem;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25rem 1rem;
+  margin: 0 0 .75rem;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font-size: var(--mantine-font-size-xs);
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+}
+
+.legend li::before {
+  content: '';
+  width: .7rem;
+  height: .7rem;
+  border-radius: .15rem;
+  background: var(--key-color);
+}
+
+.registeredKey { --key-color: var(--map-lot); }
+.proposedKey { --key-color: var(--map-proposed); }
+.waterKey { --key-color: var(--map-water); }
+
+.lake, .pond { fill: var(--map-water); }
+.pond { stroke: #8bb4d3; stroke-width: 1; }
+.surveyLine { fill: none; stroke: #b7ae9b; stroke-width: 1; }
+.proposed { fill: var(--map-proposed); stroke: var(--map-proposed-line); stroke-width: 1.1; }
+.lotLines { fill: none; stroke: #b29c76; stroke-width: .8; }
+.road { fill: none; stroke: #fffdf8; stroke-width: 9; stroke-linecap: round; }
+
+.phaseMarker circle {
+  fill: var(--navy-panel);
+  stroke: white;
+  stroke-width: 1.5;
+}
+
+.phaseMarker text {
+  fill: white;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.lakeLabel {
+  fill: var(--ink);
+  font-family: var(--mantine-font-family-headings);
+  font-size: 32px;
+  font-style: italic;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+
+.north {
+  fill: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
 }
 
 .plot {
@@ -133,18 +205,21 @@
 }
 
 .plot polygon {
-  fill: #c5d1dd;
+  fill: var(--map-lot);
   stroke: white;
   stroke-width: 1;
   vector-effect: non-scaling-stroke;
 }
 
-.plot text,
-.north {
-  fill: var(--ink);
+.plot text {
+  fill: white;
   pointer-events: none;
-  font-size: 24px;
+  font-size: 29px;
   font-weight: 700;
+}
+
+.plot[aria-pressed='true'] text {
+  fill: var(--ink);
 }
 
 .plot text {
@@ -170,10 +245,15 @@
 }
 
 .caption {
-  display: inline-block;
-  margin-top: .75rem;
   text-decoration: underline;
   text-underline-offset: .18em;
+}
+
+.references {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem 1rem;
+  margin-top: .75rem;
 }
 
 .status {
@@ -198,21 +278,6 @@
 .properties dd {
   margin: 0;
   font-weight: 600;
-}
-
-.wholeIntro {
-  display: grid;
-  justify-items: start;
-  gap: .75rem;
-  max-width: 55ch;
-}
-
-.wholeImage {
-  display: block;
-  width: 100%;
-  height: auto;
-  max-width: 54rem;
-  margin-inline: auto;
 }
 
 .details {

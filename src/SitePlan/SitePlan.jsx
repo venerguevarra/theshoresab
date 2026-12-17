@@ -3,16 +3,22 @@ import { ActionIcon, Badge, Button, Modal, Paper, Select, Text, Title } from '@m
 import { useHotkeys, useMediaQuery } from '@mantine/hooks';
 import units from './phase-one-units.json';
 import inventory from './phase-one-inventory.json';
+import SiteContext from './SiteContext';
 import styles from './SitePlan.module.css';
 
 const assetBase = import.meta.env.BASE_URL;
-const bounds = [64, 16, 668, 1480];
+const planBounds = { whole: [100, 24, 950, 895], phase: [117, 61, 265, 431] };
+// Align the registered Phase 1A trace to the north-up whole-site drawing.
+const lotTransform = [0.27867, -0.01102, 0.00898, 0.27533, 130.42, 74.02];
 const options = units.map(({ number }) => ({ value: String(number), label: `Unit ${number}` }));
 const numberFormat = new Intl.NumberFormat('en-CA');
 
-function planViewport(selected, zoom) {
-  const [x, y, width, height] = bounds;
-  const [centerX, centerY] = selected?.center ?? [x + width / 2, y + height / 2];
+function planViewport(view, selected, zoom) {
+  const [x, y, width, height] = planBounds[view];
+  const [a, b, c, d, e, f] = lotTransform;
+  const [lotX, lotY] = selected?.center ?? [];
+  const centerX = selected ? a * lotX + c * lotY + e : 265;
+  const centerY = selected ? b * lotX + d * lotY + f : 275;
   const visibleWidth = width / zoom;
   const visibleHeight = height / zoom;
   return [
@@ -23,10 +29,10 @@ function planViewport(selected, zoom) {
   ].join(' ');
 }
 
-function UnitPlan({ selected, zoom, wide, onSelect }) {
+function UnitPlan({ view, selected, zoom, wide, onSelect }) {
   const map = useRef(null);
   const [preview, setPreview] = useState(null);
-  const visiblePreview = wide && preview?.zoom === zoom ? preview : null;
+  const visiblePreview = wide && preview?.zoom === zoom && preview.view === view ? preview : null;
   useHotkeys([['Escape', () => setPreview(null), { preventDefault: false }]]);
 
   function previewUnit(event, unit) {
@@ -37,6 +43,7 @@ function UnitPlan({ selected, zoom, wide, onSelect }) {
     setPreview({
       unit,
       zoom,
+      view,
       x: (onLeft ? plot.left : plot.right) - frame.left,
       y: plot.top + plot.height / 2 - frame.top,
       onLeft,
@@ -67,35 +74,36 @@ function UnitPlan({ selected, zoom, wide, onSelect }) {
     <svg
       ref={map}
       className={styles.unitPlan}
-      viewBox={planViewport(selected, zoom)}
+      data-view={view}
+      viewBox={planViewport(view, selected, zoom)}
       role="group"
       aria-label="Phase 1A unit map"
+      aria-describedby="site-plan-legend"
     >
-      <g aria-hidden="true" className={styles.north}>
-        <path d="M662 50 650 81 662 75 674 81Z" />
-        <text x="662" y="106" textAnchor="middle">N</text>
+      <SiteContext />
+      <g transform={`matrix(${lotTransform.join(' ')})`}>
+        {units.map((unit) => {
+          const isSelected = selected?.number === unit.number;
+          return (
+            <g
+              key={unit.number}
+              data-unit={unit.number}
+              className={styles.plot}
+              role="button"
+              aria-label={`Select unit ${unit.number}`}
+              aria-pressed={isSelected}
+              aria-haspopup={wide ? undefined : 'dialog'}
+              tabIndex={unit.number === (selected?.number ?? 1) ? 0 : -1}
+              onPointerEnter={(event) => previewUnit(event, unit)}
+              onClick={() => openUnit(unit.number)}
+              onKeyDown={(event) => handleKey(event, unit.number)}
+            >
+              <polygon points={unit.points} />
+              <text x={unit.center[0]} y={unit.center[1]} aria-hidden="true">{unit.number}</text>
+            </g>
+          );
+        })}
       </g>
-      {units.map((unit) => {
-        const isSelected = selected?.number === unit.number;
-        return (
-          <g
-            key={unit.number}
-            data-unit={unit.number}
-            className={styles.plot}
-            role="button"
-            aria-label={`Select unit ${unit.number}`}
-            aria-pressed={isSelected}
-            aria-haspopup={wide ? undefined : 'dialog'}
-            tabIndex={unit.number === (selected?.number ?? 1) ? 0 : -1}
-            onPointerEnter={(event) => previewUnit(event, unit)}
-            onClick={() => openUnit(unit.number)}
-            onKeyDown={(event) => handleKey(event, unit.number)}
-          >
-            <polygon points={unit.points} />
-            <text x={unit.center[0]} y={unit.center[1]} aria-hidden="true">{unit.number}</text>
-          </g>
-        );
-      })}
     </svg>
   );
 
@@ -140,7 +148,7 @@ function UnitFacts({ unit }) {
 
 export default function SitePlan({ actionRadius, actionClassName }) {
   const wide = useMediaQuery('(min-width: 56rem)');
-  const [view, setView] = useState('phase');
+  const [view, setView] = useState('whole');
   const [selectedNumber, setSelectedNumber] = useState(null);
   const [zoom, setZoom] = useState(1);
   const [detailsOpen, setDetailsOpen] = useState(false);
@@ -149,6 +157,11 @@ export default function SitePlan({ actionRadius, actionClassName }) {
   function selectUnit(number, openDetails = true) {
     setSelectedNumber(number);
     if (number && openDetails && !wide) setDetailsOpen(true);
+  }
+
+  function changeView(nextView) {
+    setView(nextView);
+    setZoom(1);
   }
 
   const inquiry = selected && (
@@ -165,85 +178,70 @@ export default function SitePlan({ actionRadius, actionClassName }) {
           <Text>Select one of 77 registered Phase 1A units.</Text>
         </div>
         <div className={styles.views} aria-label="Site plan view" role="group">
-          <Button variant="default" radius={actionRadius} aria-pressed={view === 'phase'} onClick={() => setView('phase')}>Phase 1A</Button>
-          <Button variant="default" radius={actionRadius} aria-pressed={view === 'whole'} onClick={() => setView('whole')}>Whole site</Button>
+          <Button variant="default" radius={actionRadius} aria-pressed={view === 'whole'} onClick={() => changeView('whole')}>Whole site</Button>
+          <Button variant="default" radius={actionRadius} aria-pressed={view === 'phase'} onClick={() => changeView('phase')}>Phase 1A</Button>
         </div>
       </header>
       <div className={styles.content}>
-        {view === 'phase' ? (
-          <div className={styles.layout}>
-            <div className={styles.mapContent}>
-              <div className={styles.toolbar}>
-                <Select
-                  label="Find a unit"
-                  placeholder="Search by unit number"
-                  searchable
-                  clearable
-                  nothingFoundMessage="No matching unit"
-                  maxDropdownHeight={260}
-                  data={options}
-                  value={selected ? String(selected.number) : null}
-                  onChange={(value) => selectUnit(value ? Number(value) : null)}
-                />
-                <div className={styles.zoom} role="group" aria-label="Map zoom">
-                  <ActionIcon
-                    variant="default"
-                    size="lg"
-                    aria-label="Zoom in"
-                    disabled={zoom >= 2}
-                    onClick={() => setZoom((level) => Math.min(2, level + 0.5))}
-                  >+</ActionIcon>
-                  <ActionIcon
-                    variant="default"
-                    size="lg"
-                    aria-label="Zoom out"
-                    disabled={zoom === 1}
-                    onClick={() => setZoom((level) => Math.max(1, level - 0.5))}
-                  >−</ActionIcon>
-                  <Button variant="default" onClick={() => setZoom(1)}>Reset</Button>
-                </div>
+        <div className={styles.layout}>
+          <div className={styles.mapContent}>
+            <div className={styles.toolbar}>
+              <Select
+                label="Find a unit"
+                placeholder="Search by unit number"
+                searchable
+                clearable
+                nothingFoundMessage="No matching unit"
+                maxDropdownHeight={260}
+                data={options}
+                value={selected ? String(selected.number) : null}
+                onChange={(value) => selectUnit(value ? Number(value) : null)}
+              />
+              <div className={styles.zoom} role="group" aria-label="Map zoom">
+                <ActionIcon
+                  variant="default"
+                  size="lg"
+                  aria-label="Zoom in"
+                  disabled={zoom >= 2}
+                  onClick={() => setZoom((level) => Math.min(2, level + 0.5))}
+                >+</ActionIcon>
+                <ActionIcon
+                  variant="default"
+                  size="lg"
+                  aria-label="Zoom out"
+                  disabled={zoom === 1}
+                  onClick={() => setZoom((level) => Math.max(1, level - 0.5))}
+                >−</ActionIcon>
+                <Button variant="default" onClick={() => setZoom(1)}>Reset</Button>
               </div>
-              <UnitPlan selected={selected} zoom={zoom} wide={wide} onSelect={selectUnit} />
-              <Text
-                component="a"
-                href={`${assetBase}images/phase-1a-registered-plan-1721569.pdf`}
-                size="sm"
-                className={styles.caption}
-              >
+            </div>
+            <ul id="site-plan-legend" className={styles.legend} aria-label="Map legend">
+              <li className={styles.registeredKey}>Registered Phase 1A</li>
+              <li className={styles.proposedKey}>Proposed phases (illustrative)</li>
+              <li className={styles.waterKey}>Lake and ponds</li>
+            </ul>
+            <UnitPlan key={view} view={view} selected={selected} zoom={zoom} wide={wide} onSelect={selectUnit} />
+            <div className={styles.references}>
+              <Text component="a" href={`${assetBase}images/phase-1a-registered-plan-1721569.pdf`} size="sm" className={styles.caption}>
                 Registered plan 172 1569 (PDF)
               </Text>
+              {view === 'whole' && (
+                <Text component="a" href={`${assetBase}images/whole-site-plan.webp`} size="sm" className={styles.caption}>
+                  View original whole-site drawing
+                </Text>
+              )}
             </div>
-            {wide && (
-              <aside aria-label="Unit details" className={styles.details}>
-                <div aria-live="polite">
-                  <Title order={2}>{selected ? `Unit ${selected.number}` : 'Unit details'}</Title>
-                  {selected ? <UnitFacts unit={selected} /> : <Text className={styles.muted}>Click a lot or search by unit number.</Text>}
-                </div>
-                {inquiry}
-              </aside>
-            )}
           </div>
-        ) : (
-          <div className={styles.wholePlan}>
-            <div className={styles.wholeIntro}>
-              <Title order={2}>The whole site</Title>
-              <Text className={styles.muted}>
-                Phase 1A is registered. Future phases are proposed, including the expansion east of Phase 1A.
-              </Text>
-              <Button component="a" href={`${assetBase}images/whole-site-plan.webp`} variant="default" radius={actionRadius}>
-                Open full site plan
-              </Button>
-            </div>
-            <img
-              className={styles.wholeImage}
-              src={`${assetBase}images/whole-site-plan.webp`}
-              width="1972"
-              height="1689"
-              alt="Whole site plan showing Phase 1A on the west side and proposed phases extending east"
-              loading="lazy"
-            />
-          </div>
-        )}
+          {wide && (
+            <aside aria-label="Unit details" className={styles.details}>
+              <div aria-live="polite">
+                <Title order={2}>{selected ? `Unit ${selected.number}` : 'Unit details'}</Title>
+                {selected ? <UnitFacts unit={selected} /> : <Text className={styles.muted}>Click a lot or search by unit number.</Text>}
+              </div>
+              {inquiry}
+            </aside>
+          )}
+        </div>
       </div>
       <Modal
         opened={!wide && detailsOpen && Boolean(selected)}

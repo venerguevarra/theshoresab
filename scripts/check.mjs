@@ -102,6 +102,11 @@ try {
       await checkPage(page, 'Lots at Lake Isle', `lots-${colorScheme}-${width}`, width);
       const sitePlan = page.getByRole('region', { name: 'Lots at Lake Isle' });
       const unitMap = sitePlan.getByRole('group', { name: 'Phase 1A unit map' });
+      const wholeViewBox = await unitMap.getAttribute('viewBox');
+      assert.equal(await unitMap.getAttribute('data-view'), 'whole');
+      await unitMap.getByText('Isle Lake', { exact: true }).waitFor();
+      await sitePlan.getByRole('button', { name: 'Phase 1A', exact: true }).click();
+      assert.notEqual(await unitMap.getAttribute('viewBox'), wholeViewBox);
       assert.equal(await unitMap.getByRole('button', { name: /^Select unit \d+$/ }).count(), 77);
       const unit36 = unitMap.getByRole('button', { name: 'Select unit 36', exact: true });
       if (mobile) {
@@ -152,9 +157,9 @@ try {
         await sidePanel.getByRole('heading', { name: 'Unit 77', exact: true }).waitFor();
       }
       await sitePlan.getByRole('button', { name: 'Whole site', exact: true }).click();
-      const wholePlan = sitePlan.getByRole('img', { name: /Whole site plan showing Phase 1A/ });
-      await wholePlan.evaluate((image) => image.decode());
-      await sitePlan.getByRole('button', { name: 'Phase 1A', exact: true }).click();
+      assert.equal(await unitMap.getAttribute('viewBox'), wholeViewBox);
+      assert.equal(await unitMap.getByRole('button', { name: 'Select unit 77', exact: true }).getAttribute('aria-pressed'), 'true');
+      await sitePlan.getByRole('link', { name: 'View original whole-site drawing' }).waitFor();
       await unitMap.getByRole('button', { name: 'Select unit 77', exact: true }).press('Enter');
       const unitInquiry = searchedUnit.getByRole('link', { name: 'Ask about unit 77', exact: true });
       assert.equal(await unitInquiry.evaluate((link) => getComputedStyle(link).backgroundColor), goldAction);
@@ -169,7 +174,7 @@ try {
       assert.equal(await planHeader.evaluate((header) => getComputedStyle(header).backgroundColor), navyPanel);
       const phaseView = planHeader.getByRole('button', { name: 'Phase 1A', exact: true });
       const wholeView = planHeader.getByRole('button', { name: 'Whole site', exact: true });
-      assert.equal(await phaseView.getAttribute('aria-pressed'), 'true');
+      assert.equal(await wholeView.getAttribute('aria-pressed'), 'true');
       assert.notEqual(
         await phaseView.evaluate((button) => getComputedStyle(button).backgroundColor),
         await wholeView.evaluate((button) => getComputedStyle(button).backgroundColor),
