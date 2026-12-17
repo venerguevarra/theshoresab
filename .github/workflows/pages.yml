@@ -5,6 +5,7 @@ on:
   workflow_dispatch:
 
 permissions:
+  actions: read
   contents: read
   pages: write
   id-token: write
@@ -53,5 +54,19 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
+      - name: Wait for the Pages artifact to appear in the API
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for delay in 0 2 4 8 12; do
+            sleep "$delay"
+            artifact_id=$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" \
+              -f name=github-pages --jq '.artifacts[] | select(.name == "github-pages" and (.expired | not)) | .id') || continue
+            if [ -n "$artifact_id" ]; then
+              exit 0
+            fi
+          done
+          echo "The uploaded Pages artifact is still unavailable in the workflow API." >&2
+          exit 1
       - id: deployment
         uses: actions/deploy-pages@v4
