@@ -79,3 +79,5 @@
 - **2026-12-17** — Removed the survey drawing toggle and kept one link to the original registered PDF below the interactive map.
 - **2026-12-17** — Made the contextual whole-site map the default on Explore Lots. The north-up drawing uses `Whole site 2025.pdf` for the site layout and the development presentation for proposed lot and pond context. The 77 selectable unit outlines still come from registered plan 172 1569. Phase 1A opens a closer view of the same map. Proposed shapes are illustrative, and the source drawings are linked below the map.
 - **2026-12-17** — Widened Explore Lots and narrowed the desktop details panel to give the map priority. Selected lots retain the gold fill. Keyboard focus uses a dashed outline that follows the lot polygon.
+- **2026-12-17** — Reset now clears the selected unit and restores the default zoom for the active map view. The button is disabled once the map is reset.
+- **2026-12-17** — Changed Whole site and Phase 1A into keyboard-accessible tabs with a gold underline for the active view.

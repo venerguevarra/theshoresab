@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { ActionIcon, Badge, Button, Modal, Paper, Select, Text, Title } from '@mantine/core';
+import { ActionIcon, Badge, Button, Modal, Paper, Select, Tabs, Text, Title } from '@mantine/core';
 import { useHotkeys, useMediaQuery } from '@mantine/hooks';
 import units from './phase-one-units.json';
 import inventory from './phase-one-inventory.json';
@@ -8,6 +8,7 @@ import styles from './SitePlan.module.css';
 
 const assetBase = import.meta.env.BASE_URL;
 const planBounds = { whole: [100, 24, 950, 895], phase: [117, 61, 265, 431] };
+const planViews = [{ value: 'whole', label: 'Whole site' }, { value: 'phase', label: 'Phase 1A' }];
 // Align the registered Phase 1A trace to the north-up whole-site drawing.
 const lotTransform = [0.27867, -0.01102, 0.00898, 0.27533, 130.42, 74.02];
 const options = units.map(({ number }) => ({ value: String(number), label: `Unit ${number}` }));
@@ -160,8 +161,15 @@ export default function SitePlan({ actionRadius, actionClassName }) {
   }
 
   function changeView(nextView) {
+    if (nextView === view) return;
     setView(nextView);
     setZoom(1);
+  }
+
+  function resetMap() {
+    setZoom(1);
+    setSelectedNumber(null);
+    setDetailsOpen(false);
   }
 
   const inquiry = selected && (
@@ -170,79 +178,84 @@ export default function SitePlan({ actionRadius, actionClassName }) {
     </Button>
   );
 
-  return (
-    <Paper component="section" className={styles.section} aria-labelledby="lots-heading" radius="lg" withBorder>
-      <header className={styles.header}>
-        <div>
-          <Title order={1} id="lots-heading">Lots at Lake Isle</Title>
-          <Text>Select one of 77 registered Phase 1A units.</Text>
-        </div>
-        <div className={styles.views} aria-label="Site plan view" role="group">
-          <Button variant="default" radius={actionRadius} aria-pressed={view === 'whole'} onClick={() => changeView('whole')}>Whole site</Button>
-          <Button variant="default" radius={actionRadius} aria-pressed={view === 'phase'} onClick={() => changeView('phase')}>Phase 1A</Button>
-        </div>
-      </header>
-      <div className={styles.content}>
-        <div className={styles.layout}>
-          <div className={styles.mapContent}>
-            <div className={styles.toolbar}>
-              <Select
-                label="Find a unit"
-                placeholder="Search by unit number"
-                searchable
-                clearable
-                nothingFoundMessage="No matching unit"
-                maxDropdownHeight={260}
-                data={options}
-                value={selected ? String(selected.number) : null}
-                onChange={(value) => selectUnit(value ? Number(value) : null)}
-              />
-              <div className={styles.zoom} role="group" aria-label="Map zoom">
-                <ActionIcon
-                  variant="default"
-                  size="lg"
-                  aria-label="Zoom in"
-                  disabled={zoom >= 2}
-                  onClick={() => setZoom((level) => Math.min(2, level + 0.5))}
-                >+</ActionIcon>
-                <ActionIcon
-                  variant="default"
-                  size="lg"
-                  aria-label="Zoom out"
-                  disabled={zoom === 1}
-                  onClick={() => setZoom((level) => Math.max(1, level - 0.5))}
-                >−</ActionIcon>
-                <Button variant="default" onClick={() => setZoom(1)}>Reset</Button>
-              </div>
-            </div>
-            <ul id="site-plan-legend" className={styles.legend} aria-label="Map legend">
-              <li className={styles.registeredKey}>Registered Phase 1A</li>
-              <li className={styles.proposedKey}>Proposed phases (illustrative)</li>
-              <li className={styles.waterKey}>Lake and ponds</li>
-            </ul>
-            <UnitPlan key={view} view={view} selected={selected} zoom={zoom} wide={wide} onSelect={selectUnit} />
-            <div className={styles.references}>
-              <Text component="a" href={`${assetBase}images/phase-1a-registered-plan-1721569.pdf`} size="sm" className={styles.caption}>
-                Registered plan 172 1569 (PDF)
-              </Text>
-              {view === 'whole' && (
-                <Text component="a" href={`${assetBase}images/whole-site-plan.webp`} size="sm" className={styles.caption}>
-                  View original whole-site drawing
-                </Text>
-              )}
-            </div>
+  const mapPanel = (
+    <div className={styles.layout}>
+      <div className={styles.mapContent}>
+        <div className={styles.toolbar}>
+          <Select
+            label="Find a unit"
+            placeholder="Search by unit number"
+            searchable
+            clearable
+            nothingFoundMessage="No matching unit"
+            maxDropdownHeight={260}
+            data={options}
+            value={selected ? String(selected.number) : null}
+            onChange={(value) => selectUnit(value ? Number(value) : null)}
+          />
+          <div className={styles.zoom} role="group" aria-label="Map zoom">
+            <ActionIcon
+              variant="default"
+              size="lg"
+              aria-label="Zoom in"
+              disabled={zoom >= 2}
+              onClick={() => setZoom((level) => Math.min(2, level + 0.5))}
+            >+</ActionIcon>
+            <ActionIcon
+              variant="default"
+              size="lg"
+              aria-label="Zoom out"
+              disabled={zoom === 1}
+              onClick={() => setZoom((level) => Math.max(1, level - 0.5))}
+            >−</ActionIcon>
+            <Button variant="default" disabled={zoom === 1 && !selected} onClick={resetMap}>Reset</Button>
           </div>
-          {wide && (
-            <aside aria-label="Unit details" className={styles.details}>
-              <div aria-live="polite">
-                <Title order={2}>{selected ? `Unit ${selected.number}` : 'Unit details'}</Title>
-                {selected ? <UnitFacts unit={selected} /> : <Text className={styles.muted}>Click a lot or search by unit number.</Text>}
-              </div>
-              {inquiry}
-            </aside>
+        </div>
+        <ul id="site-plan-legend" className={styles.legend} aria-label="Map legend">
+          <li className={styles.registeredKey}>Registered Phase 1A</li>
+          <li className={styles.proposedKey}>Proposed phases (illustrative)</li>
+          <li className={styles.waterKey}>Lake and ponds</li>
+        </ul>
+        <UnitPlan view={view} selected={selected} zoom={zoom} wide={wide} onSelect={selectUnit} />
+        <div className={styles.references}>
+          <Text component="a" href={`${assetBase}images/phase-1a-registered-plan-1721569.pdf`} size="sm" className={styles.caption}>
+            Registered plan 172 1569 (PDF)
+          </Text>
+          {view === 'whole' && (
+            <Text component="a" href={`${assetBase}images/whole-site-plan.webp`} size="sm" className={styles.caption}>
+              View original whole-site drawing
+            </Text>
           )}
         </div>
       </div>
+      {wide && (
+        <aside aria-label="Unit details" className={styles.details}>
+          <div aria-live="polite">
+            <Title order={2}>{selected ? `Unit ${selected.number}` : 'Unit details'}</Title>
+            {selected ? <UnitFacts unit={selected} /> : <Text className={styles.muted}>Click a lot or search by unit number.</Text>}
+          </div>
+          {inquiry}
+        </aside>
+      )}
+    </div>
+  );
+
+  return (
+    <Paper component="section" className={styles.section} aria-labelledby="lots-heading" radius="lg" withBorder>
+      <Tabs value={view} onChange={changeView} keepMounted={false} unstyled>
+        <header className={styles.header}>
+          <div>
+            <Title order={1} id="lots-heading">Lots at Lake Isle</Title>
+            <Text>Select one of 77 registered Phase 1A units.</Text>
+          </div>
+          <Tabs.List className={styles.views} aria-label="Site plan view">
+            {planViews.map(({ value, label }) => <Tabs.Tab key={value} value={value}>{label}</Tabs.Tab>)}
+          </Tabs.List>
+        </header>
+        {planViews.map(({ value }) => (
+          <Tabs.Panel key={value} value={value} className={styles.content}>{mapPanel}</Tabs.Panel>
+        ))}
+      </Tabs>
       <Modal
         opened={!wide && detailsOpen && Boolean(selected)}
         onClose={() => setDetailsOpen(false)}

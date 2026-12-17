@@ -104,8 +104,18 @@ try {
       const unitMap = sitePlan.getByRole('group', { name: 'Phase 1A unit map' });
       const wholeViewBox = await unitMap.getAttribute('viewBox');
       assert.equal(await unitMap.getAttribute('data-view'), 'whole');
+      const resetMap = sitePlan.getByRole('button', { name: 'Reset', exact: true });
+      assert.equal(await resetMap.isDisabled(), true);
       await unitMap.getByText('Isle Lake', { exact: true }).waitFor();
-      await sitePlan.getByRole('button', { name: 'Phase 1A', exact: true }).click();
+      const wholeSiteTab = sitePlan.getByRole('tab', { name: 'Whole site', exact: true });
+      const phaseOneTab = sitePlan.getByRole('tab', { name: 'Phase 1A', exact: true });
+      if (mobile) {
+        await phaseOneTab.click();
+      } else {
+        await wholeSiteTab.press('ArrowRight');
+      }
+      assert.equal(await phaseOneTab.getAttribute('aria-selected'), 'true');
+      await sitePlan.getByRole('tabpanel', { name: 'Phase 1A' }).waitFor();
       assert.notEqual(await unitMap.getAttribute('viewBox'), wholeViewBox);
       assert.equal(await unitMap.getByRole('button', { name: /^Select unit \d+$/ }).count(), 77);
       const unit36 = unitMap.getByRole('button', { name: 'Select unit 36', exact: true });
@@ -140,11 +150,18 @@ try {
       }
       assert.equal(await unit36.getAttribute('aria-pressed'), 'true');
       const originalViewBox = await unitMap.getAttribute('viewBox');
+      const unitFinder = sitePlan.getByRole('combobox', { name: 'Find a unit' });
+      assert.equal(await unitFinder.inputValue(), 'Unit 36');
+      await resetMap.click();
+      assert.equal(await unit36.getAttribute('aria-pressed'), 'false');
+      await unitFinder.and(page.locator('input[value=""]')).waitFor();
+      assert.equal(await unitFinder.inputValue(), '');
+      assert.equal(await resetMap.isDisabled(), true);
+      if (!mobile) await sidePanel.getByRole('heading', { name: 'Unit details', exact: true }).waitFor();
       await sitePlan.getByRole('button', { name: 'Zoom in' }).click();
       assert.notEqual(await unitMap.getAttribute('viewBox'), originalViewBox);
-      await sitePlan.getByRole('button', { name: 'Reset', exact: true }).click();
+      await resetMap.click();
       assert.equal(await unitMap.getAttribute('viewBox'), originalViewBox);
-      const unitFinder = sitePlan.getByRole('combobox', { name: 'Find a unit' });
       await unitFinder.fill('77');
       await page.getByRole('option', { name: 'Unit 77', exact: true }).waitFor();
       await unitFinder.press('ArrowDown');
@@ -157,7 +174,7 @@ try {
       } else {
         await sidePanel.getByRole('heading', { name: 'Unit 77', exact: true }).waitFor();
       }
-      await sitePlan.getByRole('button', { name: 'Whole site', exact: true }).click();
+      await wholeSiteTab.click();
       assert.equal(await unitMap.getAttribute('viewBox'), wholeViewBox);
       assert.equal(await unitMap.getByRole('button', { name: 'Select unit 77', exact: true }).getAttribute('aria-pressed'), 'true');
       await sitePlan.getByRole('link', { name: 'View original whole-site drawing' }).waitFor();
@@ -173,12 +190,10 @@ try {
       const gallery = page.getByRole('region', { name: 'A closer look at the site' });
       const planHeader = sitePlan.locator('header');
       assert.equal(await planHeader.evaluate((header) => getComputedStyle(header).backgroundColor), navyPanel);
-      const phaseView = planHeader.getByRole('button', { name: 'Phase 1A', exact: true });
-      const wholeView = planHeader.getByRole('button', { name: 'Whole site', exact: true });
-      assert.equal(await wholeView.getAttribute('aria-pressed'), 'true');
+      assert.equal(await wholeSiteTab.getAttribute('aria-selected'), 'true');
       assert.notEqual(
-        await phaseView.evaluate((button) => getComputedStyle(button).backgroundColor),
-        await wholeView.evaluate((button) => getComputedStyle(button).backgroundColor),
+        await phaseOneTab.evaluate((tab) => getComputedStyle(tab).borderBottomColor),
+        await wholeSiteTab.evaluate((tab) => getComputedStyle(tab).borderBottomColor),
       );
       const planTitleBounds = await planHeader.getByRole('heading', { level: 1 }).boundingBox();
       const unitFinderBounds = await unitFinder.boundingBox();
