@@ -205,7 +205,8 @@
   color: #101f34;
 }
 
-.heroActions a:focus-visible {
+.heroActions a:focus-visible,
+.homeDetailCopy a:focus-visible {
   outline: 2px solid white;
   outline-offset: 4px;
 }
@@ -233,9 +234,10 @@
 }
 
 .homeDetails .homeDetail {
-  --paper-border-color: var(--line);
+  --paper-border-color: var(--navy-panel);
   grid-template-rows: auto 1fr;
   overflow: hidden;
+  color: white;
 }
 
 .homeDetail img {
@@ -255,13 +257,8 @@
   padding: clamp(1.25rem, 3vw, 2.25rem);
 }
 
-.homeDetails .homeDetailFeatured {
-  --paper-border-color: var(--navy-panel);
-  color: white;
-}
-
-.homeDetailFeatured h2,
-.homeDetailFeatured .lead {
+.homeDetail h2,
+.homeDetail .lead {
   color: inherit;
 }
 

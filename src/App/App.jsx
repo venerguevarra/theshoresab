@@ -5,6 +5,15 @@ import styles from './App.module.css';
 
 const publicBase = import.meta.env.BASE_URL;
 const actionRadius = 999;
+const outlinedActionOnDark = () => ({
+  root: {
+    '--button-bg': 'rgb(15 32 52 / 35%)',
+    '--button-hover': 'rgb(15 32 52 / 68%)',
+    '--button-bd': '1px solid rgb(255 255 255 / 72%)',
+    '--button-color': 'white',
+    '--button-hover-color': 'white',
+  },
+});
 
 const pages = [
   { id: 'home', label: 'Home' },
@@ -226,15 +235,7 @@ function Home() {
                 variant="default"
                 size="xl"
                 radius={actionRadius}
-                vars={() => ({
-                  root: {
-                    '--button-bg': 'rgb(15 32 52 / 35%)',
-                    '--button-hover': 'rgb(15 32 52 / 68%)',
-                    '--button-bd': '1px solid rgb(255 255 255 / 72%)',
-                    '--button-color': 'white',
-                    '--button-hover-color': 'white',
-                  },
-                })}
+                vars={outlinedActionOnDark}
                 onClick={() => {
                   if (window.location.hash === overviewHash) goToVision();
                 }}
@@ -263,7 +264,8 @@ function Home() {
           <div className={styles.visionIntro}>
             <Title order={2} id="overview-heading">The long-term vision</Title>
             <Text className={styles.lead}>
-              Pondside trails, homes along loop roads, and places to gather by the water.
+              Proposed future phases extend east of Phase 1A. The vision includes pondside trails,
+              homes along loop roads, and places to gather by the water.
             </Text>
           </div>
           <div className={styles.visionGrid}>
@@ -296,7 +298,7 @@ function Home() {
         <Paper
           component="section"
           aria-labelledby="home-phase"
-          className={`${styles.homeDetail} ${styles.homeDetailFeatured}`}
+          className={styles.homeDetail}
           display="grid"
           bg="var(--navy-panel)"
           radius="1.5rem"
@@ -322,7 +324,7 @@ function Home() {
           aria-labelledby="home-visit"
           className={styles.homeDetail}
           display="grid"
-          bg="white"
+          bg="var(--navy-panel)"
           radius="1.5rem"
           withBorder
         >
@@ -336,7 +338,7 @@ function Home() {
           <div className={styles.homeDetailCopy}>
             <Title order={2} id="home-visit">Planning a visit?</Title>
             <Text className={styles.lead}>Questions about a lot or a visit? Tell us what you’d like to know.</Text>
-            <Button component="a" href="#/contact" variant="default" size="md" radius={actionRadius} className={styles.secondaryAction}>
+            <Button component="a" href="#/contact" variant="default" size="md" radius={actionRadius} vars={outlinedActionOnDark}>
               Contact The Shores
             </Button>
           </div>

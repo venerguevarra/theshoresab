@@ -55,6 +55,10 @@ try {
       assert.equal(await phaseLink.getAttribute('href'), '#/lots');
       const homeContact = page.getByRole('link', { name: 'Contact The Shores' });
       assert.equal(await homeContact.getAttribute('href'), '#/contact');
+      for (const name of ['Explore Phase 1A', 'Planning a visit?']) {
+        const card = page.getByRole('region', { name, exact: true });
+        assert.equal(await card.evaluate((section) => getComputedStyle(section).backgroundColor), navyPanel);
+      }
       const phaseLinkBounds = await phaseLink.boundingBox();
       const contactLinkBounds = await homeContact.boundingBox();
       if (mobile) {
@@ -66,6 +70,7 @@ try {
       assert.equal(await page.getByText('Artist’s rendering', { exact: true }).count(), 0);
       assert.equal(await page.getByRole('link', { name: 'Watch the overview' }).count(), 0);
       const vision = page.getByRole('region', { name: 'The long-term vision' });
+      await vision.getByText('Proposed future phases extend east of Phase 1A.', { exact: false }).waitFor();
       assert.equal(await vision.getByText('Concept rendering', { exact: true }).count(), 4);
       await page.getByText('Includes artist’s renderings of the planned community.', { exact: true }).waitFor();
       const bannerBounds = await overview.boundingBox();

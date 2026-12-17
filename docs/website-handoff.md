@@ -56,3 +56,5 @@
 - **2026-12-17** — Presented **Explore Phase 1A** and **Planning a visit?** as rounded, bordered cards. Each has centered copy, generous padding, and one action, following the hierarchy of Apple product cards with The Shores’ typography and colors.
 - **2026-12-17** — Standardized the main actions across Home, Explore Lots, and Contact Us on the hero’s pill shape. Primary actions use gold, and secondary actions use an outlined treatment. The hero retains larger controls, and gallery navigation uses compact controls.
 - **2026-12-17** — Reworked the closing cards with real photographs: an aerial view for Phase 1A and a Lake Isle sunset for visit inquiries. Shortened the copy and used the navy and gold treatment on the Phase 1A card to distinguish the primary action.
+- **2026-12-17** — At the owner’s request, led the Home vision copy with the proposed phases east of Phase 1A. Confirmed the direction using the north arrow and phase legend on `Whole site 2025.pdf`.
+- **2026-12-17** — Matched the Home cards with navy backgrounds and white text. The lot details action is gold and the contact action uses the same white outline as the hero’s vision link.
