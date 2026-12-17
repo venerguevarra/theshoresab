@@ -252,7 +252,6 @@ function Lots() {
         <Text className={styles.planReference} size="sm">Registered plan 172 1569</Text>
         <Button component="a" href="#/contact" size="md">Ask about a lot</Button>
       </section>
-      <SiteGallery />
       <section className={styles.progress} aria-labelledby="progress-heading">
         <Title order={2} id="progress-heading">Development progress</Title>
         <video
@@ -269,6 +268,7 @@ function Lots() {
           <a href="/videos/development-progress.mp4">Open the development progress video</a>
         </video>
       </section>
+      <SiteGallery />
     </>
   );
 }

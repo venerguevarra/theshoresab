@@ -12,7 +12,7 @@
 - Keep three pages in the navigation. **Home**, **Explore Lots**, and **Contact Us**. Home tells the project story in one scroll. Lots and Contact hold the next steps.
 - Keep the white header, original mark and wordmark, navy text, and restrained gold accents. Use Cormorant Garamond for headings and DM Sans for body text. Keep navigation labels visible and use buttons for actions and text links for secondary destinations.
 - **Home** opens with the overview video, the rendering disclosure, and one primary **Explore lots** link. The video autoplays muted and respects reduced motion. Visitors can scroll through the Lake Isle setting, Phase 1A, and a link to Contact for visit inquiries.
-- **Lots** leads with Phase 1A details and registered plan 172 1569. The photo strip scrolls horizontally when needed, and photos open in an uncropped preview. The full-width construction video plays on demand below the photos.
+- **Lots** leads with Phase 1A details and registered plan 172 1569. The full-width construction video plays on demand before the photo gallery. The photo strip scrolls horizontally when needed, and photos open in an uncropped preview.
 - **Contact** lets visitors review a local inquiry draft. Connect a confirmed sales channel before launch. The current form sends and saves no inquiries.
 
 ## Source files and open items
@@ -26,3 +26,4 @@
 
 - **2026-12-17** — Confirmed the three-page sitemap. Added dedicated Phase 1A and visit sections to Home so visitors can learn about the project by scrolling.
 - **2026-12-17** — Added Previous and Next controls and arrow-key navigation to the Lots photo preview. The gallery wraps from the last photo to the first and vice versa.
+- **2026-12-17** — Moved the development progress video above the Lots photo gallery so buyers see the site overview before browsing individual photos.

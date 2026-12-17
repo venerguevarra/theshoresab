@@ -61,7 +61,7 @@ try {
       const listingBounds = await listing.boundingBox();
       const galleryBounds = await gallery.boundingBox();
       const videoBounds = await progressVideo.boundingBox();
-      assert.ok(listingBounds.y < galleryBounds.y && galleryBounds.y < videoBounds.y);
+      assert.ok(listingBounds.y < videoBounds.y && videoBounds.y + videoBounds.height <= galleryBounds.y);
       if (!mobile) {
         const photos = gallery.getByRole('button', { name: /^View photo:/ });
         const first = await photos.first().boundingBox();
