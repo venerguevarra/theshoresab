@@ -11,7 +11,7 @@
 
 - Keep three pages in the navigation. **Home**, **Explore Lots**, and **Contact Us**. Home tells the project story in one scroll. Lots and Contact hold the next steps.
 - Keep the white header, original mark and wordmark, navy text, and restrained gold accents. Use Cormorant Garamond for headings and DM Sans for body text. Keep navigation labels visible and use buttons for actions and text links for secondary destinations.
-- **Home** opens with a full-width rendering and one primary **Explore lots** link. A long-term vision section shows four labeled concepts and the video, which autoplays muted and respects reduced motion. Visitors can continue through the Lake Isle setting, Phase 1A, and a link to Contact for visit inquiries.
+- **Home** opens with a full-width rendering and one primary **Explore lots** link. A compact facts section leads into the long-term vision with four labeled concepts and a video that autoplays muted and respects reduced motion. The page closes with Phase 1A details and a link to Contact for visit inquiries.
 - **Lots** leads with Phase 1A details and registered plan 172 1569. The full-width construction video plays on demand before the photo gallery. The photo strip scrolls horizontally when needed, and zoomed photos fill a consistent frame.
 - **Contact** lets visitors review a local inquiry draft. Connect a confirmed sales channel before launch. The current form sends and saves no inquiries.
 
@@ -39,3 +39,5 @@
 - **2026-12-17** — Removed the secondary overview link and rendering label from the Home hero. Kept the video and its disclosure in the next section.
 - **2026-12-17** — Replaced the generic overview heading with a long-term vision section and four labeled concepts from the supplied `Pics/vision` folder. Removed the programmatic focus outline around the section and kept focus indicators on interactive elements.
 - **2026-12-17** — Retitled the real sunset photo section “Life by the lake” and tightened its spacing and copy to give it a distinct role below the concept renderings.
+- **2026-12-17** — Added three project figures directly below the Home hero. Phase 1A has 77 registered units. The development presentation reports 58.6 acres of mainland holdings and 36%+ dedicated to conservation and park reserve. The future lot count and drive time remain off the page because the supplied figures disagree.
+- **2026-12-17** — Removed the standalone “Life by the lake” panel so the story moves directly from the vision to lot details and visits. Kept the sunset photo files available for future use.

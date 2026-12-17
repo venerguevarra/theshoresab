@@ -103,7 +103,6 @@
   text-wrap: balance;
 }
 
-.homeSection .container,
 .contactLayout {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -175,7 +174,6 @@
   outline-offset: 4px;
 }
 
-.communityCopy,
 .form {
   display: grid;
   justify-items: start;
@@ -186,16 +184,6 @@
   color: var(--muted);
   font-size: clamp(1.125rem, 1.5vw, 1.25rem);
   max-width: 49ch;
-}
-
-.homeSection {
-  background: #f7f3eb;
-  padding-block: clamp(1.75rem, 4vw, 3.25rem);
-}
-
-.homeSection .container {
-  align-items: center;
-  gap: clamp(1.25rem, 3.5vw, 3rem);
 }
 
 .homeDetail {
@@ -210,6 +198,43 @@
   display: grid;
   justify-items: start;
   gap: .75rem;
+}
+
+.atAGlance {
+  padding-block: clamp(1.75rem, 4vw, 3rem);
+  background: #223953;
+  color: white;
+}
+
+.atAGlance h2 {
+  color: inherit;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem 2rem;
+  margin-block: 1rem;
+}
+
+.facts > div {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: .25rem;
+}
+
+.facts dd {
+  margin: 0;
+  color: #ebd4a9;
+  font-family: var(--mantine-font-family-headings);
+  font-size: clamp(1.75rem, 3vw, 3rem);
+  font-weight: 600;
+  line-height: 1.05;
+  white-space: nowrap;
+}
+
+.factSource {
+  color: #e2ebf4;
 }
 
 .overview {
@@ -270,11 +295,6 @@
   text-align: center;
 }
 
-.communityPhoto {
-  grid-row: 1;
-  grid-column: 1;
-}
-
 .photo {
   min-width: 0;
 }
@@ -301,12 +321,6 @@
   width: 100%;
   height: auto;
   border-radius: var(--mantine-radius-md);
-}
-
-.communityPhoto img {
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
-  object-position: center 55%;
 }
 
 .photoAction {
@@ -425,14 +439,6 @@
   color: var(--muted);
 }
 
-.communityCopy {
-  grid-column: 2;
-}
-
-.communityCopy .lead {
-  max-width: 36ch;
-}
-
 .textLink {
   display: inline-flex;
   align-items: center;
@@ -506,7 +512,6 @@
     white-space: nowrap;
   }
 
-  .homeSection .container,
   .visionGrid,
   .contactLayout {
     grid-template-columns: 1fr;
@@ -516,8 +521,25 @@
     grid-auto-columns: 86%;
   }
 
-  .communityPhoto,
-  .communityCopy {
-    grid-area: auto;
+  .facts {
+    grid-template-columns: 1fr;
+    gap: .75rem;
+  }
+
+  .facts > div {
+    display: grid;
+    grid-template-columns: 7rem 1fr;
+    align-items: center;
+    gap: .75rem;
+  }
+
+  .facts dd {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .facts dt {
+    grid-column: 2;
+    grid-row: 1;
   }
 }

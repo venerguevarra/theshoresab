@@ -38,11 +38,11 @@ function PhotoPreview({ photo, children, ...modalProps }) {
   );
 }
 
-function SitePhoto({ image, alt, caption, className = '', height = 720, onView }) {
+function SitePhoto({ image, alt, caption, height = 720, onView }) {
   const [opened, setOpened] = useState(false);
 
   return (
-    <div className={`${styles.photo} ${className}`}>
+    <div className={styles.photo}>
       <button
         type="button"
         className={styles.photoButton}
@@ -91,6 +91,12 @@ const visionPhotos = [
   { image: 'vision-loop-roads', caption: 'Homes along the loop roads', alt: 'Concept rendering of homes beside curving roads near Lake Isle' },
   { image: 'vision-clubhouse', height: 604, caption: 'Clubhouse and gathering space', alt: 'Concept rendering of people gathering outside a clubhouse' },
   { image: 'vision-waterfront', height: 604, caption: 'Waterfront and boat launch', alt: 'Concept rendering of a boat launch and gathering area by the lake' },
+];
+
+const projectFacts = [
+  { value: '77', label: 'Registered Phase 1A units' },
+  { value: '58.6 acres', label: 'Mainland development area' },
+  { value: '36%+', label: 'Conservation and park reserve' },
 ];
 
 function SiteGallery() {
@@ -197,6 +203,22 @@ function Home() {
           <Button component="a" href="#/lots" size="xl" radius={999} className={styles.heroAction}>Explore lots</Button>
         </div>
       </section>
+      <section className={styles.atAGlance} aria-labelledby="project-facts">
+        <div className={styles.container}>
+          <Title order={2} id="project-facts">The Shores at a glance</Title>
+          <dl className={styles.facts}>
+            {projectFacts.map(({ value, label }) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+          <Text size="sm" className={styles.factSource}>
+            Site area and reserve figures are from the developer’s presentation.
+          </Text>
+        </div>
+      </section>
       <section className={styles.overview} id="project-overview" tabIndex={-1} aria-labelledby="overview-heading">
         <div className={styles.container}>
           <div className={styles.visionIntro}>
@@ -229,22 +251,6 @@ function Home() {
               Includes artist’s renderings of the planned community.
             </Text>
           </figure>
-        </div>
-      </section>
-      <section className={styles.homeSection} aria-labelledby="home-setting">
-        <div className={styles.container}>
-          <div className={styles.communityCopy}>
-            <Title order={2} id="home-setting">Life by the lake</Title>
-            <Text className={styles.lead}>
-              Quiet evenings by the water and more time outdoors. That’s the appeal of Lake Isle.
-            </Text>
-          </div>
-          <SitePhoto
-            className={styles.communityPhoto}
-            image="lake-isle-sunset"
-            alt="Sunset reflected on Lake Isle, framed by trees along the shore"
-            height={960}
-          />
         </div>
       </section>
       <section className={styles.homeDetail} aria-labelledby="home-phase">

@@ -29,13 +29,14 @@ try {
       assert.equal(await viewLotsLink.getAttribute('href'), '#/lots');
       const homeSections = page.getByRole('main').getByRole('heading', { level: 2 });
       assert.deepEqual(await homeSections.allTextContents(), [
-        'The long-term vision', 'Life by the lake', 'Explore Phase 1A', 'Planning a visit?',
+        'The Shores at a glance', 'The long-term vision', 'Explore Phase 1A', 'Planning a visit?',
       ]);
+      const facts = page.getByRole('region', { name: 'The Shores at a glance' });
+      assert.deepEqual(await facts.locator('dd').allTextContents(), ['77', '58.6 acres', '36%+']);
       assert.equal(await page.getByRole('link', { name: 'See Phase 1A lot details' }).getAttribute('href'), '#/lots');
       const homeContact = page.getByRole('link', { name: 'Contact The Shores' });
       assert.equal(await homeContact.getAttribute('href'), '#/contact');
       assert.equal(await page.locator('video').count(), 1);
-      assert.equal(await page.getByRole('img', { name: /^Sunset reflected on Lake Isle/ }).count(), 1);
       assert.equal(await page.getByText('Artist’s rendering', { exact: true }).count(), 0);
       assert.equal(await page.getByRole('link', { name: 'Watch the overview' }).count(), 0);
       const vision = page.getByRole('region', { name: 'The long-term vision' });
