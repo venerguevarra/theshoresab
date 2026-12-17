@@ -109,8 +109,11 @@ try {
       await checkPage(page, 'Lots at Lake Isle', `lots-${colorScheme}-${width}`, width);
       const sitePlan = page.getByRole('region', { name: 'Lots at Lake Isle' });
       const unitMap = sitePlan.getByRole('group', { name: 'Phase 1A unit map' });
+      await sitePlan.getByText('Select a numbered lot to view its details.', { exact: true }).waitFor();
       const wholeViewBox = await unitMap.getAttribute('viewBox');
       assert.equal(await unitMap.getAttribute('data-view'), 'whole');
+      const soldNumbers = [5, 38, 40, 42, 44, 49];
+      assert.deepEqual(await unitMap.locator('[data-status="sold"]').evaluateAll((lots) => lots.map((lot) => Number(lot.dataset.unit))), soldNumbers);
       const resetMap = sitePlan.getByRole('button', { name: 'Reset', exact: true });
       assert.equal(await resetMap.isDisabled(), true);
       await unitMap.getByText('Isle Lake', { exact: true }).waitFor();
@@ -125,6 +128,10 @@ try {
       await sitePlan.getByRole('tabpanel', { name: 'Phase 1A' }).waitFor();
       assert.notEqual(await unitMap.getAttribute('viewBox'), wholeViewBox);
       assert.equal(await unitMap.getByRole('button', { name: /^Select unit \d+$/ }).count(), 77);
+      assert.equal(await unitMap.locator('[data-status="sold"]').count(), soldNumbers.length);
+      const sidePanel = sitePlan.getByRole('complementary', { name: 'Unit details' });
+      assert.equal(await sidePanel.isVisible(), false);
+      const unselectedMapWidth = (await unitMap.boundingBox()).width;
       const unit36 = unitMap.getByRole('button', { name: 'Select unit 36', exact: true });
       if (mobile) {
         await unit36.locator('polygon').tap();
@@ -137,7 +144,6 @@ try {
         await unit36.locator('polygon').click();
         assert.equal(await unit36.evaluate((plot) => getComputedStyle(plot).outlineStyle), 'none');
       }
-      const sidePanel = sitePlan.getByRole('complementary', { name: 'Unit details' });
       const unitDetails = mobile ? page.getByRole('dialog', { name: /Unit 36$/ }) : sidePanel;
       await unitDetails.waitFor();
       await unitDetails.getByText('Status to be confirmed').waitFor();
@@ -151,6 +157,7 @@ try {
         await unitDetails.waitFor({ state: 'hidden' });
       } else {
         await sidePanel.getByRole('heading', { name: 'Unit 36', exact: true }).waitFor();
+        assert.ok((await unitMap.boundingBox()).width < unselectedMapWidth);
         await unitMap.getByRole('button', { name: 'Select unit 37', exact: true }).locator('polygon').hover();
         await sitePlan.getByText('Unit 37', { exact: true }).waitFor();
         await sidePanel.getByRole('link', { name: 'Ask about unit 36', exact: true }).waitFor();
@@ -164,7 +171,19 @@ try {
       await unitFinder.and(page.locator('input[value=""]')).waitFor();
       assert.equal(await unitFinder.inputValue(), '');
       assert.equal(await resetMap.isDisabled(), true);
-      if (!mobile) await sidePanel.getByRole('heading', { name: 'Unit details', exact: true }).waitFor();
+      await sidePanel.waitFor({ state: 'hidden' });
+      assert.equal((await unitMap.boundingBox()).width, unselectedMapWidth);
+      const soldUnit = unitMap.getByRole('button', { name: 'Select unit 38', exact: true });
+      const soldPlot = soldUnit.locator('polygon');
+      await soldPlot.click();
+      const soldDetails = mobile ? page.getByRole('dialog', { name: /Unit 38$/ }) : sidePanel;
+      await soldDetails.getByText('Sold', { exact: true }).waitFor();
+      assert.equal(await soldPlot.evaluate((plot) => getComputedStyle(plot).fill), 'rgb(150, 61, 62)');
+      if (mobile) {
+        await soldDetails.getByRole('button', { name: 'Close unit details' }).click();
+        await soldDetails.waitFor({ state: 'hidden' });
+      }
+      await resetMap.click();
       await sitePlan.getByRole('button', { name: 'Zoom in' }).click();
       assert.notEqual(await unitMap.getAttribute('viewBox'), originalViewBox);
       await resetMap.click();
@@ -226,7 +245,8 @@ try {
         assert.ok(Math.abs(planTitleBounds.x - unitFinderBounds.x) < 1);
       } else {
         assert.ok(planTabsBounds.x + planTabsBounds.width < unitFinderBounds.x);
-        assert.ok(unitFinderBounds.x + unitFinderBounds.width < zoomBounds.x);
+        const searchToZoomGap = zoomBounds.x - unitFinderBounds.x - unitFinderBounds.width;
+        assert.ok(searchToZoomGap > 0 && searchToZoomGap <= 12);
         assert.ok(Math.abs(planTabsBounds.y + planTabsBounds.height - unitFinderBounds.y - unitFinderBounds.height) < 2);
         assert.ok(Math.abs(zoomBounds.y + zoomBounds.height - unitFinderBounds.y - unitFinderBounds.height) < 2);
       }

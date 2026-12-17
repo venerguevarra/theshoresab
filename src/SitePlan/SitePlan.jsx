@@ -67,6 +67,7 @@ function UnitPlan({ view, selected, zoom, wide, onSelect }) {
     if (!Object.hasOwn(offsets, event.key)) return;
     event.preventDefault();
     const next = Math.max(1, Math.min(units.length, number + offsets[event.key]));
+    setPreview(null);
     onSelect(next, false);
     map.current.querySelector(`[data-unit="${next}"]`)?.focus();
   }
@@ -79,19 +80,23 @@ function UnitPlan({ view, selected, zoom, wide, onSelect }) {
       viewBox={planViewport(view, selected, zoom)}
       role="group"
       aria-label="Phase 1A unit map"
-      aria-describedby="site-plan-legend"
+      aria-describedby="site-plan-instructions site-plan-legend"
     >
+      <desc id="sold-unit-description">Sold</desc>
       <SiteContext />
       <g transform={`matrix(${lotTransform.join(' ')})`}>
         {units.map((unit) => {
           const isSelected = selected?.number === unit.number;
+          const isSold = inventory[unit.number]?.status === 'Sold';
           return (
             <g
               key={unit.number}
               data-unit={unit.number}
+              data-status={isSold ? 'sold' : undefined}
               className={styles.plot}
               role="button"
               aria-label={`Select unit ${unit.number}`}
+              aria-describedby={isSold ? 'sold-unit-description' : undefined}
               aria-pressed={isSelected}
               aria-haspopup={wide ? undefined : 'dialog'}
               tabIndex={unit.number === (selected?.number ?? 1) ? 0 : -1}
@@ -135,7 +140,7 @@ function UnitFacts({ unit }) {
 
   return (
     <>
-      <Badge variant="default" size="md" className={styles.status}>
+      <Badge variant="default" size="md" className={styles.status} data-status={details?.status === 'Sold' ? 'sold' : undefined}>
         {details?.status ?? 'Status to be confirmed'}
       </Badge>
       <dl className={styles.properties}>
@@ -154,6 +159,7 @@ export default function SitePlan({ actionRadius, actionClassName }) {
   const [zoom, setZoom] = useState(1);
   const [detailsOpen, setDetailsOpen] = useState(false);
   const selected = units.find(({ number }) => number === selectedNumber);
+  const showSidePanel = wide && Boolean(selected);
 
   function selectUnit(number, openDetails = true) {
     setSelectedNumber(number);
@@ -182,6 +188,7 @@ export default function SitePlan({ actionRadius, actionClassName }) {
     <>
       <ul id="site-plan-legend" className={styles.legend} aria-label="Map legend">
         <li className={styles.registeredKey}>Registered Phase 1A</li>
+        <li className={styles.soldKey}>Sold (Phase 1A)</li>
         <li className={styles.proposedKey}>Proposed phases (illustrative)</li>
         <li className={styles.waterKey}>Lake and ponds</li>
       </ul>
@@ -204,56 +211,61 @@ export default function SitePlan({ actionRadius, actionClassName }) {
       <Tabs value={view} onChange={changeView} keepMounted={false} unstyled>
         <header className={styles.header}>
           <Title order={1} id="lots-heading">Lots at Lake Isle</Title>
-          <Text>Select one of 77 registered Phase 1A units.</Text>
+          <Text>77 registered units in Phase 1A.</Text>
         </header>
         <div className={styles.content}>
-          <div className={styles.layout}>
+          <div className={styles.layout} data-details={showSidePanel || undefined}>
             <div className={styles.mapContent}>
               <div className={styles.toolbar}>
                 <Tabs.List className={styles.views} aria-label="Site plan view">
                   {planViews.map(({ value, label }) => <Tabs.Tab key={value} value={value}>{label}</Tabs.Tab>)}
                 </Tabs.List>
-                <Select
-                  aria-label="Find a unit"
-                  placeholder="Find a unit"
-                  className={styles.unitFinder}
-                  classNames={{ input: styles.unitInput }}
-                  size="md"
-                  searchable
-                  clearable
-                  nothingFoundMessage="No matching unit"
-                  maxDropdownHeight={260}
-                  data={options}
-                  value={selected ? String(selected.number) : null}
-                  onChange={(value) => selectUnit(value ? Number(value) : null)}
-                />
-                <div className={styles.zoom} role="group" aria-label="Map zoom">
-                  <ActionIcon
-                    variant="default"
-                    size="2.625rem"
-                    aria-label="Zoom in"
-                    disabled={zoom >= 2}
-                    onClick={() => setZoom((level) => Math.min(2, level + 0.5))}
-                  >+</ActionIcon>
-                  <ActionIcon
-                    variant="default"
-                    size="2.625rem"
-                    aria-label="Zoom out"
-                    disabled={zoom === 1}
-                    onClick={() => setZoom((level) => Math.max(1, level - 0.5))}
-                  >−</ActionIcon>
-                  <Button variant="default" size="md" disabled={zoom === 1 && !selected} onClick={resetMap}>Reset</Button>
+                <div className={styles.mapActions}>
+                  <Select
+                    aria-label="Find a unit"
+                    placeholder="Find a unit"
+                    className={styles.unitFinder}
+                    classNames={{ input: styles.unitInput }}
+                    size="md"
+                    searchable
+                    clearable
+                    nothingFoundMessage="No matching unit"
+                    maxDropdownHeight={260}
+                    data={options}
+                    value={selected ? String(selected.number) : null}
+                    onChange={(value) => selectUnit(value ? Number(value) : null)}
+                  />
+                  <div className={styles.zoom} role="group" aria-label="Map zoom">
+                    <ActionIcon
+                      variant="default"
+                      size="2.625rem"
+                      aria-label="Zoom in"
+                      disabled={zoom >= 2}
+                      onClick={() => setZoom((level) => Math.min(2, level + 0.5))}
+                    >+</ActionIcon>
+                    <ActionIcon
+                      variant="default"
+                      size="2.625rem"
+                      aria-label="Zoom out"
+                      disabled={zoom === 1}
+                      onClick={() => setZoom((level) => Math.max(1, level - 0.5))}
+                    >−</ActionIcon>
+                    <Button variant="default" size="md" px="sm" disabled={zoom === 1 && !selected} onClick={resetMap}>Reset</Button>
+                  </div>
                 </div>
               </div>
+              <Text id="site-plan-instructions" size="sm" className={styles.mapHint}>
+                Select a numbered lot to view its details.
+              </Text>
               {planViews.map(({ value }) => (
                 <Tabs.Panel key={value} value={value}>{mapPanel}</Tabs.Panel>
               ))}
             </div>
-            {wide && (
+            {showSidePanel && (
               <aside aria-label="Unit details" className={styles.details}>
                 <div aria-live="polite">
-                  <Title order={2}>{selected ? `Unit ${selected.number}` : 'Unit details'}</Title>
-                  {selected ? <UnitFacts unit={selected} /> : <Text className={styles.muted}>Click a lot or search by unit number.</Text>}
+                  <Title order={2}>Unit {selected.number}</Title>
+                  <UnitFacts unit={selected} />
                 </div>
                 {inquiry}
               </aside>

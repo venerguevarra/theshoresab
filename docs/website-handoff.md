@@ -83,4 +83,7 @@
 - **2026-12-17** — Changed Whole site and Phase 1A into keyboard-accessible tabs with a gold underline for the active view.
 - **2026-12-17** — Added a short, staggered fade and rise to the Home figures when they enter view. Labels stay fixed, and the effect respects the reduced-motion preference.
 - **2026-12-17** — Moved the map tabs below the navy Lots header, aligned with the search controls and map in the white content area.
-- **2026-12-17** — Placed the map tabs, unit selector, and right-aligned zoom and Reset controls in a shared toolbar above the map. The selector uses an in-field prompt and the controls have matching heights. Controls wrap as space gets tighter.
+- **2026-12-17** — Placed the map tabs at the left of the toolbar and grouped the unit selector immediately beside the right-aligned zoom and Reset controls. The selector uses an in-field prompt and the controls have matching heights. Controls wrap as space gets tighter.
+- **2026-12-17** — The desktop map fills its section until a lot is selected. The right panel appears for the selected lot and closes on Reset.
+- **2026-12-17** — Added a visible prompt above the map explaining how to open a lot’s details. Screen readers get the same instruction when they enter the map.
+- **2026-12-17** — Marked Phase 1A units 5, 38, 40, 42, 44, and 49 as sold using the supplied inventory update. Both map views and lot details show the status.

@@ -3,6 +3,7 @@
   --plan-padding: clamp(.875rem, 3vw, 2rem);
   --map-land: #f1eee5;
   --map-lot: #60768d;
+  --map-sold: #963d3e;
   --map-proposed: #e8ddc7;
   --map-proposed-line: #a38757;
   --map-water: #a8c9e3;
@@ -91,7 +92,19 @@
   color: var(--muted);
 }
 
-.zoom {
+.mapHint {
+  color: var(--ink);
+  font-weight: 600;
+  margin-bottom: .65rem;
+}
+
+.mapActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: .5rem;
+  max-width: 100%;
   margin-inline-start: auto;
 }
 
@@ -175,6 +188,7 @@
 }
 
 .registeredKey { --key-color: var(--map-lot); }
+.soldKey { --key-color: var(--map-sold); }
 .proposedKey { --key-color: var(--map-proposed); }
 .waterKey { --key-color: var(--map-water); }
 
@@ -256,16 +270,25 @@
   stroke-width: 2;
 }
 
+.plot[data-status='sold'] polygon {
+  fill: var(--map-sold);
+}
+
+.plot[data-status='sold'][aria-pressed='true'] polygon {
+  stroke: var(--gold);
+  stroke-width: 3;
+}
+
+.plot[data-status='sold'] text {
+  fill: white;
+}
+
 .plot:focus-visible polygon {
   stroke-dasharray: 3 2;
 }
 
-.caption,
-.muted {
-  color: var(--muted);
-}
-
 .caption {
+  color: var(--muted);
   text-decoration: underline;
   text-underline-offset: .18em;
 }
@@ -280,6 +303,11 @@
 .status {
   margin-top: .25rem;
   max-width: 100%;
+}
+
+.status[data-status='sold'] {
+  color: var(--map-sold);
+  border-color: var(--map-sold);
 }
 
 .properties {
@@ -320,13 +348,21 @@
     flex-basis: 100%;
   }
 
+  .mapActions {
+    width: 100%;
+  }
+
   .unitFinder {
-    flex: 1 0 8rem;
+    flex: 1 0 8.25rem;
+  }
+
+  .unitInput {
+    font-size: var(--mantine-font-size-sm);
   }
 }
 
 @media (min-width: 56rem) {
-  .layout {
+  .layout[data-details] {
     display: grid;
     grid-template-columns: minmax(0, 1fr) clamp(17rem, 23vw, 19rem);
     gap: var(--plan-padding);
