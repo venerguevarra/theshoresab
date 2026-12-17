@@ -11,21 +11,19 @@ export default function App() {
           <Text className={styles.location}>AT LAKE ISLE</Text>
         </div>
       </header>
-      <div className={styles.intro}>
-        <Title order={1} className={styles.title}>
-          Make room for <em>more lake days.</em>
-        </Title>
-        <Text className={styles.status}>More of The Shores, coming soon.</Text>
+      <div className={styles.landscape}>
+        <div className={styles.overlay}>
+          <Title order={1} className={styles.title}>
+            Make room for <em>more lake days.</em>
+          </Title>
+          <Text className={styles.status}>More of The Shores, coming soon.</Text>
+        </div>
       </div>
-      <div className={styles.landscape} aria-hidden="true" />
       <footer className={styles.footer}>
         <Text size="sm" className={styles.copyright}>
-          © {new Date().getFullYear()} Richland Developments AB LTD.{' '}
-          <span className={styles.rights}>All rights reserved.</span>
+          © {new Date().getFullYear()} Richland Developments AB LTD.
         </Text>
-        <Text component="address" size="sm" className={styles.address}>
-          20612 98th Ave. NW, Edmonton, Alberta T5T 4V9
-        </Text>
+        <Text size="xs" className={styles.rights}>All rights reserved.</Text>
       </footer>
     </main>
   );

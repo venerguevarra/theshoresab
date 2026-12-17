@@ -10,8 +10,9 @@ try {
       await page.goto('http://127.0.0.1:4173/');
       await page.getByRole('heading', { name: 'Make room for more lake days.' }).waitFor({ timeout: 3000 });
       await page.getByText('More of The Shores, coming soon.', { exact: true }).waitFor({ timeout: 3000 });
-      assert.equal(await page.locator('footer p').textContent(), `© ${new Date().getFullYear()} Richland Developments AB LTD. All rights reserved.`);
-      assert.equal(await page.locator('footer address').innerText(), '20612 98th Ave. NW, Edmonton, Alberta T5T 4V9');
+      assert.equal(await page.locator('footer p').first().textContent(), `© ${new Date().getFullYear()} Richland Developments AB LTD.`);
+      await page.locator('footer').getByText('All rights reserved.', { exact: true }).waitFor({ timeout: 3000 });
+      assert.equal(await page.locator('footer address').count(), 0);
       await page.evaluate(() => document.fonts.ready);
       assert.deepEqual(await page.locator('main').evaluate((el) => {
         const style = getComputedStyle(el);

@@ -7,8 +7,6 @@
   min-height: 100svh;
   display: flex;
   flex-direction: column;
-  padding-top: 7svh;
-  position: relative;
 }
 
 .brand {
@@ -19,6 +17,7 @@
   font-size: min(6.6vw, 2rem);
   color: #223e63;
   white-space: nowrap;
+  padding-block: clamp(1rem, 3svh, 1.75rem);
 }
 
 .brand img {
@@ -40,10 +39,6 @@
   margin-top: .65em;
 }
 
-.intro {
-  margin: clamp(2rem, 8svh, 4.5rem) 1rem clamp(2rem, 6svh, 3.5rem);
-}
-
 .title {
   margin-inline: auto;
   max-width: 24ch;
@@ -51,42 +46,58 @@
   font-weight: 400;
   line-height: 1.1;
   letter-spacing: -.035em;
-  color: var(--mantine-color-bright);
+  color: inherit;
 }
 
 .status {
-  margin-top: .75rem;
+  margin-top: .5rem;
   font-size: 1.125rem;
-  color: var(--ink);
 }
 
 .landscape {
-  flex: 1 0 max(45svh, 15rem);
-  background: url('/lake-isle.jpg') center top / cover no-repeat;
+  flex: 1 0 max(56svh, 21rem);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding: 2rem 1rem;
+  color: var(--mantine-color-white);
+  background: #123f43 url('/lake-isle.jpg') center top / cover no-repeat;
+}
+
+.overlay {
+  position: relative;
+  isolation: isolate;
+  text-shadow: 0 1px 4px rgb(6 24 29 / 65%);
+}
+
+.overlay::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -4rem -6rem;
+  background-color: rgb(6 24 29 / 55%);
+  backdrop-filter: blur(7px);
+  mask-image: radial-gradient(ellipse closest-side, black 46%, transparent 100%);
+  pointer-events: none;
 }
 
 .footer {
-  padding: 1.25rem 1rem;
+  padding: 1.125rem 1rem;
   color: #425867;
 }
 
 .copyright {
   color: #223e63;
+  font-weight: 700;
   line-height: 1.45;
 }
 
 .rights {
-  color: #425867;
-}
-
-.address {
-  font-style: normal;
-  margin-top: .45rem;
-  line-height: 1.45;
+  margin-top: .5rem;
 }
 
 @media (max-width: 42rem) {
   .title em { display: block; white-space: nowrap; }
   .landscape { background-position: 64% center; }
-  .rights { display: block; }
+  .overlay::before { inset-inline: -4rem; }
 }
