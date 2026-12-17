@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Button, Modal, ScrollArea, Text, Textarea, TextInput, Title } from '@mantine/core';
+import { Button, Modal, Paper, ScrollArea, Text, Textarea, TextInput, Title } from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
 import styles from './App.module.css';
 
@@ -292,7 +292,16 @@ function Home() {
         </div>
       </section>
       <div className={`${styles.container} ${styles.homeDetails}`}>
-        <section className={styles.homeDetail} aria-labelledby="home-phase">
+        <Paper
+          component="section"
+          aria-labelledby="home-phase"
+          className={styles.homeDetail}
+          display="grid"
+          bg="white"
+          radius="1.5rem"
+          p={{ base: 'lg', sm: 'xl' }}
+          withBorder
+        >
           <Title order={2} id="home-phase">Explore Phase 1A</Title>
           <Text className={styles.lead}>
             See the site from above and get a closer look at development progress. Current lot sizes, prices, and availability aren’t listed online yet.
@@ -300,8 +309,17 @@ function Home() {
           <Button component="a" href="#/lots" variant="default" size="md" className={styles.secondaryAction}>
             See Phase 1A lot details
           </Button>
-        </section>
-        <section className={styles.homeDetail} aria-labelledby="home-visit">
+        </Paper>
+        <Paper
+          component="section"
+          aria-labelledby="home-visit"
+          className={styles.homeDetail}
+          display="grid"
+          bg="white"
+          radius="1.5rem"
+          p={{ base: 'lg', sm: 'xl' }}
+          withBorder
+        >
           <Title order={2} id="home-visit">Planning a visit?</Title>
           <Text className={styles.lead}>
             Have a question about a lot or visiting The Shores? Include the lot number if you have one.
@@ -309,7 +327,7 @@ function Home() {
           <Button component="a" href="#/contact" variant="default" size="md" className={styles.secondaryAction}>
             Contact The Shores
           </Button>
-        </section>
+        </Paper>
       </div>
     </>
   );
