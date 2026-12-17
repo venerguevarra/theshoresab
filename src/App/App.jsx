@@ -74,7 +74,6 @@ const sitePhotos = [
   { image: 'lake-isle-area', alt: 'Aerial view showing Lake Isle, open fields, and a nearby road' },
   { image: 'site-work', alt: 'Aerial view of earthworks and construction equipment near Lake Isle' },
   { image: 'lake-isle-site-sunset', alt: 'Homes and marked ground near Lake Isle at sunset', height: 960 },
-  { image: 'lake-isle-sunset', alt: 'Sunset reflected on Lake Isle, framed by trees along the shore', height: 960 },
 ];
 
 function SiteGallery() {
@@ -211,8 +210,9 @@ function Home() {
           </div>
           <SitePhoto
             className={styles.communityPhoto}
-            image="lake-isle-shoreline"
-            alt="Aerial view of the Lake Isle shoreline, with trees and open land beyond"
+            image="lake-isle-sunset"
+            alt="Sunset reflected on Lake Isle, framed by trees along the shore"
+            height={960}
           />
         </div>
       </section>

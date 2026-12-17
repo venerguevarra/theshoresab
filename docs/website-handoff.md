@@ -32,3 +32,5 @@
 - **2026-12-17** — Made gallery photos fill the preview by default. Added a control to see the full uncropped photo in the same frame.
 - **2026-12-17** — Added the lake sunset as the fourth Lots photo and documented the responsive image naming convention.
 - **2026-12-17** — Removed the photo fit toggle. Zoomed photos always fill the frame.
+- **2026-12-17** — Moved the ground-level sunset photo from Lots to the cream setting section on Home to reduce repetition with the aerial overview. Kept the wide aerial and two development photos on Lots.
+- **2026-12-17** — Recorded the mobile-first React and Mantine design direction in AGENTS.md, using Apple’s product presentation as a reference for hierarchy and focus.
