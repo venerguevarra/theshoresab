@@ -237,24 +237,14 @@
   color: var(--mantine-color-white);
 }
 
-.fullPhoto {
+.previewPhoto {
   display: block;
   width: 100%;
   height: auto;
   aspect-ratio: 16 / 9;
-  max-height: min(70svh, calc(100svh - 14rem));
-  object-fit: contain;
-  background: #f5f7f9;
-}
-
-.fullPhoto[data-fill-frame] {
+  max-height: min(74svh, calc(100svh - 11rem));
   object-fit: cover;
-}
-
-.previewFit {
-  display: flex;
-  justify-content: center;
-  margin-top: .5rem;
+  background: #f5f7f9;
 }
 
 .previewControls {

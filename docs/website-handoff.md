@@ -12,7 +12,7 @@
 - Keep three pages in the navigation. **Home**, **Explore Lots**, and **Contact Us**. Home tells the project story in one scroll. Lots and Contact hold the next steps.
 - Keep the white header, original mark and wordmark, navy text, and restrained gold accents. Use Cormorant Garamond for headings and DM Sans for body text. Keep navigation labels visible and use buttons for actions and text links for secondary destinations.
 - **Home** opens with the overview video, the rendering disclosure, and one primary **Explore lots** link. The video autoplays muted and respects reduced motion. Visitors can scroll through the Lake Isle setting, Phase 1A, and a link to Contact for visit inquiries.
-- **Lots** leads with Phase 1A details and registered plan 172 1569. The full-width construction video plays on demand before the photo gallery. The photo strip scrolls horizontally when needed, and photos open in an uncropped preview.
+- **Lots** leads with Phase 1A details and registered plan 172 1569. The full-width construction video plays on demand before the photo gallery. The photo strip scrolls horizontally when needed, and zoomed photos fill a consistent frame.
 - **Contact** lets visitors review a local inquiry draft. Connect a confirmed sales channel before launch. The current form sends and saves no inquiries.
 
 ## Source files and open items
@@ -31,3 +31,4 @@
 - **2026-12-17** — Standardized the zoomed photo frame to 16:9, with an uncropped fit, so the popup controls stay in place while browsing.
 - **2026-12-17** — Made gallery photos fill the preview by default. Added a control to see the full uncropped photo in the same frame.
 - **2026-12-17** — Added the lake sunset as the fourth Lots photo and documented the responsive image naming convention.
+- **2026-12-17** — Removed the photo fit toggle. Zoomed photos always fill the frame.

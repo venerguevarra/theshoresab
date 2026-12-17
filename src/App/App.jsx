@@ -13,7 +13,7 @@ function getPage() {
   return pages.find(({ id }) => window.location.hash === `#/${id}`)?.id ?? 'home';
 }
 
-function PhotoPreview({ photo, children, fillFrame = false, ...modalProps }) {
+function PhotoPreview({ photo, children, ...modalProps }) {
   return (
     <Modal
       title="Photo preview"
@@ -23,8 +23,7 @@ function PhotoPreview({ photo, children, fillFrame = false, ...modalProps }) {
       {...modalProps}
     >
       <img
-        className={styles.fullPhoto}
-        data-fill-frame={fillFrame || undefined}
+        className={styles.previewPhoto}
         src={`/images/${photo.image}-1280.jpg`}
         width="1280"
         height={photo.height ?? 720}
@@ -84,7 +83,6 @@ function SiteGallery() {
   const [edges, setEdges] = useState({ start: true, end: true });
   const [opened, setOpened] = useState(false);
   const [photoIndex, setPhotoIndex] = useState(0);
-  const [showFullPhoto, setShowFullPhoto] = useState(false);
 
   useEffect(() => {
     const gallery = viewport.current;
@@ -145,7 +143,6 @@ function SiteGallery() {
           {sitePhotos.map((photo, index) => (
             <SitePhoto key={photo.image} {...photo} onView={() => {
               setPhotoIndex(index);
-              setShowFullPhoto(false);
               setOpened(true);
             }} />
           ))}
@@ -153,7 +150,6 @@ function SiteGallery() {
       </ScrollArea>
       <PhotoPreview
         photo={sitePhotos[photoIndex]}
-        fillFrame={!showFullPhoto}
         opened={opened}
         onClose={() => setOpened(false)}
         onKeyDown={handlePreviewKey}
@@ -164,14 +160,6 @@ function SiteGallery() {
             {photoIndex + 1} of {sitePhotos.length}
           </Text>
           <Button variant="default" onClick={() => movePreview(1)}>Next</Button>
-        </div>
-        <div className={styles.previewFit}>
-          <Button
-            variant="default"
-            onClick={() => setShowFullPhoto((show) => !show)}
-          >
-            {showFullPhoto ? 'Fill frame' : 'Show full photo'}
-          </Button>
         </div>
       </PhotoPreview>
     </section>

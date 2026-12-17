@@ -88,16 +88,13 @@ try {
       assert.equal(await fullPhoto.evaluate((image) => getComputedStyle(image).objectFit), 'cover');
       const frameSize = (image) => [image.clientWidth, image.clientHeight];
       const initialFrame = await fullPhoto.evaluate(frameSize);
-      await dialog.getByRole('button', { name: 'Show full photo' }).click();
-      assert.equal(await fullPhoto.evaluate((image) => getComputedStyle(image).objectFit), 'contain');
-      assert.deepEqual(await fullPhoto.evaluate(frameSize), initialFrame);
-      await dialog.getByRole('button', { name: 'Fill frame' }).click();
-      assert.equal(await fullPhoto.evaluate((image) => getComputedStyle(image).objectFit), 'cover');
+      assert.deepEqual(await dialog.getByRole('button').allTextContents(), ['', 'Previous', 'Next']);
       assert.equal(await dialog.getByRole('status').innerText(), '3 of 4');
       await dialog.getByRole('button', { name: 'Next', exact: true }).click();
       const sunsetPhoto = dialog.getByRole('img', { name: /^Sunset reflected on Lake Isle/ });
       await sunsetPhoto.evaluate((image) => image.decode());
       assert.deepEqual(await sunsetPhoto.evaluate(frameSize), initialFrame);
+      assert.equal(await sunsetPhoto.evaluate((image) => getComputedStyle(image).objectFit), 'cover');
       assert.equal(await dialog.getByRole('status').innerText(), '4 of 4');
       await dialog.getByRole('button', { name: 'Next', exact: true }).click();
       const firstPhoto = dialog.getByRole('img', { name: /^Aerial view showing Lake Isle/ });
