@@ -92,10 +92,18 @@
   color: var(--muted);
 }
 
+.mapGuide {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: .75rem 1.5rem;
+  margin-block: 1rem;
+}
+
 .mapHint {
   color: var(--ink);
   font-weight: 600;
-  margin-bottom: .65rem;
 }
 
 .mapActions {
@@ -165,8 +173,8 @@
 .legend {
   display: flex;
   flex-wrap: wrap;
-  gap: .25rem 1rem;
-  margin: 0 0 .75rem;
+  gap: .5rem 1rem;
+  margin: 0;
   padding: 0;
   list-style: none;
   color: var(--muted);
@@ -287,17 +295,18 @@
   stroke-dasharray: 3 2;
 }
 
-.caption {
-  color: var(--muted);
-  text-decoration: underline;
-  text-underline-offset: .18em;
+.drawingPreview {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 1rem;
 }
 
 .references {
   display: flex;
   flex-wrap: wrap;
-  gap: .4rem 1rem;
-  margin-top: .75rem;
+  gap: .625rem;
+  margin-top: 1rem;
 }
 
 .status {

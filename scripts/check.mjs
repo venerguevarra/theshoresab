@@ -203,7 +203,7 @@ try {
       await wholeSiteTab.click();
       assert.equal(await unitMap.getAttribute('viewBox'), wholeViewBox);
       assert.equal(await unitMap.getByRole('button', { name: 'Select unit 77', exact: true }).getAttribute('aria-pressed'), 'true');
-      await sitePlan.getByRole('link', { name: 'View original whole-site drawing' }).waitFor();
+      await sitePlan.getByRole('button', { name: 'View whole-site drawing' }).waitFor();
       await unitMap.getByRole('button', { name: 'Select unit 77', exact: true }).press('Enter');
       const unitInquiry = searchedUnit.getByRole('link', { name: 'Ask about unit 77', exact: true });
       assert.equal(await unitInquiry.evaluate((link) => getComputedStyle(link).backgroundColor), goldAction);
@@ -250,12 +250,26 @@ try {
         assert.ok(Math.abs(planTabsBounds.y + planTabsBounds.height - unitFinderBounds.y - unitFinderBounds.height) < 2);
         assert.ok(Math.abs(zoomBounds.y + zoomBounds.height - unitFinderBounds.y - unitFinderBounds.height) < 2);
       }
-      const surveyLink = sitePlan.getByRole('link', { name: 'Registered plan 172 1569 (PDF)', exact: true });
-      await surveyLink.waitFor();
-      if (width === 1440 && colorScheme === 'light') {
-        const survey = await page.request.get(new URL(await surveyLink.getAttribute('href'), page.url()).href);
-        assert.ok(survey.ok());
-        assert.match(survey.headers()['content-type'], /^application\/pdf/);
+      const surveyButton = sitePlan.getByRole('button', { name: 'View registered plan', exact: true });
+      await surveyButton.waitFor();
+      if (width !== 320 && colorScheme === 'light') {
+        for (const [button, title] of [
+          ['View registered plan', 'Registered plan 172 1569'],
+          ['View whole-site drawing', 'Original whole-site drawing'],
+        ]) {
+          await sitePlan.getByRole('button', { name: button, exact: true }).click();
+          const drawing = page.getByRole('dialog', { name: title });
+          const preview = drawing.getByRole('img', { name: title });
+          await preview.evaluate((image) => image.decode());
+          const download = drawing.getByRole('link', { name: 'Download PDF' });
+          assert.notEqual(await download.getAttribute('download'), null);
+          const pdf = await page.request.get(new URL(await download.getAttribute('href'), page.url()).href);
+          assert.ok(pdf.ok());
+          assert.match(pdf.headers()['content-type'], /^application\/pdf/);
+          await page.screenshot({ path: `screenshots/plan-drawing-${title.startsWith('Registered') ? 'registered' : 'whole'}-${width}.png`, animations: 'disabled' });
+          await drawing.getByRole('button', { name: 'Close drawing preview' }).click();
+          await drawing.waitFor({ state: 'hidden' });
+        }
       }
       const listingBounds = await sitePlan.boundingBox();
       const location = page.getByRole('region', { name: 'Find The Shores', exact: true });

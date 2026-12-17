@@ -87,3 +87,4 @@
 - **2026-12-17** — The desktop map fills its section until a lot is selected. The right panel appears for the selected lot and closes on Reset.
 - **2026-12-17** — Added a visible prompt above the map explaining how to open a lot’s details. Screen readers get the same instruction when they enter the map.
 - **2026-12-17** — Marked Phase 1A units 5, 38, 40, 42, 44, and 49 as sold using the supplied inventory update. Both map views and lot details show the status.
+- **2026-12-17** — Shortened and spaced the map legend and prompt. Outlined buttons below the map open responsive previews of the source drawings, each with a download of the original PDF.

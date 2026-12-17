@@ -9,6 +9,10 @@ import styles from './SitePlan.module.css';
 const assetBase = import.meta.env.BASE_URL;
 const planBounds = { whole: [100, 24, 950, 895], phase: [117, 61, 265, 431] };
 const planViews = [{ value: 'whole', label: 'Whole site' }, { value: 'phase', label: 'Phase 1A' }];
+const drawings = {
+  registered: { title: 'Registered plan 172 1569', image: 'phase-1a-registered-plan.webp', pdf: 'phase-1a-registered-plan-1721569.pdf' },
+  whole: { title: 'Original whole-site drawing', image: 'whole-site-plan.webp', pdf: 'whole-site-plan-2025.pdf' },
+};
 // Align the registered Phase 1A trace to the north-up whole-site drawing.
 const lotTransform = [0.27867, -0.01102, 0.00898, 0.27533, 130.42, 74.02];
 const options = units.map(({ number }) => ({ value: String(number), label: `Unit ${number}` }));
@@ -158,6 +162,8 @@ export default function SitePlan({ actionRadius, actionClassName }) {
   const [selectedNumber, setSelectedNumber] = useState(null);
   const [zoom, setZoom] = useState(1);
   const [detailsOpen, setDetailsOpen] = useState(false);
+  const [drawing, setDrawing] = useState(null);
+  const [drawingOpen, setDrawingOpen] = useState(false);
   const selected = units.find(({ number }) => number === selectedNumber);
   const showSidePanel = wide && Boolean(selected);
 
@@ -178,6 +184,11 @@ export default function SitePlan({ actionRadius, actionClassName }) {
     setDetailsOpen(false);
   }
 
+  function openDrawing(nextDrawing) {
+    setDrawing(nextDrawing);
+    setDrawingOpen(true);
+  }
+
   const inquiry = selected && (
     <Button component="a" href={`#/contact?unit=${selected.number}`} mt="lg" radius={actionRadius} className={actionClassName}>
       Ask about unit {selected.number}
@@ -186,21 +197,26 @@ export default function SitePlan({ actionRadius, actionClassName }) {
 
   const mapPanel = (
     <>
-      <ul id="site-plan-legend" className={styles.legend} aria-label="Map legend">
-        <li className={styles.registeredKey}>Registered Phase 1A</li>
-        <li className={styles.soldKey}>Sold (Phase 1A)</li>
-        <li className={styles.proposedKey}>Proposed phases (illustrative)</li>
-        <li className={styles.waterKey}>Lake and ponds</li>
-      </ul>
+      <div className={styles.mapGuide}>
+        <Text id="site-plan-instructions" size="sm" className={styles.mapHint}>
+          Select a numbered lot to view its details.
+        </Text>
+        <ul id="site-plan-legend" className={styles.legend} aria-label="Map legend">
+          <li className={styles.registeredKey}>Phase 1A</li>
+          <li className={styles.soldKey}>Sold</li>
+          <li className={styles.proposedKey}>Proposed (illustrative)</li>
+          <li className={styles.waterKey}>Lake and ponds</li>
+        </ul>
+      </div>
       <UnitPlan view={view} selected={selected} zoom={zoom} wide={wide} onSelect={selectUnit} />
       <div className={styles.references}>
-        <Text component="a" href={`${assetBase}images/phase-1a-registered-plan-1721569.pdf`} size="sm" className={styles.caption}>
-          Registered plan 172 1569 (PDF)
-        </Text>
+        <Button variant="default" radius={actionRadius} aria-haspopup="dialog" onClick={() => openDrawing(drawings.registered)}>
+          View registered plan
+        </Button>
         {view === 'whole' && (
-          <Text component="a" href={`${assetBase}images/whole-site-plan.webp`} size="sm" className={styles.caption}>
-            View original whole-site drawing
-          </Text>
+          <Button variant="default" radius={actionRadius} aria-haspopup="dialog" onClick={() => openDrawing(drawings.whole)}>
+            View whole-site drawing
+          </Button>
         )}
       </div>
     </>
@@ -254,9 +270,6 @@ export default function SitePlan({ actionRadius, actionClassName }) {
                   </div>
                 </div>
               </div>
-              <Text id="site-plan-instructions" size="sm" className={styles.mapHint}>
-                Select a numbered lot to view its details.
-              </Text>
               {planViews.map(({ value }) => (
                 <Tabs.Panel key={value} value={value}>{mapPanel}</Tabs.Panel>
               ))}
@@ -289,6 +302,27 @@ export default function SitePlan({ actionRadius, actionClassName }) {
           <>
             <UnitFacts unit={selected} />
             {inquiry}
+          </>
+        )}
+      </Modal>
+      <Modal
+        opened={drawingOpen}
+        onClose={() => setDrawingOpen(false)}
+        title={drawing?.title}
+        centered
+        size="64rem"
+        radius="lg"
+        classNames={{ title: styles.dialogTitle }}
+        styles={{ inner: { insetInline: 0 } }}
+        closeButtonProps={{ 'aria-label': 'Close drawing preview' }}
+        withinPortal={false}
+      >
+        {drawing && (
+          <>
+            <Button component="a" download href={`${assetBase}images/${drawing.pdf}`} radius={actionRadius} className={actionClassName}>
+              Download PDF
+            </Button>
+            <img className={styles.drawingPreview} src={`${assetBase}images/${drawing.image}`} alt={drawing.title} />
           </>
         )}
       </Modal>
