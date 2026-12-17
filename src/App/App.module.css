@@ -241,8 +241,20 @@
   display: block;
   width: 100%;
   height: auto;
-  max-height: min(76svh, calc(100svh - 7rem));
+  max-height: min(74svh, calc(100svh - 11rem));
   object-fit: contain;
+}
+
+.previewControls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  margin-top: 1rem;
+}
+
+.previewControls p {
+  white-space: nowrap;
 }
 
 .galleryHeading {

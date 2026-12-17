@@ -13,7 +13,28 @@ function getPage() {
   return pages.find(({ id }) => window.location.hash === `#/${id}`)?.id ?? 'home';
 }
 
-function SitePhoto({ image, alt, className = '', height = 720, gallery = false }) {
+function PhotoPreview({ photo, children, ...modalProps }) {
+  return (
+    <Modal
+      title="Photo preview"
+      size="75rem"
+      centered
+      closeButtonProps={{ 'aria-label': 'Close photo preview' }}
+      {...modalProps}
+    >
+      <img
+        className={styles.fullPhoto}
+        src={`/images/${photo.image}-1280.jpg`}
+        width="1280"
+        height={photo.height ?? 720}
+        alt={photo.alt}
+      />
+      {children}
+    </Modal>
+  );
+}
+
+function SitePhoto({ image, alt, className = '', height = 720, onView }) {
   const [opened, setOpened] = useState(false);
 
   return (
@@ -23,12 +44,12 @@ function SitePhoto({ image, alt, className = '', height = 720, gallery = false }
         className={styles.photoButton}
         aria-label={`View photo: ${alt}`}
         aria-haspopup="dialog"
-        onClick={() => setOpened(true)}
+        onClick={onView ?? (() => setOpened(true))}
       >
         <img
           src={`/images/${image}-640.jpg`}
           srcSet={`/images/${image}-640.jpg 640w, /images/${image}-1280.jpg 1280w`}
-          sizes={gallery
+          sizes={onView
             ? '(max-width: 42rem) calc(100vw - 2.5rem), (max-width: 76rem) 32vw, 24rem'
             : '(max-width: 42rem) calc(100vw - 2.5rem), (max-width: 76rem) 48vw, 36rem'}
           width="1280"
@@ -42,16 +63,9 @@ function SitePhoto({ image, alt, className = '', height = 720, gallery = false }
           </svg>
         </span>
       </button>
-      <Modal
-        opened={opened}
-        onClose={() => setOpened(false)}
-        title="Photo preview"
-        size="75rem"
-        centered
-        closeButtonProps={{ 'aria-label': 'Close photo preview' }}
-      >
-        <img className={styles.fullPhoto} src={`/images/${image}-1280.jpg`} width="1280" height={height} alt={alt} />
-      </Modal>
+      {!onView && (
+        <PhotoPreview photo={{ image, height, alt }} opened={opened} onClose={() => setOpened(false)} />
+      )}
     </div>
   );
 }
@@ -66,6 +80,8 @@ function SiteGallery() {
   const strip = useRef(null);
   const viewport = useRef(null);
   const [edges, setEdges] = useState({ start: true, end: true });
+  const [opened, setOpened] = useState(false);
+  const [photoIndex, setPhotoIndex] = useState(0);
 
   useEffect(() => {
     const gallery = viewport.current;
@@ -91,6 +107,17 @@ function SiteGallery() {
     viewport.current.scrollBy({ left: step * direction, behavior: reducedMotion ? 'instant' : 'smooth' });
   }
 
+  function movePreview(direction) {
+    setPhotoIndex((index) => (index + direction + sitePhotos.length) % sitePhotos.length);
+  }
+
+  function handlePreviewKey(event) {
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      event.preventDefault();
+      movePreview(event.key === 'ArrowLeft' ? -1 : 1);
+    }
+  }
+
   return (
     <section className={styles.sitePhotos} aria-labelledby="photos-heading">
       <div className={styles.galleryHeading}>
@@ -112,9 +139,28 @@ function SiteGallery() {
         classNames={{ viewport: styles.photoViewport, content: styles.photoScrollContent }}
       >
         <div className={styles.photoStrip} ref={strip}>
-          {sitePhotos.map((photo) => <SitePhoto key={photo.image} {...photo} gallery />)}
+          {sitePhotos.map((photo, index) => (
+            <SitePhoto key={photo.image} {...photo} onView={() => {
+              setPhotoIndex(index);
+              setOpened(true);
+            }} />
+          ))}
         </div>
       </ScrollArea>
+      <PhotoPreview
+        photo={sitePhotos[photoIndex]}
+        opened={opened}
+        onClose={() => setOpened(false)}
+        onKeyDown={handlePreviewKey}
+      >
+        <div className={styles.previewControls}>
+          <Button variant="default" onClick={() => movePreview(-1)}>Previous</Button>
+          <Text size="sm" role="status">
+            {photoIndex + 1} of {sitePhotos.length}
+          </Text>
+          <Button variant="default" onClick={() => movePreview(1)}>Next</Button>
+        </div>
+      </PhotoPreview>
     </section>
   );
 }
