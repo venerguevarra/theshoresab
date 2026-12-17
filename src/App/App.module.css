@@ -262,6 +262,11 @@
   gap: .75rem;
 }
 
+.visionIntro .lead {
+  max-width: 60ch;
+  text-wrap: pretty;
+}
+
 .visionGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

@@ -224,7 +224,7 @@ function Home() {
           <div className={styles.visionIntro}>
             <Title order={2} id="overview-heading">The long-term vision</Title>
             <Text className={styles.lead}>
-              Picture a walk beside the pond, homes and cottages along the loop roads, and places to gather by the water. See what The Shores could become.
+              Pondside trails, homes along loop roads, and places to gather by the water.
             </Text>
           </div>
           <div className={styles.visionGrid}>
