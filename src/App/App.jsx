@@ -514,6 +514,9 @@ export default function App() {
   const [hash, setHash] = useState(() => window.location.hash);
   const activePage = getPage(hash);
   const Page = pageContent[activePage];
+  const mainClasses = [styles.main, activePage !== 'home' && styles.innerPage, activePage === 'lots' && styles.lotsPage]
+    .filter(Boolean)
+    .join(' ');
 
   useEffect(() => {
     const navigate = () => setHash(window.location.hash);
@@ -550,7 +553,7 @@ export default function App() {
           </nav>
         </div>
       </header>
-      <main id="content" tabIndex={-1} className={activePage === 'home' ? styles.main : `${styles.main} ${styles.innerPage}`}>
+      <main id="content" tabIndex={-1} className={mainClasses}>
         <Page hash={hash} />
       </main>
       <footer className={styles.footer}>

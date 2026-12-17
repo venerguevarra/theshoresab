@@ -118,6 +118,7 @@ try {
         await page.keyboard.press('Escape');
         await sitePlan.getByText('Unit 36', { exact: true }).waitFor({ state: 'detached' });
         await unit36.locator('polygon').click();
+        assert.equal(await unit36.evaluate((plot) => getComputedStyle(plot).outlineStyle), 'none');
       }
       const sidePanel = sitePlan.getByRole('complementary', { name: 'Unit details' });
       const unitDetails = mobile ? page.getByRole('dialog', { name: /Unit 36$/ }) : sidePanel;
@@ -182,6 +183,15 @@ try {
       const planTitleBounds = await planHeader.getByRole('heading', { level: 1 }).boundingBox();
       const unitFinderBounds = await unitFinder.boundingBox();
       const unitMapBounds = await unitMap.boundingBox();
+      if (!mobile) {
+        assert.ok(unitMapBounds.width >= 980);
+        const plot = unitMap.getByRole('button', { name: 'Select unit 1', exact: true });
+        const nextPlot = unitMap.getByRole('button', { name: 'Select unit 2', exact: true });
+        await plot.press('ArrowRight');
+        assert.equal(await nextPlot.evaluate((element) => document.activeElement === element), true);
+        assert.equal(await nextPlot.evaluate((element) => getComputedStyle(element).outlineStyle), 'none');
+        assert.notEqual(await nextPlot.locator('polygon').evaluate((element) => getComputedStyle(element).strokeDasharray), 'none');
+      }
       assert.ok(Math.abs(planTitleBounds.x - unitFinderBounds.x) < 1);
       assert.ok(Math.abs(planTitleBounds.x - unitMapBounds.x) < 1);
       const surveyLink = sitePlan.getByRole('link', { name: 'Registered plan 172 1569 (PDF)', exact: true });

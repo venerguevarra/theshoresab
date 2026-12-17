@@ -1,6 +1,6 @@
 .section {
   --paper-border-color: var(--line);
-  --plan-padding: clamp(1rem, 3vw, 2rem);
+  --plan-padding: clamp(.875rem, 3vw, 2rem);
   --map-land: #f1eee5;
   --map-lot: #60768d;
   --map-proposed: #e8ddc7;
@@ -198,9 +198,10 @@
 
 .plot {
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.plot:focus-visible {
+.plot:focus {
   outline: none;
 }
 
@@ -237,6 +238,10 @@
   fill: var(--gold);
   stroke: var(--ink);
   stroke-width: 2;
+}
+
+.plot:focus-visible polygon {
+  stroke-dasharray: 3 2;
 }
 
 .caption,
@@ -293,7 +298,11 @@
 @media (min-width: 56rem) {
   .layout {
     display: grid;
-    grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) clamp(17rem, 23vw, 19rem);
     gap: var(--plan-padding);
+  }
+
+  .unitPlan[data-view='phase'] {
+    max-height: 46rem;
   }
 }
