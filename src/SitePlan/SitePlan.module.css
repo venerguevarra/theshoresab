@@ -38,7 +38,6 @@
   display: flex;
   width: fit-content;
   max-width: 100%;
-  margin-bottom: 1rem;
   border-bottom: 1px solid var(--line);
 }
 
@@ -47,7 +46,7 @@
   border: 0;
   border-bottom: 3px solid transparent;
   margin-bottom: -1px;
-  min-height: 2.75rem;
+  min-height: 2.625rem;
   padding: .5rem .875rem;
   font: inherit;
   font-size: var(--mantine-font-size-sm);
@@ -79,14 +78,21 @@
 .toolbar {
   display: flex;
   flex-wrap: wrap;
-  align-items: end;
-  justify-content: space-between;
-  gap: .75rem;
+  align-items: center;
+  gap: .75rem 1.25rem;
   margin-bottom: .875rem;
 }
 
+.unitFinder {
+  width: 12rem;
+}
+
+.unitInput::placeholder {
+  color: var(--muted);
+}
+
 .zoom {
-  min-height: 2.25rem;
+  margin-inline-start: auto;
 }
 
 .zoom button {
@@ -303,6 +309,20 @@
 
 .details h2 {
   margin-bottom: .5rem;
+}
+
+@media (max-width: 40rem) {
+  .toolbar {
+    gap: .75rem;
+  }
+
+  .views {
+    flex-basis: 100%;
+  }
+
+  .unitFinder {
+    flex: 1 0 8rem;
+  }
 }
 
 @media (min-width: 56rem) {

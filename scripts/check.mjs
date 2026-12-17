@@ -205,6 +205,9 @@ try {
       const planTitleBounds = await planHeader.getByRole('heading', { level: 1 }).boundingBox();
       const unitFinderBounds = await unitFinder.boundingBox();
       const unitMapBounds = await unitMap.boundingBox();
+      const planHeaderBounds = await planHeader.boundingBox();
+      const planTabsBounds = await sitePlan.getByRole('tablist', { name: 'Site plan view' }).boundingBox();
+      const zoomBounds = await sitePlan.getByRole('group', { name: 'Map zoom' }).boundingBox();
       if (!mobile) {
         assert.ok(unitMapBounds.width >= 980);
         const plot = unitMap.getByRole('button', { name: 'Select unit 1', exact: true });
@@ -214,13 +217,19 @@ try {
         assert.equal(await nextPlot.evaluate((element) => getComputedStyle(element).outlineStyle), 'none');
         assert.notEqual(await nextPlot.locator('polygon').evaluate((element) => getComputedStyle(element).strokeDasharray), 'none');
       }
-      assert.ok(Math.abs(planTitleBounds.x - unitFinderBounds.x) < 1);
       assert.ok(Math.abs(planTitleBounds.x - unitMapBounds.x) < 1);
-      const planHeaderBounds = await planHeader.boundingBox();
-      const planTabsBounds = await sitePlan.getByRole('tablist', { name: 'Site plan view' }).boundingBox();
       assert.ok(Math.abs(planTitleBounds.x - planTabsBounds.x) < 1);
       assert.ok(planHeaderBounds.y + planHeaderBounds.height < planTabsBounds.y);
-      assert.ok(planTabsBounds.y + planTabsBounds.height < unitFinderBounds.y);
+      assert.ok(Math.abs(zoomBounds.x + zoomBounds.width - unitMapBounds.x - unitMapBounds.width) < 1);
+      if (mobile) {
+        assert.ok(planTabsBounds.y + planTabsBounds.height < unitFinderBounds.y);
+        assert.ok(Math.abs(planTitleBounds.x - unitFinderBounds.x) < 1);
+      } else {
+        assert.ok(planTabsBounds.x + planTabsBounds.width < unitFinderBounds.x);
+        assert.ok(unitFinderBounds.x + unitFinderBounds.width < zoomBounds.x);
+        assert.ok(Math.abs(planTabsBounds.y + planTabsBounds.height - unitFinderBounds.y - unitFinderBounds.height) < 2);
+        assert.ok(Math.abs(zoomBounds.y + zoomBounds.height - unitFinderBounds.y - unitFinderBounds.height) < 2);
+      }
       const surveyLink = sitePlan.getByRole('link', { name: 'Registered plan 172 1569 (PDF)', exact: true });
       await surveyLink.waitFor();
       if (width === 1440 && colorScheme === 'light') {

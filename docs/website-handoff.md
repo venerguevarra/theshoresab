@@ -83,3 +83,4 @@
 - **2026-12-17** — Changed Whole site and Phase 1A into keyboard-accessible tabs with a gold underline for the active view.
 - **2026-12-17** — Added a short, staggered fade and rise to the Home figures when they enter view. Labels stay fixed, and the effect respects the reduced-motion preference.
 - **2026-12-17** — Moved the map tabs below the navy Lots header, aligned with the search controls and map in the white content area.
+- **2026-12-17** — Placed the map tabs, unit selector, and right-aligned zoom and Reset controls in a shared toolbar above the map. The selector uses an in-field prompt and the controls have matching heights. Controls wrap as space gets tighter.
