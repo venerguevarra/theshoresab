@@ -51,9 +51,17 @@ try {
           return Math.abs(caption.left + caption.width / 2 - value.left - value.width / 2);
         }));
       assert.ok(labelAlignment.every((offset) => offset < 1));
-      assert.equal(await page.getByRole('link', { name: 'See Phase 1A lot details' }).getAttribute('href'), '#/lots');
+      const phaseLink = page.getByRole('link', { name: 'See Phase 1A lot details' });
+      assert.equal(await phaseLink.getAttribute('href'), '#/lots');
       const homeContact = page.getByRole('link', { name: 'Contact The Shores' });
       assert.equal(await homeContact.getAttribute('href'), '#/contact');
+      const phaseLinkBounds = await phaseLink.boundingBox();
+      const contactLinkBounds = await homeContact.boundingBox();
+      if (mobile) {
+        assert.ok(contactLinkBounds.y > phaseLinkBounds.y);
+      } else {
+        assert.ok(Math.abs(contactLinkBounds.y - phaseLinkBounds.y) < 1);
+      }
       assert.equal(await page.locator('video').count(), 1);
       assert.equal(await page.getByText('Artist’s rendering', { exact: true }).count(), 0);
       assert.equal(await page.getByRole('link', { name: 'Watch the overview' }).count(), 0);

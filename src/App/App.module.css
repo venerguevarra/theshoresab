@@ -84,7 +84,7 @@
 
 .brand:focus-visible,
 .nav a:focus-visible,
-.textLink:focus-visible {
+.secondaryAction:focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
@@ -226,18 +226,29 @@
   max-width: 49ch;
 }
 
-.homeDetail {
+.homeDetails {
+  display: grid;
+  gap: clamp(2rem, 5vw, 4rem);
   padding-block: clamp(2rem, 5vw, 4rem);
-}
-
-.homeDetail + .homeDetail {
   border-top: 1px solid var(--line);
 }
 
-.homeDetail .container {
+.homeDetail {
   display: grid;
-  justify-items: start;
+  grid-template-rows: auto 1fr auto;
+  justify-items: center;
+  text-align: center;
   gap: .75rem;
+}
+
+.homeDetail .lead {
+  text-wrap: pretty;
+}
+
+@media (min-width: 48rem) {
+  .homeDetails {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .atAGlance {
@@ -318,6 +329,8 @@
 
 .visionIntro {
   display: grid;
+  justify-items: center;
+  text-align: center;
   gap: .75rem;
 }
 
@@ -538,18 +551,8 @@
   color: var(--light-gold);
 }
 
-.textLink {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.75rem;
-  color: inherit;
-  font-weight: 700;
-  text-underline-offset: .25em;
-}
-
-.textLink:hover {
-  text-decoration-color: #8a6530;
-  text-decoration-thickness: 2px;
+.main .secondaryAction {
+  color: var(--ink);
 }
 
 .pageIntro {

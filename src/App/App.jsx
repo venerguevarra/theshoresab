@@ -291,24 +291,26 @@ function Home() {
           </figure>
         </div>
       </section>
-      <section className={styles.homeDetail} aria-labelledby="home-phase">
-        <div className={styles.container}>
+      <div className={`${styles.container} ${styles.homeDetails}`}>
+        <section className={styles.homeDetail} aria-labelledby="home-phase">
           <Title order={2} id="home-phase">Explore Phase 1A</Title>
           <Text className={styles.lead}>
             See the site from above and get a closer look at development progress. Current lot sizes, prices, and availability aren’t listed online yet.
           </Text>
-          <a className={styles.textLink} href="#/lots">See Phase 1A lot details</a>
-        </div>
-      </section>
-      <section className={styles.homeDetail} aria-labelledby="home-visit">
-        <div className={styles.container}>
+          <Button component="a" href="#/lots" variant="default" size="md" className={styles.secondaryAction}>
+            See Phase 1A lot details
+          </Button>
+        </section>
+        <section className={styles.homeDetail} aria-labelledby="home-visit">
           <Title order={2} id="home-visit">Planning a visit?</Title>
           <Text className={styles.lead}>
             Have a question about a lot or visiting The Shores? Include the lot number if you have one.
           </Text>
-          <a className={styles.textLink} href="#/contact">Contact The Shores</a>
-        </div>
-      </section>
+          <Button component="a" href="#/contact" variant="default" size="md" className={styles.secondaryAction}>
+            Contact The Shores
+          </Button>
+        </section>
+      </div>
     </>
   );
 }
@@ -337,7 +339,7 @@ function Lots() {
             North shore of Lake Isle<br />
             Lac Ste. Anne County, Alberta
           </Text>
-          <Button component="a" href={siteMapLink} variant="default" size="md">
+          <Button component="a" href={siteMapLink} variant="default" size="md" className={styles.secondaryAction}>
             View map
           </Button>
         </div>
