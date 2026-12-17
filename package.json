@@ -8,6 +8,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fontsource/cormorant-garamond": "^5.3.1",
     "@fontsource/dm-sans": "^5.3.1",
     "@mantine/core": "^9.9.1",
     "@mantine/hooks": "^9.9.1",

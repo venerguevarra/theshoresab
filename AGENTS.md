@@ -5,4 +5,6 @@
 - Run the Mantine UI checker and review desktop and mobile previews in light and dark mode after UI changes.
 - Use pnpm and verify production builds with pnpm build.
 - Keep the design minimalist with short copy, light typography and generous whitespace.
-- Use the supplied download.png logo with The Shores at Lake Isle text on white. Keep the favicon unbranded.
+- Use the supplied download.png mark with the original wordmark artwork from the branding kit (5_9.svg) on white. Keep the favicon unbranded.
+- Verify buyer-facing claims against the supplied Richland documents and use confirmed inventory for listing status, pricing and dimensions. Keep unverified details as explicit placeholders.
+- Use the registered Phase 1A plan (172 1569) for unit numbering and boundaries. Use the whole-site plan for future-phase context and the development presentation for background. Treat the annotated unit map, appraisal and renderings as reference material. Confirm current sales and amenity details before publishing them.

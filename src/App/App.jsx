@@ -1,30 +1,300 @@
-import { Text, Title } from '@mantine/core';
+import { useEffect, useRef, useState } from 'react';
+import { Button, Modal, ScrollArea, Text, Textarea, TextInput, Title } from '@mantine/core';
+import { useMediaQuery } from '@mantine/hooks';
 import styles from './App.module.css';
 
-export default function App() {
+const pages = [
+  { id: 'home', label: 'Home' },
+  { id: 'lots', label: 'Explore Lots' },
+  { id: 'contact', label: 'Contact Us' },
+];
+
+function getPage() {
+  return pages.find(({ id }) => window.location.hash === `#/${id}`)?.id ?? 'home';
+}
+
+function SitePhoto({ image, alt, className = '', height = 720, gallery = false }) {
+  const [opened, setOpened] = useState(false);
+
   return (
-    <main className={styles.page}>
-      <header className={styles.brand}>
-        <img src="/download.png" alt="" width="240" height="202" />
-        <div>
-          <Text className={styles.name}>THE SHORES</Text>
-          <Text className={styles.location}>AT LAKE ISLE</Text>
+    <div className={`${styles.photo} ${className}`}>
+      <button
+        type="button"
+        className={styles.photoButton}
+        aria-label={`View photo: ${alt}`}
+        aria-haspopup="dialog"
+        onClick={() => setOpened(true)}
+      >
+        <img
+          src={`/images/${image}-640.jpg`}
+          srcSet={`/images/${image}-640.jpg 640w, /images/${image}-1280.jpg 1280w`}
+          sizes={gallery
+            ? '(max-width: 42rem) calc(100vw - 2.5rem), (max-width: 76rem) 32vw, 24rem'
+            : '(max-width: 42rem) calc(100vw - 2.5rem), (max-width: 76rem) 48vw, 36rem'}
+          width="1280"
+          height={height}
+          loading="lazy"
+          alt={alt}
+        />
+        <span className={styles.photoAction} aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5" />
+          </svg>
+        </span>
+      </button>
+      <Modal
+        opened={opened}
+        onClose={() => setOpened(false)}
+        title="Photo preview"
+        size="75rem"
+        centered
+        closeButtonProps={{ 'aria-label': 'Close photo preview' }}
+      >
+        <img className={styles.fullPhoto} src={`/images/${image}-1280.jpg`} width="1280" height={height} alt={alt} />
+      </Modal>
+    </div>
+  );
+}
+
+const sitePhotos = [
+  { image: 'lake-isle-area', alt: 'Aerial view showing Lake Isle, open fields, and a nearby road' },
+  { image: 'site-work', alt: 'Aerial view of earthworks and construction equipment near Lake Isle' },
+  { image: 'lake-isle-site-sunset', alt: 'Homes and marked ground near Lake Isle at sunset', height: 960 },
+];
+
+function SiteGallery() {
+  const strip = useRef(null);
+  const viewport = useRef(null);
+  const [edges, setEdges] = useState({ start: true, end: true });
+
+  useEffect(() => {
+    const gallery = viewport.current;
+    function updateEdges() {
+      const remaining = gallery.scrollWidth - gallery.clientWidth - gallery.scrollLeft;
+      setEdges({ start: gallery.scrollLeft < 2, end: remaining < 2 });
+    }
+    const observer = new ResizeObserver(updateEdges);
+    observer.observe(gallery);
+    gallery.addEventListener('scroll', updateEdges, { passive: true });
+    updateEdges();
+    return () => {
+      observer.disconnect();
+      gallery.removeEventListener('scroll', updateEdges);
+    };
+  }, []);
+
+  function moveGallery(direction) {
+    const gallery = strip.current;
+    const gap = Number.parseFloat(getComputedStyle(gallery).columnGap);
+    const step = gallery.firstElementChild.getBoundingClientRect().width + gap;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    viewport.current.scrollBy({ left: step * direction, behavior: reducedMotion ? 'instant' : 'smooth' });
+  }
+
+  return (
+    <section className={styles.sitePhotos} aria-labelledby="photos-heading">
+      <div className={styles.galleryHeading}>
+        <Title order={2} id="photos-heading">A closer look at the site</Title>
+        {(!edges.start || !edges.end) && (
+          <div className={styles.galleryControls}>
+            <Button variant="default" aria-label="Previous photos" aria-controls="site-gallery" disabled={edges.start} onClick={() => moveGallery(-1)}>←</Button>
+            <Button variant="default" aria-label="Next photos" aria-controls="site-gallery" disabled={edges.end} onClick={() => moveGallery(1)}>→</Button>
+          </div>
+        )}
+      </div>
+      <ScrollArea
+        id="site-gallery"
+        viewportRef={viewport}
+        scrollbars="x"
+        type="auto"
+        scrollbarSize={7}
+        offsetScrollbars="present"
+        classNames={{ viewport: styles.photoViewport, content: styles.photoScrollContent }}
+      >
+        <div className={styles.photoStrip} ref={strip}>
+          {sitePhotos.map((photo) => <SitePhoto key={photo.image} {...photo} gallery />)}
+        </div>
+      </ScrollArea>
+    </section>
+  );
+}
+
+function Home() {
+  const reduceMotion = useMediaQuery('(prefers-reduced-motion: reduce)', false, { getInitialValueInEffect: false });
+
+  return (
+    <>
+      <section className={styles.hero}>
+        <div className={styles.container}>
+          <div className={styles.heroCopy}>
+            <Title order={1}>Make room for <em>more lake days.</em></Title>
+            <Text className={styles.lead}>Lots for sale at Lake Isle, Alberta.</Text>
+          </div>
+          <figure className={styles.heroMedia}>
+            <video
+              className={styles.siteVideo}
+              aria-label="The Shores at Lake Isle project overview"
+              aria-describedby="overview-caption"
+              autoPlay={!reduceMotion}
+              muted
+              controls
+              playsInline
+              preload={reduceMotion ? 'none' : 'metadata'}
+              poster="/images/the-shores-overview-poster.jpg"
+              width="1280"
+              height="720"
+            >
+              <source src="/videos/the-shores-overview.mp4" type="video/mp4" />
+              <a href="/videos/the-shores-overview.mp4">Open the project overview video</a>
+            </video>
+            <Text component="figcaption" id="overview-caption" size="sm">
+              Includes artist’s renderings of the planned community.
+            </Text>
+          </figure>
+          <Button component="a" href="#/lots" size="xl" radius={999} className={styles.heroAction}>Explore lots</Button>
+        </div>
+      </section>
+      <section className={styles.homeSection}>
+        <div className={styles.container}>
+          <div className={styles.communityCopy}>
+            <Title order={2}>A place of your own at Lake Isle</Title>
+            <Text className={styles.lead}>
+              Picture an unrushed morning by the lake and more time outdoors. If you’re thinking about making Lake Isle part of your life, start by getting to know Phase 1A.
+            </Text>
+            <a className={styles.textLink} href="#/contact">Ask about a lot</a>
+          </div>
+          <SitePhoto
+            className={styles.communityPhoto}
+            image="lake-isle-shoreline"
+            alt="Aerial view of the Lake Isle shoreline, with trees and open land beyond"
+          />
+        </div>
+      </section>
+    </>
+  );
+}
+
+function Lots() {
+  return (
+    <>
+      <section className={styles.pageIntro}>
+        <Title order={1}>Lots at Lake Isle</Title>
+        <Text className={styles.lead}>
+          Interested in a lot at The Shores? Start with Phase 1A.
+        </Text>
+      </section>
+      <section className={styles.panel} aria-labelledby="lot-heading">
+        <Title order={2} id="lot-heading" size="h3">Phase 1A lot details</Title>
+        <Text>Current availability, lot sizes, and prices aren’t listed online yet.</Text>
+        <Text className={styles.planReference} size="sm">Registered plan 172 1569</Text>
+        <Button component="a" href="#/contact" size="md">Ask about a lot</Button>
+      </section>
+      <SiteGallery />
+      <section className={styles.progress} aria-labelledby="progress-heading">
+        <Title order={2} id="progress-heading">Development progress</Title>
+        <video
+          className={`${styles.siteVideo} ${styles.progressVideo}`}
+          aria-labelledby="progress-heading"
+          controls
+          playsInline
+          preload="none"
+          poster="/images/development-progress-poster.jpg"
+          width="1280"
+          height="720"
+        >
+          <source src="/videos/development-progress.mp4" type="video/mp4" />
+          <a href="/videos/development-progress.mp4">Open the development progress video</a>
+        </video>
+      </section>
+    </>
+  );
+}
+
+function Contact() {
+  const [inquiry, setInquiry] = useState(null);
+
+  function previewInquiry(event) {
+    event.preventDefault();
+    const values = new FormData(event.currentTarget);
+    setInquiry({
+      name: values.get('name'),
+      email: values.get('email'),
+      message: values.get('message'),
+    });
+  }
+
+  return (
+    <div className={styles.contactLayout}>
+      <section className={styles.pageIntro}>
+        <Title order={1}>Contact The Shores</Title>
+        <Text className={styles.lead}>
+          Questions about Phase 1A lots or planning a visit? Include the lot number if you have one.
+        </Text>
+      </section>
+      <form className={styles.form} onSubmit={previewInquiry} onChange={() => setInquiry(null)}>
+        <Title order={2} size="h3">Lot inquiries</Title>
+        <Text size="sm">Online inquiries aren’t open yet. You can review a draft here.</Text>
+        <TextInput name="name" label="Name" placeholder="Your name" required size="md" />
+        <TextInput name="email" type="email" label="Email" placeholder="you@example.com" required size="md" />
+        <Textarea name="message" label="Message" placeholder="What would you like to know?" required minRows={4} size="md" />
+        <Button type="submit" size="md">Review draft</Button>
+        {inquiry && (
+          <div className={styles.inquiryReview}>
+            <Title order={3} size="h3">Your draft</Title>
+            <Text size="sm">{inquiry.name} · {inquiry.email}</Text>
+            <Text>{inquiry.message}</Text>
+            <Text size="sm" role="status">Your draft wasn’t sent or saved.</Text>
+          </div>
+        )}
+      </form>
+    </div>
+  );
+}
+
+const pageContent = { home: Home, lots: Lots, contact: Contact };
+
+export default function App() {
+  const [activePage, setActivePage] = useState(getPage);
+  const Page = pageContent[activePage];
+
+  useEffect(() => {
+    function navigate() {
+      setActivePage(getPage());
+      window.scrollTo(0, 0);
+      document.getElementById('content')?.focus({ preventScroll: true });
+    }
+
+    window.addEventListener('hashchange', navigate);
+    return () => window.removeEventListener('hashchange', navigate);
+  }, []);
+
+  useEffect(() => {
+    const title = pages.find(({ id }) => id === activePage).label;
+    document.title = activePage === 'home' ? 'The Shores at Lake Isle' : `${title} | The Shores at Lake Isle`;
+  }, [activePage]);
+
+  return (
+    <div className={styles.site}>
+      <header className={styles.header}>
+        <div className={styles.headerContent}>
+          <a href="#/home" className={styles.brand}>
+            <img className={styles.brandMark} src="/download.png" alt="" width="240" height="202" />
+            <img className={styles.wordmark} src="/images/the-shores-wordmark.svg" alt="The Shores at Lake Isle" width="960" height="173" />
+          </a>
+          <nav aria-label="Main navigation" className={styles.nav}>
+            {pages.map(({ id, label }) => (
+              <a key={id} href={`#/${id}`} aria-current={id === activePage ? 'page' : undefined}>{label}</a>
+            ))}
+          </nav>
         </div>
       </header>
-      <div className={styles.landscape}>
-        <div className={styles.overlay}>
-          <Title order={1} className={styles.title}>
-            Make room for <em>more lake days.</em>
-          </Title>
-          <Text className={styles.status}>More of The Shores, coming soon.</Text>
-        </div>
-      </div>
+      <main id="content" tabIndex={-1} className={activePage === 'home' ? styles.main : `${styles.main} ${styles.innerPage}`}>
+        <Page />
+      </main>
       <footer className={styles.footer}>
-        <Text size="sm" className={styles.copyright}>
-          © {new Date().getFullYear()} Richland Developments AB LTD.
-        </Text>
-        <Text size="xs" className={styles.rights}>All rights reserved.</Text>
+        <Text size="sm">© {new Date().getFullYear()} Richland Developments AB LTD.</Text>
+        <Text size="xs">All rights reserved.</Text>
       </footer>
-    </main>
+    </div>
   );
 }

@@ -2,27 +2,108 @@ import { chromium } from 'playwright-core';
 import assert from 'node:assert/strict';
 
 const browser = await chromium.launch({ channel: 'chrome' });
+
+async function checkPage(page, heading, screenshot, width) {
+  await page.getByRole('heading', { level: 1, name: heading }).waitFor({ timeout: 3000 });
+  await page.evaluate(() => document.fonts.ready);
+  await page.locator('main img').evaluateAll((images) => Promise.all(images.map((image) => {
+    image.loading = 'eager';
+    return image.decode();
+  })));
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+  await page.screenshot({ path: `screenshots/${screenshot}.png`, fullPage: true });
+}
+
 try {
   for (const colorScheme of ['light', 'dark']) {
-    for (const [width, height] of [[1440, 900], [390, 844]]) {
-      const page = await browser.newPage({ colorScheme, viewport: { width, height } });
-      page.on('pageerror', console.error);
+    for (const [width, height] of [[1440, 900], [390, 844], [320, 700]]) {
+      const mobile = width <= 390;
+      const page = await browser.newPage({ colorScheme, viewport: { width, height }, hasTouch: mobile });
+      const errors = [];
+      page.on('pageerror', (error) => errors.push(error.message));
       await page.goto('http://127.0.0.1:4173/');
-      await page.getByRole('heading', { name: 'Make room for more lake days.' }).waitFor({ timeout: 3000 });
-      await page.getByText('More of The Shores, coming soon.', { exact: true }).waitFor({ timeout: 3000 });
-      assert.equal(await page.locator('footer p').first().textContent(), `© ${new Date().getFullYear()} Richland Developments AB LTD.`);
-      await page.locator('footer').getByText('All rights reserved.', { exact: true }).waitFor({ timeout: 3000 });
-      assert.equal(await page.locator('footer address').count(), 0);
-      await page.evaluate(() => document.fonts.ready);
-      assert.deepEqual(await page.locator('main').evaluate((el) => {
-        const style = getComputedStyle(el);
-        return [style.backgroundColor, style.backgroundImage];
-      }), ['rgb(255, 255, 255)', 'none']);
-      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
-      await page.screenshot({ path: `screenshots/${colorScheme}-${width}.png`, fullPage: true });
+      await checkPage(page, 'Make room for more lake days.', `home-${colorScheme}-${width}`, width);
+      const overview = page.getByLabel('The Shores at Lake Isle project overview');
+      const viewLotsLink = page.getByRole('link', { name: 'Explore lots', exact: true });
+      assert.equal(await viewLotsLink.getAttribute('href'), '#/lots');
+      assert.equal(await page.getByRole('link', { name: 'Ask about a lot' }).getAttribute('href'), '#/contact');
+      assert.equal(await page.locator('video').count(), 1);
+      await page.getByText('Includes artist’s renderings of the planned community.', { exact: true }).waitFor();
+      await page.waitForFunction(() => {
+        const video = document.querySelector('main video');
+        return video?.autoplay && video.muted && !video.paused && video.currentTime > 0;
+      });
+      assert.equal(await overview.evaluate((video) => video.videoWidth), 1280);
+      const bannerBounds = await overview.boundingBox();
+      const linkBounds = await viewLotsLink.boundingBox();
+      assert.ok(bannerBounds.y + bannerBounds.height <= linkBounds.y);
+      assert.ok(linkBounds.height >= 60);
+      assert.ok(Math.abs(linkBounds.x + linkBounds.width / 2 - bannerBounds.x - bannerBounds.width / 2) < 1);
+      const navRows = await page.getByRole('navigation').getByRole('link').evaluateAll((links) =>
+        links.map((link) => link.getBoundingClientRect().top));
+      assert.equal(new Set(navRows).size, 1);
+      await viewLotsLink.click();
+      await checkPage(page, 'Lots at Lake Isle', `lots-${colorScheme}-${width}`, width);
+      const progressVideo = page.locator('video');
+      assert.ok(await progressVideo.evaluate((video) => video.paused && !video.autoplay));
+      const gallery = page.getByRole('region', { name: 'A closer look at the site' });
+      const listing = page.getByRole('region', { name: 'Phase 1A lot details' });
+      await listing.getByText('Registered plan 172 1569', { exact: true }).waitFor();
+      const listingBounds = await listing.boundingBox();
+      const galleryBounds = await gallery.boundingBox();
+      const videoBounds = await progressVideo.boundingBox();
+      assert.ok(listingBounds.y < galleryBounds.y && galleryBounds.y < videoBounds.y);
+      if (!mobile) {
+        const photos = gallery.getByRole('button', { name: /^View photo:/ });
+        const first = await photos.first().boundingBox();
+        const last = await photos.last().boundingBox();
+        assert.ok(Math.abs(first.x - videoBounds.x) < 1 && Math.abs(last.x + last.width - videoBounds.x - videoBounds.width) < 1);
+      }
+      if (width === 1440 && colorScheme === 'light') {
+        await progressVideo.evaluate(async (video) => {
+          await video.play();
+          video.pause();
+          return video.videoWidth;
+        }).then((videoWidth) => assert.equal(videoWidth, 1280));
+      }
+      if (mobile) {
+        await page.getByRole('button', { name: 'Next photos' }).tap();
+        await page.getByRole('button', { name: 'Previous photos' }).tap();
+      }
+      assert.equal(new URL(page.url()).hash, '#/lots');
+      assert.equal(await page.getByRole('navigation').getByRole('link', { name: 'Explore Lots' }).getAttribute('aria-current'), 'page');
+      const photo = page.getByRole('button', { name: /View photo: Homes and marked ground/ });
+      if (mobile) await photo.tap();
+      else await photo.press('Enter');
+      const dialog = page.getByRole('dialog', { name: 'Photo preview' });
+      const fullPhoto = dialog.getByRole('img', { name: 'Homes and marked ground near Lake Isle at sunset' });
+      await fullPhoto.evaluate((image) => image.decode());
+      assert.equal(await fullPhoto.evaluate((image) => getComputedStyle(image).objectFit), 'contain');
+      await page.screenshot({ path: `screenshots/photo-${colorScheme}-${width}.png`, animations: 'disabled' });
+      if (mobile) await dialog.getByRole('button', { name: 'Close photo preview' }).tap();
+      else await page.keyboard.press('Escape');
+      await dialog.waitFor({ state: 'hidden' });
+      await page.getByRole('link', { name: 'Ask about a lot' }).click();
+      await checkPage(page, 'Contact The Shores', `contact-${colorScheme}-${width}`, width);
+      await page.getByLabel('Name').fill('Test Buyer');
+      await page.getByLabel('Email').fill('buyer@example.com');
+      await page.getByLabel('Message').fill('I would like to visit.');
+      await page.getByRole('button', { name: 'Review draft' }).click();
+      await page.getByRole('status').getByText('Your draft wasn’t sent or saved.').waitFor({ timeout: 3000 });
+      await page.getByText('I would like to visit.', { exact: true }).waitFor({ timeout: 3000 });
+      await page.goBack();
+      await page.getByRole('heading', { name: 'Lots at Lake Isle' }).waitFor({ timeout: 3000 });
+      await page.reload();
+      await page.getByRole('heading', { name: 'Lots at Lake Isle' }).waitFor({ timeout: 3000 });
+      assert.deepEqual(errors, []);
       await page.close();
     }
   }
+  const reducedMotionPage = await browser.newPage({ reducedMotion: 'reduce' });
+  await reducedMotionPage.goto('http://127.0.0.1:4173/');
+  assert.ok(await reducedMotionPage.getByLabel('The Shores at Lake Isle project overview')
+    .evaluate((video) => video.paused && !video.autoplay));
+  await reducedMotionPage.close();
 } finally {
   await browser.close();
 }
