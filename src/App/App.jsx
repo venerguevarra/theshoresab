@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Button, Modal, Paper, ScrollArea, Text, Textarea, TextInput, Title } from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
+import SitePlan from '../SitePlan/SitePlan.jsx';
 import { contactEmail, contactPhone, inquiryLimits, sendInquiry, validateInquiry } from './inquiry.js';
 import styles from './App.module.css';
 
@@ -34,7 +35,8 @@ function goToVision() {
 }
 
 function getPage(hash) {
-  return pages.find(({ id }) => hash === `#/${id}`)?.id ?? 'home';
+  const [path] = hash.split('?');
+  return pages.find(({ id }) => path === `#/${id}`)?.id ?? 'home';
 }
 
 function PhotoPreview({ photo, children, ...modalProps }) {
@@ -352,20 +354,13 @@ function Home() {
 function Lots() {
   return (
     <>
-      <div className={styles.splitPanel}>
-        <section className={styles.pageIntro} aria-labelledby="lots-heading">
-          <Title order={1} id="lots-heading">Lots at Lake Isle</Title>
-          <Text className={styles.lead}>
-            Interested in a lot at The Shores? Start with Phase 1A.
-          </Text>
-        </section>
-        <section className={styles.lotDetails} aria-labelledby="lot-heading">
-          <Title order={2} id="lot-heading" size="h3">Phase 1A lot details</Title>
-          <Text>Current availability, lot sizes, and prices aren’t listed online yet.</Text>
-          <Text className={styles.planReference} size="sm">Registered plan 172 1569</Text>
-          <Button component="a" href="#/contact" size="md" radius={actionRadius} className={styles.primaryAction}>Ask about a lot</Button>
-        </section>
-      </div>
+      <section className={styles.lotsIntro} aria-labelledby="lots-heading">
+        <Title order={1} id="lots-heading">Lots at Lake Isle</Title>
+        <Text className={styles.lead}>
+          Select one of the 77 registered Phase 1A units to view its details.
+        </Text>
+      </section>
+      <SitePlan actionRadius={actionRadius} actionClassName={styles.primaryAction} />
       <Paper
         component="section"
         aria-labelledby="location-heading"
@@ -377,7 +372,7 @@ function Lots() {
         <div className={styles.locationDetails}>
           <Title order={2} id="location-heading">Find The Shores</Title>
           <Text className={styles.lead}>
-            North shore of Lake Isle<br />
+            North shore of Lake Isle, near Highway 633<br />
             Lac Ste. Anne County, Alberta
           </Text>
           <Button component="a" href={siteMapLink} variant="default" size="md" radius={actionRadius} vars={outlinedActionOnDark}>
@@ -413,7 +408,9 @@ function Lots() {
   );
 }
 
-function Contact() {
+function Contact({ hash }) {
+  const requestedUnit = new URLSearchParams(hash.split('?')[1]).get('unit') ?? '';
+  const inquiryUnit = /^(?:[1-9]|[1-6]\d|7[0-7])$/.test(requestedUnit) ? `Phase 1A, Unit ${requestedUnit}` : '';
   const [errors, setErrors] = useState({});
   const [submission, setSubmission] = useState(null);
   const [sending, setSending] = useState(false);
@@ -496,7 +493,7 @@ function Contact() {
         <TextInput {...fieldProps('name')} label="Name" autoComplete="name" required />
         <TextInput {...fieldProps('email')} type="email" label="Email" autoComplete="email" required />
         <TextInput {...fieldProps('phone')} type="tel" label="Phone" autoComplete="tel" />
-        <TextInput {...fieldProps('lotOrPhase')} label="Unit or phase of interest" />
+        <TextInput key={inquiryUnit} {...fieldProps('lotOrPhase')} label="Unit or phase of interest" defaultValue={inquiryUnit} />
         <Textarea {...fieldProps('message')} label="Message" required rows={4} />
         <div className={styles.inquiryActions}>
           <Button type="submit" size="md" radius={actionRadius} className={styles.primaryAction} loading={sending}>
@@ -560,7 +557,7 @@ export default function App() {
         </div>
       </header>
       <main id="content" tabIndex={-1} className={activePage === 'home' ? styles.main : `${styles.main} ${styles.innerPage}`}>
-        <Page />
+        <Page hash={hash} />
       </main>
       <footer className={styles.footer}>
         <Text size="sm">© {new Date().getFullYear()} Richland Developments AB LTD.</Text>

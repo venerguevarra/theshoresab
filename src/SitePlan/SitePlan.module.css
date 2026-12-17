@@ -1,0 +1,203 @@
+.section {
+  display: grid;
+  gap: 1.125rem;
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+}
+
+.views,
+.zoom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+}
+
+.views button {
+  border-radius: 999px;
+}
+
+.views button[aria-pressed='true'] {
+  background: var(--navy-panel);
+  border-color: var(--navy-panel);
+  color: white;
+}
+
+.layout,
+.wholePlan {
+  display: grid;
+  gap: 1rem;
+}
+
+.section .mapCard,
+.section .details,
+.section .wholePlan {
+  --paper-border-color: var(--line);
+  min-width: 0;
+}
+
+.mapCard,
+.wholePlan {
+  overflow: hidden;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: .75rem;
+  padding: 1rem;
+}
+
+.zoom {
+  min-height: 2.25rem;
+}
+
+.zoom button {
+  flex-shrink: 0;
+}
+
+.unitPlan {
+  display: block;
+  width: 100%;
+  height: clamp(28rem, 70vw, 39rem);
+  background: #eef2f6;
+  border-block: 1px solid var(--line);
+}
+
+.plot {
+  cursor: pointer;
+}
+
+.plot:focus-visible {
+  outline: none;
+}
+
+.plot polygon {
+  fill: #c5d1dd;
+  stroke: white;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.plot text,
+.north {
+  fill: var(--ink);
+  pointer-events: none;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.plot text {
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.plot:hover polygon,
+.plot:focus-visible polygon {
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+
+.plot[aria-pressed='true'] polygon {
+  fill: var(--gold);
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+
+.survey .plot polygon {
+  fill: transparent;
+  stroke: transparent;
+}
+
+.survey .plot:hover polygon,
+.survey .plot:focus-visible polygon {
+  stroke: var(--ink);
+}
+
+.survey .plot[aria-pressed='true'] polygon {
+  fill: rgb(189 155 96 / 30%);
+  stroke: var(--ink);
+}
+
+.caption,
+.muted {
+  color: var(--muted);
+}
+
+.source {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem .875rem;
+  padding: .75rem 1rem;
+}
+
+.caption {
+  text-decoration: underline;
+  text-underline-offset: .18em;
+}
+
+.details {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  align-self: start;
+  gap: .875rem;
+}
+
+.details > div {
+  width: 100%;
+}
+
+.phaseLabel {
+  color: var(--muted);
+  margin-bottom: .35rem;
+}
+
+.status {
+  margin-top: .75rem;
+  max-width: 100%;
+}
+
+.properties {
+  margin: 1rem 0 0;
+  border-top: 1px solid var(--line);
+}
+
+.properties > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .25rem .75rem;
+  padding-block: .5rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.properties dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.wholeIntro {
+  display: grid;
+  justify-items: start;
+  gap: .75rem;
+  padding: 1.25rem;
+  max-width: 55ch;
+}
+
+.wholeImage {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 54rem;
+  margin-inline: auto;
+}
+
+@media (min-width: 56rem) {
+  .layout {
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+}
