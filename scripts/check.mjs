@@ -96,8 +96,17 @@ try {
       assert.equal(await askAboutLot.evaluate((link) => getComputedStyle(link).backgroundColor), goldAction);
       await listing.getByText('Registered plan 172 1569', { exact: true }).waitFor();
       const listingBounds = await listing.boundingBox();
+      const location = page.getByRole('region', { name: 'Location', exact: true });
+      const map = location.locator('iframe[title="Map of The Shores at Lake Isle"]');
+      const mapUrl = new URL(await map.getAttribute('src'));
+      const mapLink = new URL(await location.getByRole('link', { name: 'View map' }).getAttribute('href'));
+      assert.equal(mapUrl.hostname, 'maps.google.com');
+      assert.equal(mapLink.hostname, 'www.google.com');
+      assert.equal(mapUrl.searchParams.get('q'), mapLink.searchParams.get('query'));
+      const mapBounds = await map.boundingBox();
       const galleryBounds = await gallery.boundingBox();
       const videoBounds = await progressVideo.boundingBox();
+      assert.ok(listingBounds.y + listingBounds.height < mapBounds.y && mapBounds.y + mapBounds.height <= videoBounds.y);
       assert.ok(listingBounds.y < videoBounds.y && videoBounds.y + videoBounds.height <= galleryBounds.y);
       if (!mobile) {
         const photos = gallery.getByRole('button', { name: /^View photo:/ });

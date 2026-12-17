@@ -12,6 +12,9 @@ const pages = [
 ];
 
 const overviewHash = '#/home/overview';
+const siteMapPin = encodeURIComponent('53.6549,-114.6881');
+const siteMapEmbed = `https://maps.google.com/maps?q=${siteMapPin}&z=15&output=embed`;
+const siteMapLink = `https://www.google.com/maps/search/?api=1&query=${siteMapPin}`;
 
 function goToVision() {
   const overview = document.getElementById('project-overview');
@@ -327,6 +330,25 @@ function Lots() {
           <Button component="a" href="#/contact" size="md" className={styles.primaryAction}>Ask about a lot</Button>
         </section>
       </div>
+      <section className={styles.location} aria-labelledby="location-heading">
+        <div className={styles.locationDetails}>
+          <Title order={2} id="location-heading">Location</Title>
+          <Text className={styles.lead}>
+            North shore of Lake Isle<br />
+            Lac Ste. Anne County, Alberta
+          </Text>
+          <Button component="a" href={siteMapLink} variant="default" size="md">
+            View map
+          </Button>
+        </div>
+        <iframe
+          className={styles.locationMap}
+          title="Map of The Shores at Lake Isle"
+          src={siteMapEmbed}
+          loading="lazy"
+          allowFullScreen
+        />
+      </section>
       <section className={styles.progress} aria-labelledby="progress-heading">
         <Title order={2} id="progress-heading">Development progress</Title>
         <video

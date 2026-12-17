@@ -484,12 +484,40 @@
   margin-top: clamp(2.5rem, 5vw, 4rem);
 }
 
+.location,
 .progress {
   display: grid;
   gap: 1.25rem;
   margin-top: clamp(2.5rem, 5vw, 4rem);
   padding-top: clamp(2rem, 4vw, 3rem);
   border-top: 1px solid var(--line);
+}
+
+.locationDetails {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: .75rem;
+}
+
+.locationMap {
+  display: block;
+  width: 100%;
+  height: clamp(17rem, 34vw, 27rem);
+  border: 1px solid var(--line);
+  border-radius: var(--mantine-radius-md);
+  background: white;
+}
+
+@media (min-width: 48rem) {
+  .location {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    column-gap: clamp(1.5rem, 4vw, 3rem);
+  }
+
+  .locationMap {
+    grid-area: 1 / 1;
+  }
 }
 
 .siteVideo {
