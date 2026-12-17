@@ -23,10 +23,12 @@ try {
       const errors = [];
       page.on('pageerror', (error) => errors.push(error.message));
       await page.goto(siteUrl);
-      await checkPage(page, 'Make room for more lake days.', `home-${colorScheme}-${width}`, width);
+      await checkPage(page, 'A lakeside community taking shape', `home-${colorScheme}-${width}`, width);
       const overview = page.getByLabel('The Shores at Lake Isle project overview');
       const viewLotsLink = page.getByRole('link', { name: 'Explore lots', exact: true });
       assert.equal(await viewLotsLink.getAttribute('href'), '#/lots');
+      const visionLink = page.getByRole('link', { name: 'See the vision', exact: true });
+      assert.equal(await visionLink.getAttribute('href'), '#/home/overview');
       const homeSections = page.getByRole('main').getByRole('heading', { level: 2 });
       assert.deepEqual(await homeSections.allTextContents(), [
         'The Shores at a glance', 'The long-term vision', 'Explore Phase 1A', 'Planning a visit?',
@@ -55,6 +57,14 @@ try {
       assert.ok(linkBounds.y + linkBounds.height < bannerBounds.y);
       assert.ok(linkBounds.height >= 60);
       assert.equal(await viewLotsLink.evaluate((link) => getComputedStyle(link).color), 'rgb(16, 31, 52)');
+      assert.equal(await visionLink.evaluate((link) => getComputedStyle(link).color), 'rgb(255, 255, 255)');
+      const visionLinkBounds = await visionLink.boundingBox();
+      assert.equal(visionLinkBounds.y === linkBounds.y, width > 384);
+      await visionLink.click();
+      await page.waitForFunction(() => document.activeElement?.id === 'project-overview');
+      await visionLink.click();
+      assert.equal(await page.evaluate(() => document.activeElement?.id), 'project-overview');
+      await page.goBack();
       await overview.scrollIntoViewIfNeeded();
       await page.waitForFunction(() => {
         const video = document.querySelector('main video');

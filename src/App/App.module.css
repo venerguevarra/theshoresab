@@ -161,6 +161,17 @@
 
 .heroCopy .lead {
   color: inherit;
+  text-wrap: pretty;
+}
+
+.heroActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem;
+}
+
+.hero .heroActions a {
+  --button-padding-x-xl: clamp(.75rem, 2.5vw, 2rem);
 }
 
 .hero .heroAction {
@@ -169,9 +180,19 @@
   color: #101f34;
 }
 
-.heroAction:focus-visible {
+.heroActions a:focus-visible {
   outline: 2px solid white;
   outline-offset: 4px;
+}
+
+@media (max-width: 24rem) {
+  .heroActions {
+    width: 100%;
+  }
+
+  .heroActions a {
+    flex-basis: 100%;
+  }
 }
 
 .form {

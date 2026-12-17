@@ -11,7 +11,7 @@
 
 - Keep three pages in the navigation. **Home**, **Explore Lots**, and **Contact Us**. Home tells the project story in one scroll. Lots and Contact hold the next steps.
 - Keep the white header, original mark and wordmark, navy text, and restrained gold accents. Use Cormorant Garamond for headings and DM Sans for body text. Keep navigation labels visible and use buttons for actions and text links for secondary destinations.
-- **Home** opens with a full-width rendering and one primary **Explore lots** link. A compact facts section leads into the long-term vision with four labeled concepts and a video that autoplays muted and respects reduced motion. The page closes with Phase 1A details and a link to Contact for visit inquiries.
+- **Home** opens with a full-width rendering, a short introduction, and two links. **Explore lots** is the primary action. **See the vision** jumps to the long-term vision section on Home. A compact facts section leads into the vision’s four labeled concepts and a video that autoplays muted and respects reduced motion. The page closes with Phase 1A details and a link to Contact for visit inquiries.
 - **Lots** leads with Phase 1A details and registered plan 172 1569. The full-width construction video plays on demand before the photo gallery. The photo strip scrolls horizontally when needed, and zoomed photos fill a consistent frame.
 - **Contact** lets visitors review a local inquiry draft. Connect a confirmed sales channel before launch. The current form sends and saves no inquiries.
 
@@ -45,3 +45,4 @@
 - **2026-12-17** — Shortened the long-term vision introduction to one line of copy where space permits. Kept the heading and copy aligned to the left edge of the renderings.
 - **2026-12-17** — With the user’s approval, added the development presentation’s 261 proposed future units and estimated 45–55 minute drive from Edmonton to the Home facts strip.
 - **2026-12-17** — Replaced the side-by-side Home facts with five rows. Labels share a left edge and values share a right edge, with the heading beside the list on desktop and above it on phones. The presentation credit sits beneath the list.
+- **2026-12-17** — Updated the Home hero to “A lakeside community taking shape,” named Lake Isle and Richland Developments in the introduction, and paired **Explore lots** with **See the vision**.

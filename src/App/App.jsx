@@ -13,6 +13,12 @@ const pages = [
 
 const overviewHash = '#/home/overview';
 
+function goToVision() {
+  const overview = document.getElementById('project-overview');
+  overview?.focus({ preventScroll: true });
+  overview?.scrollIntoView();
+}
+
 function getPage(hash) {
   return pages.find(({ id }) => hash === `#/${id}`)?.id ?? 'home';
 }
@@ -199,10 +205,37 @@ function Home() {
         <img className={styles.heroImage} src={`${publicBase}lake-isle.jpg`} alt="" fetchPriority="high" />
         <div className={styles.container}>
           <div className={styles.heroCopy}>
-            <Title order={1} id="home-title">Make room for <em>more lake days.</em></Title>
-            <Text className={styles.lead}>Lots for sale at Lake Isle, Alberta.</Text>
+            <Title order={1} id="home-title">A lakeside community taking shape</Title>
+            <Text className={styles.lead}>
+              The Shores is a recreational community at Lake Isle, Alberta, by Richland Developments.
+            </Text>
           </div>
-          <Button component="a" href="#/lots" size="xl" radius={999} className={styles.heroAction}>Explore lots</Button>
+          <div className={styles.heroActions}>
+            <Button component="a" href="#/lots" size="xl" radius={999} className={styles.heroAction}>
+              Explore lots
+            </Button>
+            <Button
+              component="a"
+              href={overviewHash}
+              variant="default"
+              size="xl"
+              radius={999}
+              vars={() => ({
+                root: {
+                  '--button-bg': 'rgb(15 32 52 / 35%)',
+                  '--button-hover': 'rgb(15 32 52 / 68%)',
+                  '--button-bd': '1px solid rgb(255 255 255 / 72%)',
+                  '--button-color': 'white',
+                  '--button-hover-color': 'white',
+                },
+              })}
+              onClick={() => {
+                if (window.location.hash === overviewHash) goToVision();
+              }}
+            >
+              See the vision
+            </Button>
+          </div>
         </div>
       </section>
       <section className={styles.atAGlance} aria-labelledby="project-facts">
@@ -371,9 +404,7 @@ export default function App() {
 
   useEffect(() => {
     if (hash === overviewHash) {
-      const overview = document.getElementById('project-overview');
-      overview?.focus({ preventScroll: true });
-      overview?.scrollIntoView();
+      goToVision();
       return;
     }
     window.scrollTo(0, 0);
