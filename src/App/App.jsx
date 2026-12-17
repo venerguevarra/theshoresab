@@ -355,6 +355,8 @@ function Contact() {
     setInquiry({
       name: values.get('name'),
       email: values.get('email'),
+      phone: values.get('phone').trim(),
+      lotOrPhase: values.get('lot-or-phase').trim(),
       message: values.get('message'),
     });
   }
@@ -364,22 +366,25 @@ function Contact() {
       <section className={styles.pageIntro} aria-labelledby="contact-heading">
         <Title order={1} id="contact-heading">Ask about a lot or phase</Title>
         <Text className={styles.lead}>
-          Have a question about Phase 1A, future phases, or visiting The Shores?
-          Include the lot number if you have one.
+          Tell us which lot or phase interests you, or ask about visiting The Shores.
         </Text>
       </section>
       <form className={styles.form} aria-describedby="inquiry-note" onSubmit={previewInquiry} onChange={() => setInquiry(null)}>
-        <TextInput name="name" label="Name" placeholder="Your name" autoComplete="name" classNames={inquiryFieldStyles} required size="md" />
-        <TextInput name="email" type="email" label="Email" placeholder="you@example.com" autoComplete="email" classNames={inquiryFieldStyles} required size="md" />
-        <Textarea name="message" label="Message" placeholder="What would you like to know?" classNames={inquiryFieldStyles} required rows={4} size="md" />
+        <TextInput name="name" label="Name" autoComplete="name" classNames={inquiryFieldStyles} required size="md" />
+        <TextInput name="email" type="email" label="Email" autoComplete="email" classNames={inquiryFieldStyles} required size="md" />
+        <TextInput name="phone" type="tel" label="Phone" autoComplete="tel" classNames={inquiryFieldStyles} size="md" />
+        <TextInput name="lot-or-phase" label="Unit or phase of interest" classNames={inquiryFieldStyles} size="md" />
+        <Textarea name="message" label="Message" classNames={inquiryFieldStyles} required rows={4} size="md" />
         <div className={styles.inquiryActions}>
           <Button type="submit" size="md" className={styles.inquiryAction}>Preview inquiry</Button>
-          <Text id="inquiry-note" size="sm">Online inquiries aren’t open yet. You can preview your draft here.</Text>
+          <Text id="inquiry-note" size="sm">Online submissions are currently closed.</Text>
         </div>
         {inquiry && (
           <div className={styles.inquiryReview}>
-            <Title order={3} size="h3">Your draft</Title>
+            <Title order={2} size="h3">Your draft</Title>
             <Text size="sm">{inquiry.name} · {inquiry.email}</Text>
+            {inquiry.phone && <Text size="sm">Phone: {inquiry.phone}</Text>}
+            {inquiry.lotOrPhase && <Text size="sm">Unit or phase: {inquiry.lotOrPhase}</Text>}
             <Text>{inquiry.message}</Text>
             <Text size="sm" role="status">Your draft wasn’t sent or saved.</Text>
           </div>

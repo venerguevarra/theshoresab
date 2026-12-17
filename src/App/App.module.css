@@ -114,7 +114,7 @@
 
 .contactLayout .pageIntro h1,
 .contactLayout .lead,
-.inquiryReview h3 {
+.inquiryReview h2 {
   color: inherit;
 }
 
@@ -562,10 +562,6 @@
   background-color: #182e49;
   border-color: #7890a9;
   color: white;
-}
-
-.form .inquiryInput::placeholder {
-  color: #b8c8d8;
 }
 
 .form .inquiryInput:focus,

@@ -139,12 +139,18 @@ try {
       await dialog.waitFor({ state: 'hidden' });
       await page.getByRole('link', { name: 'Ask about a lot' }).click();
       await checkPage(page, 'Ask about a lot or phase', `contact-${colorScheme}-${width}`, width);
+      assert.equal(await page.locator('form [placeholder]').count(), 0);
       await page.getByLabel('Name').fill('Test Buyer');
       await page.getByLabel('Email').fill('buyer@example.com');
       await page.getByLabel('Message').fill('I would like to visit.');
       await page.getByRole('button', { name: 'Preview inquiry' }).click();
       await page.getByRole('status').getByText('Your draft wasn’t sent or saved.').waitFor({ timeout: 3000 });
       await page.getByText('I would like to visit.', { exact: true }).waitFor({ timeout: 3000 });
+      await page.getByLabel('Phone').fill('780-555-0100');
+      await page.getByLabel('Unit or phase of interest').fill('Phase 1A');
+      await page.getByRole('button', { name: 'Preview inquiry' }).click();
+      await page.getByText('Phone: 780-555-0100', { exact: true }).waitFor();
+      await page.getByText('Unit or phase: Phase 1A', { exact: true }).waitFor();
       await page.goBack();
       await page.getByRole('heading', { name: 'Lots at Lake Isle' }).waitFor({ timeout: 3000 });
       await page.reload();
