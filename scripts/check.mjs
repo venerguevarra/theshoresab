@@ -2,6 +2,7 @@ import { chromium } from 'playwright-core';
 import assert from 'node:assert/strict';
 
 const browser = await chromium.launch({ channel: 'chrome' });
+const siteUrl = process.env.SITE_URL ?? 'http://127.0.0.1:4173/';
 
 async function checkPage(page, heading, screenshot, width) {
   await page.getByRole('heading', { level: 1, name: heading }).waitFor({ timeout: 3000 });
@@ -21,7 +22,7 @@ try {
       const page = await browser.newPage({ colorScheme, viewport: { width, height }, hasTouch: mobile });
       const errors = [];
       page.on('pageerror', (error) => errors.push(error.message));
-      await page.goto('http://127.0.0.1:4173/');
+      await page.goto(siteUrl);
       await checkPage(page, 'Make room for more lake days.', `home-${colorScheme}-${width}`, width);
       const overview = page.getByLabel('The Shores at Lake Isle project overview');
       const viewLotsLink = page.getByRole('link', { name: 'Explore lots', exact: true });
@@ -123,7 +124,7 @@ try {
     }
   }
   const reducedMotionPage = await browser.newPage({ reducedMotion: 'reduce' });
-  await reducedMotionPage.goto('http://127.0.0.1:4173/');
+  await reducedMotionPage.goto(siteUrl);
   assert.ok(await reducedMotionPage.getByLabel('The Shores at Lake Isle project overview')
     .evaluate((video) => video.paused && !video.autoplay));
   await reducedMotionPage.close();

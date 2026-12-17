@@ -34,3 +34,4 @@
 - **2026-12-17** — Removed the photo fit toggle. Zoomed photos always fill the frame.
 - **2026-12-17** — Moved the ground-level sunset photo from Lots to the cream setting section on Home to reduce repetition with the aerial overview. Kept the wide aerial and two development photos on Lots.
 - **2026-12-17** — Recorded the mobile-first React and Mantine design direction in AGENTS.md, using Apple’s product presentation as a reference for hierarchy and focus.
+- **2026-12-17** — Prepared an unlisted team review at `https://theshoresab.ca/preview/`. The Pages workflow on `main` builds a pinned redesign revision under that path, alongside the coming-soon page at the root. Refresh the review by updating the pinned revision in the workflow. The preview is public to anyone with its URL.

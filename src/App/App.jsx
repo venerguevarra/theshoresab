@@ -3,6 +3,8 @@ import { Button, Modal, ScrollArea, Text, Textarea, TextInput, Title } from '@ma
 import { useMediaQuery } from '@mantine/hooks';
 import styles from './App.module.css';
 
+const publicBase = import.meta.env.BASE_URL;
+
 const pages = [
   { id: 'home', label: 'Home' },
   { id: 'lots', label: 'Explore Lots' },
@@ -24,7 +26,7 @@ function PhotoPreview({ photo, children, ...modalProps }) {
     >
       <img
         className={styles.previewPhoto}
-        src={`/images/${photo.image}-1280.jpg`}
+        src={`${publicBase}images/${photo.image}-1280.jpg`}
         width="1280"
         height={photo.height ?? 720}
         alt={photo.alt}
@@ -47,8 +49,8 @@ function SitePhoto({ image, alt, className = '', height = 720, onView }) {
         onClick={onView ?? (() => setOpened(true))}
       >
         <img
-          src={`/images/${image}-640.jpg`}
-          srcSet={`/images/${image}-640.jpg 640w, /images/${image}-1280.jpg 1280w`}
+          src={`${publicBase}images/${image}-640.jpg`}
+          srcSet={`${publicBase}images/${image}-640.jpg 640w, ${publicBase}images/${image}-1280.jpg 1280w`}
           sizes={onView
             ? '(max-width: 42rem) calc(100vw - 2.5rem), (max-width: 76rem) 32vw, 24rem'
             : '(max-width: 42rem) calc(100vw - 2.5rem), (max-width: 76rem) 48vw, 36rem'}
@@ -186,12 +188,12 @@ function Home() {
               controls
               playsInline
               preload={reduceMotion ? 'none' : 'metadata'}
-              poster="/images/the-shores-overview-poster.jpg"
+              poster={`${publicBase}images/the-shores-overview-poster.jpg`}
               width="1280"
               height="720"
             >
-              <source src="/videos/the-shores-overview.mp4" type="video/mp4" />
-              <a href="/videos/the-shores-overview.mp4">Open the project overview video</a>
+              <source src={`${publicBase}videos/the-shores-overview.mp4`} type="video/mp4" />
+              <a href={`${publicBase}videos/the-shores-overview.mp4`}>Open the project overview video</a>
             </video>
             <Text component="figcaption" id="overview-caption" size="sm">
               Includes artist’s renderings of the planned community.
@@ -261,12 +263,12 @@ function Lots() {
           controls
           playsInline
           preload="none"
-          poster="/images/development-progress-poster.jpg"
+          poster={`${publicBase}images/development-progress-poster.jpg`}
           width="1280"
           height="720"
         >
-          <source src="/videos/development-progress.mp4" type="video/mp4" />
-          <a href="/videos/development-progress.mp4">Open the development progress video</a>
+          <source src={`${publicBase}videos/development-progress.mp4`} type="video/mp4" />
+          <a href={`${publicBase}videos/development-progress.mp4`}>Open the development progress video</a>
         </video>
       </section>
       <SiteGallery />
@@ -342,8 +344,8 @@ export default function App() {
       <header className={styles.header}>
         <div className={styles.headerContent}>
           <a href="#/home" className={styles.brand}>
-            <img className={styles.brandMark} src="/download.png" alt="" width="240" height="202" />
-            <img className={styles.wordmark} src="/images/the-shores-wordmark.svg" alt="The Shores at Lake Isle" width="960" height="173" />
+            <img className={styles.brandMark} src={`${publicBase}download.png`} alt="" width="240" height="202" />
+            <img className={styles.wordmark} src={`${publicBase}images/the-shores-wordmark.svg`} alt="The Shores at Lake Isle" width="960" height="173" />
           </a>
           <nav aria-label="Main navigation" className={styles.nav}>
             {pages.map(({ id, label }) => (
