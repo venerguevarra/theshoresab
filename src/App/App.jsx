@@ -201,56 +201,59 @@ function Home() {
 
   return (
     <>
-      <section className={styles.hero} aria-labelledby="home-title">
-        <img className={styles.heroImage} src={`${publicBase}lake-isle.jpg`} alt="" fetchPriority="high" />
-        <div className={styles.container}>
-          <div className={styles.heroCopy}>
-            <Title order={1} id="home-title">A lakeside community taking shape</Title>
-            <Text className={styles.lead}>
-              The Shores is a recreational community at Lake Isle, Alberta, by Richland Developments.
-            </Text>
+      <div className={styles.homeOpening}>
+        <section className={styles.hero} aria-labelledby="home-title">
+          <img className={styles.heroImage} src={`${publicBase}lake-isle.jpg`} alt="" fetchPriority="high" />
+          <div className={styles.container}>
+            <div className={styles.heroCopy}>
+              <Title order={1} id="home-title">A lakeside community taking shape at Lake Isle</Title>
+              <Text className={styles.lead}>
+                The Shores is a recreational community in Alberta by Richland Developments.
+                Phase 1A is registered and development is underway.
+              </Text>
+            </div>
+            <div className={styles.heroActions}>
+              <Button component="a" href="#/lots" size="xl" radius={999} className={styles.heroAction}>
+                Explore lots
+              </Button>
+              <Button
+                component="a"
+                href={overviewHash}
+                variant="default"
+                size="xl"
+                radius={999}
+                vars={() => ({
+                  root: {
+                    '--button-bg': 'rgb(15 32 52 / 35%)',
+                    '--button-hover': 'rgb(15 32 52 / 68%)',
+                    '--button-bd': '1px solid rgb(255 255 255 / 72%)',
+                    '--button-color': 'white',
+                    '--button-hover-color': 'white',
+                  },
+                })}
+                onClick={() => {
+                  if (window.location.hash === overviewHash) goToVision();
+                }}
+              >
+                See the vision
+              </Button>
+            </div>
           </div>
-          <div className={styles.heroActions}>
-            <Button component="a" href="#/lots" size="xl" radius={999} className={styles.heroAction}>
-              Explore lots
-            </Button>
-            <Button
-              component="a"
-              href={overviewHash}
-              variant="default"
-              size="xl"
-              radius={999}
-              vars={() => ({
-                root: {
-                  '--button-bg': 'rgb(15 32 52 / 35%)',
-                  '--button-hover': 'rgb(15 32 52 / 68%)',
-                  '--button-bd': '1px solid rgb(255 255 255 / 72%)',
-                  '--button-color': 'white',
-                  '--button-hover-color': 'white',
-                },
-              })}
-              onClick={() => {
-                if (window.location.hash === overviewHash) goToVision();
-              }}
-            >
-              See the vision
-            </Button>
+        </section>
+        <section className={styles.atAGlance} aria-labelledby="project-facts">
+          <div className={`${styles.container} ${styles.factLayout}`}>
+            <Title order={2} id="project-facts">The Shores at a glance</Title>
+            <dl className={styles.facts}>
+              {projectFacts.map(({ value, label }) => (
+                <div key={label}>
+                  <dt>{label}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
-        </div>
-      </section>
-      <section className={styles.atAGlance} aria-labelledby="project-facts">
-        <div className={`${styles.container} ${styles.factLayout}`}>
-          <Title order={2} id="project-facts">The Shores at a glance</Title>
-          <dl className={styles.facts}>
-            {projectFacts.map(({ value, label }) => (
-              <div key={label}>
-                <dt>{label}</dt>
-                <dd>{value}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      </section>
+        </section>
+      </div>
       <section className={styles.overview} id="project-overview" tabIndex={-1} aria-labelledby="overview-heading">
         <div className={styles.container}>
           <div className={styles.visionIntro}>
@@ -358,19 +361,21 @@ function Contact() {
 
   return (
     <div className={styles.contactLayout}>
-      <section className={styles.pageIntro}>
-        <Title order={1}>Contact The Shores</Title>
+      <section className={styles.pageIntro} aria-labelledby="contact-heading">
+        <Title order={1} id="contact-heading">Ask about a lot or phase</Title>
         <Text className={styles.lead}>
-          Questions about Phase 1A lots or planning a visit? Include the lot number if you have one.
+          Have a question about Phase 1A, future phases, or visiting The Shores?
+          Include the lot number if you have one.
         </Text>
       </section>
-      <form className={styles.form} onSubmit={previewInquiry} onChange={() => setInquiry(null)}>
-        <Title order={2} size="h3">Lot inquiries</Title>
-        <Text size="sm">Online inquiries aren’t open yet. You can review a draft here.</Text>
-        <TextInput name="name" label="Name" placeholder="Your name" required size="md" />
-        <TextInput name="email" type="email" label="Email" placeholder="you@example.com" required size="md" />
-        <Textarea name="message" label="Message" placeholder="What would you like to know?" required minRows={4} size="md" />
-        <Button type="submit" size="md">Review draft</Button>
+      <form className={styles.form} aria-describedby="inquiry-note" onSubmit={previewInquiry} onChange={() => setInquiry(null)}>
+        <TextInput name="name" label="Name" placeholder="Your name" autoComplete="name" classNames={inquiryFieldStyles} required size="md" />
+        <TextInput name="email" type="email" label="Email" placeholder="you@example.com" autoComplete="email" classNames={inquiryFieldStyles} required size="md" />
+        <Textarea name="message" label="Message" placeholder="What would you like to know?" classNames={inquiryFieldStyles} required rows={4} size="md" />
+        <div className={styles.inquiryActions}>
+          <Button type="submit" size="md" className={styles.inquiryAction}>Preview inquiry</Button>
+          <Text id="inquiry-note" size="sm">Online inquiries aren’t open yet. You can preview your draft here.</Text>
+        </div>
         {inquiry && (
           <div className={styles.inquiryReview}>
             <Title order={3} size="h3">Your draft</Title>
@@ -383,6 +388,8 @@ function Contact() {
     </div>
   );
 }
+
+const inquiryFieldStyles = { label: styles.inquiryLabel, input: styles.inquiryInput, required: styles.inquiryRequired };
 
 const pageContent = { home: Home, lots: Lots, contact: Contact };
 

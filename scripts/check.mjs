@@ -23,7 +23,7 @@ try {
       const errors = [];
       page.on('pageerror', (error) => errors.push(error.message));
       await page.goto(siteUrl);
-      await checkPage(page, 'A lakeside community taking shape', `home-${colorScheme}-${width}`, width);
+      await checkPage(page, 'A lakeside community taking shape at Lake Isle', `home-${colorScheme}-${width}`, width);
       const overview = page.getByLabel('The Shores at Lake Isle project overview');
       const viewLotsLink = page.getByRole('link', { name: 'Explore lots', exact: true });
       assert.equal(await viewLotsLink.getAttribute('href'), '#/lots');
@@ -34,6 +34,8 @@ try {
         'The Shores at a glance', 'The long-term vision', 'Explore Phase 1A', 'Planning a visit?',
       ]);
       const facts = page.getByRole('region', { name: 'The Shores at a glance' });
+      const factsBounds = await facts.boundingBox();
+      assert.ok(factsBounds.y + factsBounds.height >= height - 1);
       assert.deepEqual(await facts.locator('dd').allTextContents(), ['77', '261', '58.6 acres', '36%+', '45–55 min']);
       await facts.getByText('Proposed future units', { exact: true }).waitFor();
       await facts.getByText('Estimated drive west of Edmonton', { exact: true }).waitFor();
@@ -79,7 +81,7 @@ try {
         links.map((link) => link.getBoundingClientRect().top));
       assert.equal(new Set(navRows).size, 1);
       await homeContact.click();
-      await page.getByRole('heading', { level: 1, name: 'Contact The Shores' }).waitFor();
+      await page.getByRole('heading', { level: 1, name: 'Ask about a lot or phase' }).waitFor();
       await page.goBack();
       await viewLotsLink.click();
       await checkPage(page, 'Lots at Lake Isle', `lots-${colorScheme}-${width}`, width);
@@ -136,11 +138,11 @@ try {
       else await page.keyboard.press('Escape');
       await dialog.waitFor({ state: 'hidden' });
       await page.getByRole('link', { name: 'Ask about a lot' }).click();
-      await checkPage(page, 'Contact The Shores', `contact-${colorScheme}-${width}`, width);
+      await checkPage(page, 'Ask about a lot or phase', `contact-${colorScheme}-${width}`, width);
       await page.getByLabel('Name').fill('Test Buyer');
       await page.getByLabel('Email').fill('buyer@example.com');
       await page.getByLabel('Message').fill('I would like to visit.');
-      await page.getByRole('button', { name: 'Review draft' }).click();
+      await page.getByRole('button', { name: 'Preview inquiry' }).click();
       await page.getByRole('status').getByText('Your draft wasn’t sent or saved.').waitFor({ timeout: 3000 });
       await page.getByText('I would like to visit.', { exact: true }).waitFor({ timeout: 3000 });
       await page.goBack();

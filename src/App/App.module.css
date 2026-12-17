@@ -105,8 +105,29 @@
 
 .contactLayout {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: clamp(1.5rem, 5vw, 4.5rem);
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  padding: clamp(1.25rem, 4vw, 3rem);
+  border-radius: var(--mantine-radius-md);
+  background: #223953;
+  color: white;
+}
+
+.contactLayout .pageIntro h1,
+.contactLayout .lead,
+.inquiryReview h3 {
+  color: inherit;
+}
+
+@media (min-width: 48rem) {
+  .contactLayout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  }
+}
+
+.homeOpening {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  min-height: calc(100svh - 4.75rem);
 }
 
 .hero {
@@ -193,12 +214,6 @@
   .heroActions a {
     flex-basis: 100%;
   }
-}
-
-.form {
-  display: grid;
-  justify-items: start;
-  gap: 1rem;
 }
 
 .lead {
@@ -511,14 +526,10 @@
   gap: 1rem;
 }
 
-.panel,
-.form {
+.panel {
   padding: clamp(1.125rem, 3vw, 2rem);
   border: 1px solid var(--line);
   border-radius: var(--mantine-radius-md);
-}
-
-.panel {
   display: grid;
   justify-items: start;
   gap: 1rem;
@@ -526,11 +537,52 @@
   margin-top: 2rem;
 }
 
-.form > :not(button) {
-  width: 100%;
+.form,
+.inquiryActions {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.inquiryActions {
+  justify-items: start;
+  gap: .625rem;
+}
+
+.inquiryLabel,
+.inquiryRequired {
+  color: #ebd4a9;
+}
+
+.inquiryLabel {
+  margin-bottom: .375rem;
+}
+
+.form .inquiryInput {
+  background-color: #182e49;
+  border-color: #7890a9;
+  color: white;
+}
+
+.form .inquiryInput::placeholder {
+  color: #b8c8d8;
+}
+
+.form .inquiryInput:focus,
+.form .inquiryAction:focus-visible {
+  outline: 2px solid #ebd4a9;
+  outline-offset: 2px;
+}
+
+.form .inquiryAction {
+  --button-bg: #bd9b60;
+  --button-hover: #d0ad70;
+  color: #101f34;
 }
 
 .inquiryReview {
+  border-top: 1px solid #7890a9;
+  padding-top: 1rem;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
@@ -564,9 +616,12 @@
     white-space: nowrap;
   }
 
-  .visionGrid,
-  .contactLayout {
+  .visionGrid {
     grid-template-columns: 1fr;
+  }
+
+  .homeOpening {
+    min-height: calc(100svh - 6.875rem);
   }
 
   .photoStrip {
