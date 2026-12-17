@@ -34,6 +34,8 @@ try {
         'The Shores at a glance', 'The long-term vision', 'Explore Phase 1A', 'Planning a visit?',
       ]);
       const facts = page.getByRole('region', { name: 'The Shores at a glance' });
+      const navyPanel = await facts.evaluate((section) => getComputedStyle(section).backgroundColor);
+      const goldAction = await viewLotsLink.evaluate((link) => getComputedStyle(link).backgroundColor);
       const factsBounds = await facts.boundingBox();
       assert.ok(factsBounds.y + factsBounds.height >= height - 1);
       assert.deepEqual(await facts.locator('dd').allTextContents(), ['77', '261', '58.6 acres', '36%+', '45–55 min']);
@@ -89,6 +91,9 @@ try {
       assert.ok(await progressVideo.evaluate((video) => video.paused && !video.autoplay));
       const gallery = page.getByRole('region', { name: 'A closer look at the site' });
       const listing = page.getByRole('region', { name: 'Phase 1A lot details' });
+      assert.equal(await listing.evaluate((section) => getComputedStyle(section.parentElement).backgroundColor), navyPanel);
+      const askAboutLot = listing.getByRole('link', { name: 'Ask about a lot' });
+      assert.equal(await askAboutLot.evaluate((link) => getComputedStyle(link).backgroundColor), goldAction);
       await listing.getByText('Registered plan 172 1569', { exact: true }).waitFor();
       const listingBounds = await listing.boundingBox();
       const galleryBounds = await gallery.boundingBox();
@@ -137,7 +142,7 @@ try {
       if (mobile) await dialog.getByRole('button', { name: 'Close photo preview' }).tap();
       else await page.keyboard.press('Escape');
       await dialog.waitFor({ state: 'hidden' });
-      await page.getByRole('link', { name: 'Ask about a lot' }).click();
+      await askAboutLot.click();
       await checkPage(page, 'Ask about a lot or phase', `contact-${colorScheme}-${width}`, width);
       assert.equal(await page.locator('form [placeholder]').count(), 0);
       await page.getByLabel('Name').fill('Test Buyer');

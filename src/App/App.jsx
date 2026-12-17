@@ -213,7 +213,7 @@ function Home() {
               </Text>
             </div>
             <div className={styles.heroActions}>
-              <Button component="a" href="#/lots" size="xl" radius={999} className={styles.heroAction}>
+              <Button component="a" href="#/lots" size="xl" radius={999} className={styles.primaryAction}>
                 Explore lots
               </Button>
               <Button
@@ -313,18 +313,20 @@ function Home() {
 function Lots() {
   return (
     <>
-      <section className={styles.pageIntro}>
-        <Title order={1}>Lots at Lake Isle</Title>
-        <Text className={styles.lead}>
-          Interested in a lot at The Shores? Start with Phase 1A.
-        </Text>
-      </section>
-      <section className={styles.panel} aria-labelledby="lot-heading">
-        <Title order={2} id="lot-heading" size="h3">Phase 1A lot details</Title>
-        <Text>Current availability, lot sizes, and prices aren’t listed online yet.</Text>
-        <Text className={styles.planReference} size="sm">Registered plan 172 1569</Text>
-        <Button component="a" href="#/contact" size="md">Ask about a lot</Button>
-      </section>
+      <div className={styles.splitPanel}>
+        <section className={styles.pageIntro} aria-labelledby="lots-heading">
+          <Title order={1} id="lots-heading">Lots at Lake Isle</Title>
+          <Text className={styles.lead}>
+            Interested in a lot at The Shores? Start with Phase 1A.
+          </Text>
+        </section>
+        <section className={styles.lotDetails} aria-labelledby="lot-heading">
+          <Title order={2} id="lot-heading" size="h3">Phase 1A lot details</Title>
+          <Text>Current availability, lot sizes, and prices aren’t listed online yet.</Text>
+          <Text className={styles.planReference} size="sm">Registered plan 172 1569</Text>
+          <Button component="a" href="#/contact" size="md" className={styles.primaryAction}>Ask about a lot</Button>
+        </section>
+      </div>
       <section className={styles.progress} aria-labelledby="progress-heading">
         <Title order={2} id="progress-heading">Development progress</Title>
         <video
@@ -362,7 +364,7 @@ function Contact() {
   }
 
   return (
-    <div className={styles.contactLayout}>
+    <div className={styles.splitPanel}>
       <section className={styles.pageIntro} aria-labelledby="contact-heading">
         <Title order={1} id="contact-heading">Ask about a lot or phase</Title>
         <Text className={styles.lead}>
@@ -376,7 +378,7 @@ function Contact() {
         <TextInput name="lot-or-phase" label="Unit or phase of interest" classNames={inquiryFieldStyles} size="md" />
         <Textarea name="message" label="Message" classNames={inquiryFieldStyles} required rows={4} size="md" />
         <div className={styles.inquiryActions}>
-          <Button type="submit" size="md" className={styles.inquiryAction}>Preview inquiry</Button>
+          <Button type="submit" size="md" className={styles.primaryAction}>Preview inquiry</Button>
           <Text id="inquiry-note" size="sm">Online submissions are currently closed.</Text>
         </div>
         {inquiry && (

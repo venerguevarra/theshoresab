@@ -2,6 +2,9 @@
   --ink: #1a365d;
   --muted: #42556a;
   --line: #dbe2e8;
+  --navy-panel: #223953;
+  --gold: #bd9b60;
+  --light-gold: #ebd4a9;
   --media-inset: .3rem;
   color: var(--ink);
   background: var(--mantine-color-white);
@@ -76,7 +79,7 @@
   position: absolute;
   inset: auto .4rem .125rem;
   height: 2px;
-  background: #bd9b60;
+  background: var(--gold);
 }
 
 .brand:focus-visible,
@@ -103,23 +106,24 @@
   text-wrap: balance;
 }
 
-.contactLayout {
+.splitPanel {
   display: grid;
   gap: clamp(1.5rem, 4vw, 3.5rem);
   padding: clamp(1.25rem, 4vw, 3rem);
   border-radius: var(--mantine-radius-md);
-  background: #223953;
+  background: var(--navy-panel);
   color: white;
 }
 
-.contactLayout .pageIntro h1,
-.contactLayout .lead,
+.splitPanel .pageIntro h1,
+.splitPanel .lead,
+.lotDetails h2,
 .inquiryReview h2 {
   color: inherit;
 }
 
 @media (min-width: 48rem) {
-  .contactLayout {
+  .splitPanel {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
   }
 }
@@ -195,8 +199,8 @@
   --button-padding-x-xl: clamp(.75rem, 2.5vw, 2rem);
 }
 
-.hero .heroAction {
-  --button-bg: #bd9b60;
+.main .primaryAction {
+  --button-bg: var(--gold);
   --button-hover: #d0ad70;
   color: #101f34;
 }
@@ -238,7 +242,7 @@
 
 .atAGlance {
   padding-block: clamp(1.75rem, 4vw, 3rem);
-  background: #223953;
+  background: var(--navy-panel);
   color: white;
 }
 
@@ -279,7 +283,7 @@
 .facts dd {
   grid-row: 1;
   margin: 0;
-  color: #ebd4a9;
+  color: var(--light-gold);
   font-family: var(--mantine-font-family-headings);
   font-size: clamp(1.75rem, 3vw, 2.5rem);
   font-weight: 600;
@@ -503,7 +507,7 @@
 }
 
 .planReference {
-  color: var(--muted);
+  color: var(--light-gold);
 }
 
 .textLink {
@@ -526,15 +530,15 @@
   gap: 1rem;
 }
 
-.panel {
-  padding: clamp(1.125rem, 3vw, 2rem);
-  border: 1px solid var(--line);
-  border-radius: var(--mantine-radius-md);
+.lotDetails {
   display: grid;
   justify-items: start;
-  gap: 1rem;
-  max-width: 40rem;
-  margin-top: 2rem;
+  align-content: start;
+  gap: .75rem;
+}
+
+.lotDetails a {
+  margin-block-start: .25rem;
 }
 
 .form,
@@ -551,7 +555,7 @@
 
 .inquiryLabel,
 .inquiryRequired {
-  color: #ebd4a9;
+  color: var(--light-gold);
 }
 
 .inquiryLabel {
@@ -565,15 +569,9 @@
 }
 
 .form .inquiryInput:focus,
-.form .inquiryAction:focus-visible {
-  outline: 2px solid #ebd4a9;
+.splitPanel .primaryAction:focus-visible {
+  outline: 2px solid var(--light-gold);
   outline-offset: 2px;
-}
-
-.form .inquiryAction {
-  --button-bg: #bd9b60;
-  --button-hover: #d0ad70;
-  color: #101f34;
 }
 
 .inquiryReview {
