@@ -19,6 +19,7 @@
 
 - **Plans and maps.** Use `Isle Lake phase 1A - registered 172 1569.pdf` for boundaries and unit numbering. Use `Whole site 2025.pdf` for future-phase context. The investor presentation, annotated unit map, and appraisal are background references. Confirm current prices, sizes, availability, services, and amenities before publishing them as buyer-facing facts.
 - **Photos and video.** Use the supplied aerial photos and original footage in `Pics` and `Videos`. The home overview uses `The Shores_Video 02.mp4`. The Lots progress video is an excerpt of `under_construction_video.MP4`. Label renderings wherever buyers might mistake them for completed work.
+- **Photo filenames.** Use descriptive lowercase words separated by hyphens, with the exported pixel width before the extension, such as `lake-isle-sunset-640.jpg` and `lake-isle-sunset-1280.jpg`.
 - **Branding.** The header uses `download.png` and wordmark outlines from `Logo Files/SVG Vector/5/5_9.svg` in the branding kit.
 - **Before launch.** Add a usable Phase 1A map and verified inventory when available, connect a working inquiry channel, and verify HTTPS on the custom domain.
 
@@ -28,3 +29,5 @@
 - **2026-12-17** — Added Previous and Next controls and arrow-key navigation to the Lots photo preview. The gallery wraps from the last photo to the first and vice versa.
 - **2026-12-17** — Moved the development progress video above the Lots photo gallery so buyers see the site overview before browsing individual photos.
 - **2026-12-17** — Standardized the zoomed photo frame to 16:9, with an uncropped fit, so the popup controls stay in place while browsing.
+- **2026-12-17** — Made gallery photos fill the preview by default. Added a control to see the full uncropped photo in the same frame.
+- **2026-12-17** — Added the lake sunset as the fourth Lots photo and documented the responsive image naming convention.

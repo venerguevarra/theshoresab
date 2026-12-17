@@ -242,9 +242,19 @@
   width: 100%;
   height: auto;
   aspect-ratio: 16 / 9;
-  max-height: min(74svh, calc(100svh - 11rem));
+  max-height: min(70svh, calc(100svh - 14rem));
   object-fit: contain;
   background: #f5f7f9;
+}
+
+.fullPhoto[data-fill-frame] {
+  object-fit: cover;
+}
+
+.previewFit {
+  display: flex;
+  justify-content: center;
+  margin-top: .5rem;
 }
 
 .previewControls {
@@ -274,6 +284,7 @@
 
 .photoViewport {
   scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--media-inset);
 }
 
 .photoScrollContent {

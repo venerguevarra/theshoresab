@@ -65,7 +65,7 @@ try {
       if (!mobile) {
         const photos = gallery.getByRole('button', { name: /^View photo:/ });
         const first = await photos.first().boundingBox();
-        const last = await photos.last().boundingBox();
+        const last = await photos.nth(2).boundingBox();
         assert.ok(Math.abs(first.x - videoBounds.x) < 1 && Math.abs(last.x + last.width - videoBounds.x - videoBounds.width) < 1);
       }
       if (width === 1440 && colorScheme === 'light') {
@@ -75,10 +75,8 @@ try {
           return video.videoWidth;
         }).then((videoWidth) => assert.equal(videoWidth, 1280));
       }
-      if (mobile) {
-        await page.getByRole('button', { name: 'Next photos' }).tap();
-        await page.getByRole('button', { name: 'Previous photos' }).tap();
-      }
+      await page.getByRole('button', { name: 'Next photos' }).click();
+      await page.getByRole('button', { name: 'Previous photos' }).click();
       assert.equal(new URL(page.url()).hash, '#/lots');
       assert.equal(await page.getByRole('navigation').getByRole('link', { name: 'Explore Lots' }).getAttribute('aria-current'), 'page');
       const photo = page.getByRole('button', { name: /View photo: Homes and marked ground/ });
@@ -87,19 +85,29 @@ try {
       const dialog = page.getByRole('dialog', { name: 'Photo preview' });
       const fullPhoto = dialog.getByRole('img', { name: 'Homes and marked ground near Lake Isle at sunset' });
       await fullPhoto.evaluate((image) => image.decode());
-      assert.equal(await fullPhoto.evaluate((image) => getComputedStyle(image).objectFit), 'contain');
+      assert.equal(await fullPhoto.evaluate((image) => getComputedStyle(image).objectFit), 'cover');
       const frameSize = (image) => [image.clientWidth, image.clientHeight];
       const initialFrame = await fullPhoto.evaluate(frameSize);
-      assert.equal(await dialog.getByRole('status').innerText(), '3 of 3');
+      await dialog.getByRole('button', { name: 'Show full photo' }).click();
+      assert.equal(await fullPhoto.evaluate((image) => getComputedStyle(image).objectFit), 'contain');
+      assert.deepEqual(await fullPhoto.evaluate(frameSize), initialFrame);
+      await dialog.getByRole('button', { name: 'Fill frame' }).click();
+      assert.equal(await fullPhoto.evaluate((image) => getComputedStyle(image).objectFit), 'cover');
+      assert.equal(await dialog.getByRole('status').innerText(), '3 of 4');
+      await dialog.getByRole('button', { name: 'Next', exact: true }).click();
+      const sunsetPhoto = dialog.getByRole('img', { name: /^Sunset reflected on Lake Isle/ });
+      await sunsetPhoto.evaluate((image) => image.decode());
+      assert.deepEqual(await sunsetPhoto.evaluate(frameSize), initialFrame);
+      assert.equal(await dialog.getByRole('status').innerText(), '4 of 4');
       await dialog.getByRole('button', { name: 'Next', exact: true }).click();
       const firstPhoto = dialog.getByRole('img', { name: /^Aerial view showing Lake Isle/ });
       await firstPhoto.evaluate((image) => image.decode());
       assert.deepEqual(await firstPhoto.evaluate(frameSize), initialFrame);
-      assert.equal(await dialog.getByRole('status').innerText(), '1 of 3');
+      assert.equal(await dialog.getByRole('status').innerText(), '1 of 4');
       if (mobile) await dialog.getByRole('button', { name: 'Previous', exact: true }).tap();
       else await page.keyboard.press('ArrowLeft');
-      await fullPhoto.evaluate((image) => image.decode());
-      assert.equal(await dialog.getByRole('status').innerText(), '3 of 3');
+      await sunsetPhoto.evaluate((image) => image.decode());
+      assert.equal(await dialog.getByRole('status').innerText(), '4 of 4');
       await page.screenshot({ path: `screenshots/photo-${colorScheme}-${width}.png`, animations: 'disabled' });
       if (mobile) await dialog.getByRole('button', { name: 'Close photo preview' }).tap();
       else await page.keyboard.press('Escape');
