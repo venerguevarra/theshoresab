@@ -24,7 +24,7 @@ const pages = [
 
 const overviewHash = '#/home/overview';
 const siteMapPin = encodeURIComponent('53.6549,-114.6881');
-const siteMapEmbed = `https://maps.google.com/maps?q=${siteMapPin}&z=15&output=embed`;
+const siteMapEmbed = `https://maps.google.com/maps?q=${siteMapPin}&z=15&t=h&output=embed`;
 const siteMapLink = `https://www.google.com/maps/search/?api=1&query=${siteMapPin}`;
 
 function goToVision() {

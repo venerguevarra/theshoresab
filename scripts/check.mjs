@@ -114,6 +114,7 @@ try {
       const mapUrl = new URL(await map.getAttribute('src'));
       const mapLink = new URL(await location.getByRole('link', { name: 'Open in Google Maps' }).getAttribute('href'));
       assert.equal(mapUrl.hostname, 'maps.google.com');
+      assert.equal(mapUrl.searchParams.get('t'), 'h');
       assert.equal(mapLink.hostname, 'www.google.com');
       assert.equal(mapUrl.searchParams.get('q'), mapLink.searchParams.get('query'));
       const mapBounds = await map.boundingBox();
