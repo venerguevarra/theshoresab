@@ -4,6 +4,7 @@
 - Use mantine-ui for UI work and mantine-theming for theme changes. Include the relevant specialist skills for forms, testing, calendars and other features. Check compatibility with the Mantine version in package.json.
 - Run the Mantine UI checker and review desktop and mobile previews in light and dark mode after UI changes.
 - Use pnpm and verify production builds with pnpm build.
+- Record decisions and meaningful changes in [the website handoff](docs/website-handoff.md). After verifying each change, commit and push it to `website-redesign`. Publish to `main` only when the user requests a live deployment.
 - Keep the design minimalist with short copy, light typography and generous whitespace.
 - Use the supplied download.png mark with the original wordmark artwork from the branding kit (5_9.svg) on white. Keep the favicon unbranded.
 - Verify buyer-facing claims against the supplied Richland documents and use confirmed inventory for listing status, pricing and dimensions. Keep unverified details as explicit placeholders.

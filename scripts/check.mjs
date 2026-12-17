@@ -26,7 +26,13 @@ try {
       const overview = page.getByLabel('The Shores at Lake Isle project overview');
       const viewLotsLink = page.getByRole('link', { name: 'Explore lots', exact: true });
       assert.equal(await viewLotsLink.getAttribute('href'), '#/lots');
-      assert.equal(await page.getByRole('link', { name: 'Ask about a lot' }).getAttribute('href'), '#/contact');
+      const homeSections = page.getByRole('main').getByRole('heading', { level: 2 });
+      assert.deepEqual(await homeSections.allTextContents(), [
+        'A place of your own at Lake Isle', 'Explore Phase 1A', 'Planning a visit?',
+      ]);
+      assert.equal(await page.getByRole('link', { name: 'See Phase 1A lot details' }).getAttribute('href'), '#/lots');
+      const homeContact = page.getByRole('link', { name: 'Contact The Shores' });
+      assert.equal(await homeContact.getAttribute('href'), '#/contact');
       assert.equal(await page.locator('video').count(), 1);
       await page.getByText('Includes artist’s renderings of the planned community.', { exact: true }).waitFor();
       await page.waitForFunction(() => {
@@ -42,6 +48,9 @@ try {
       const navRows = await page.getByRole('navigation').getByRole('link').evaluateAll((links) =>
         links.map((link) => link.getBoundingClientRect().top));
       assert.equal(new Set(navRows).size, 1);
+      await homeContact.click();
+      await page.getByRole('heading', { level: 1, name: 'Contact The Shores' }).waitFor();
+      await page.goBack();
       await viewLotsLink.click();
       await checkPage(page, 'Lots at Lake Isle', `lots-${colorScheme}-${width}`, width);
       const progressVideo = page.locator('video');

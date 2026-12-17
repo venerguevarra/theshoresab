@@ -156,6 +156,20 @@
   align-items: center;
 }
 
+.homeDetail {
+  padding-block: clamp(2rem, 5vw, 4rem);
+}
+
+.homeDetail + .homeDetail {
+  border-top: 1px solid var(--line);
+}
+
+.homeDetail .container {
+  display: grid;
+  justify-items: start;
+  gap: .75rem;
+}
+
 .heroMedia {
   width: 100%;
   margin: 0;

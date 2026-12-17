@@ -1,0 +1,27 @@
+# The Shores at Lake Isle website handoff
+
+## Branches and setup
+
+- Work on `website-redesign`. Record decisions and meaningful changes here, verify them, then commit and push to that branch.
+- GitHub Pages publishes `main` to `theshoresab.ca`. The coming-soon site remains live until the redesign is approved for deployment.
+- On another machine, clone or pull `website-redesign`, use Node 24 and pnpm 10.33.0, then run `pnpm install --frozen-lockfile` and `pnpm dev`.
+- The site uses React, Vite, and Mantine. The repository contains the web-ready media needed to run the site. Bring the original `richland_assets` folder separately to verify sources and make future media edits.
+
+## Design and page decisions
+
+- Keep three pages in the navigation. **Home**, **Explore Lots**, and **Contact Us**. Home tells the project story in one scroll. Lots and Contact hold the next steps.
+- Keep the white header, original mark and wordmark, navy text, and restrained gold accents. Use Cormorant Garamond for headings and DM Sans for body text. Keep navigation labels visible and use buttons for actions and text links for secondary destinations.
+- **Home** opens with the overview video, the rendering disclosure, and one primary **Explore lots** link. The video autoplays muted and respects reduced motion. Visitors can scroll through the Lake Isle setting, Phase 1A, and a link to Contact for visit inquiries.
+- **Lots** leads with Phase 1A details and registered plan 172 1569. The photo strip scrolls horizontally when needed, and photos open in an uncropped preview. The full-width construction video plays on demand below the photos.
+- **Contact** lets visitors review a local inquiry draft. Connect a confirmed sales channel before launch. The current form sends and saves no inquiries.
+
+## Source files and open items
+
+- **Plans and maps.** Use `Isle Lake phase 1A - registered 172 1569.pdf` for boundaries and unit numbering. Use `Whole site 2025.pdf` for future-phase context. The investor presentation, annotated unit map, and appraisal are background references. Confirm current prices, sizes, availability, services, and amenities before publishing them as buyer-facing facts.
+- **Photos and video.** Use the supplied aerial photos and original footage in `Pics` and `Videos`. The home overview uses `The Shores_Video 02.mp4`. The Lots progress video is an excerpt of `under_construction_video.MP4`. Label renderings wherever buyers might mistake them for completed work.
+- **Branding.** The header uses `download.png` and wordmark outlines from `Logo Files/SVG Vector/5/5_9.svg` in the branding kit.
+- **Before launch.** Add a usable Phase 1A map and verified inventory when available, connect a working inquiry channel, and verify HTTPS on the custom domain.
+
+## Decision log
+
+- **2026-12-17** — Confirmed the three-page sitemap. Added dedicated Phase 1A and visit sections to Home so visitors can learn about the project by scrolling.

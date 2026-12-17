@@ -154,20 +154,37 @@ function Home() {
           <Button component="a" href="#/lots" size="xl" radius={999} className={styles.heroAction}>Explore lots</Button>
         </div>
       </section>
-      <section className={styles.homeSection}>
+      <section className={styles.homeSection} aria-labelledby="home-setting">
         <div className={styles.container}>
           <div className={styles.communityCopy}>
-            <Title order={2}>A place of your own at Lake Isle</Title>
+            <Title order={2} id="home-setting">A place of your own at Lake Isle</Title>
             <Text className={styles.lead}>
-              Picture an unrushed morning by the lake and more time outdoors. If you’re thinking about making Lake Isle part of your life, start by getting to know Phase 1A.
+              Picture an unrushed morning by the water and more time outdoors in Lac Ste. Anne County, Alberta.
             </Text>
-            <a className={styles.textLink} href="#/contact">Ask about a lot</a>
           </div>
           <SitePhoto
             className={styles.communityPhoto}
             image="lake-isle-shoreline"
             alt="Aerial view of the Lake Isle shoreline, with trees and open land beyond"
           />
+        </div>
+      </section>
+      <section className={styles.homeDetail} aria-labelledby="home-phase">
+        <div className={styles.container}>
+          <Title order={2} id="home-phase">Explore Phase 1A</Title>
+          <Text className={styles.lead}>
+            See the site from above and get a closer look at development progress. Current lot sizes, prices, and availability aren’t listed online yet.
+          </Text>
+          <a className={styles.textLink} href="#/lots">See Phase 1A lot details</a>
+        </div>
+      </section>
+      <section className={styles.homeDetail} aria-labelledby="home-visit">
+        <div className={styles.container}>
+          <Title order={2} id="home-visit">Planning a visit?</Title>
+          <Text className={styles.lead}>
+            Have a question about a lot or visiting The Shores? Include the lot number if you have one.
+          </Text>
+          <a className={styles.textLink} href="#/contact">Contact The Shores</a>
         </div>
       </section>
     </>
