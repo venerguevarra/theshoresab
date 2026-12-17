@@ -171,7 +171,8 @@ try {
       await page.getByLabel('Name').fill('   ');
       await page.getByLabel('Email').fill('invalid');
       await page.getByLabel('Phone').fill('not a phone');
-      await page.getByRole('button', { name: 'Preview inquiry' }).click();
+      const sendInquiry = page.getByRole('button', { name: 'Send inquiry' });
+      await sendInquiry.click();
       await page.getByText('Enter your name.', { exact: true }).waitFor();
       await page.getByText('Enter a valid email address.', { exact: true }).waitFor();
       await page.getByText('Enter a valid phone number.', { exact: true }).waitFor();
@@ -181,14 +182,15 @@ try {
       await page.getByLabel('Name').fill('Test Buyer');
       await page.getByLabel('Email').fill('buyer@example.com');
       await page.getByLabel('Message').fill('I would like to visit.');
-      await page.getByRole('button', { name: 'Preview inquiry' }).click();
-      await page.getByRole('status').getByText('Your draft wasn’t sent or saved.').waitFor({ timeout: 3000 });
-      await page.getByText('I would like to visit.', { exact: true }).waitFor({ timeout: 3000 });
       await page.getByLabel('Phone').fill('780-555-0100');
       await page.getByLabel('Unit or phase of interest').fill('Phase 1A');
-      await page.getByRole('button', { name: 'Preview inquiry' }).click();
-      await page.getByText('Phone: 780-555-0100', { exact: true }).waitFor();
-      await page.getByText('Unit or phase: Phase 1A', { exact: true }).waitFor();
+      await page.route('**/*', (route) => {
+        if (route.request().method() !== 'POST') return route.fallback();
+        return route.fulfill({ status: 503, headers: { 'Access-Control-Allow-Origin': '*' }, json: { ok: false } });
+      });
+      await sendInquiry.click();
+      await page.getByRole('alert').filter({ hasText: /Online inquiries are unavailable|We couldn’t send your inquiry/ }).waitFor();
+      assert.equal(await page.getByLabel('Message').inputValue(), 'I would like to visit.');
       await page.goBack();
       await page.getByRole('heading', { name: 'Lots at Lake Isle' }).waitFor({ timeout: 3000 });
       await page.reload();

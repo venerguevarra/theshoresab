@@ -117,8 +117,7 @@
 
 .splitPanel .pageIntro h1,
 .splitPanel .lead,
-.lotDetails h2,
-.inquiryReview h2 {
+.lotDetails h2 {
   color: inherit;
 }
 
@@ -665,13 +664,6 @@
 .splitPanel .primaryAction:focus-visible {
   outline: 2px solid var(--light-gold);
   outline-offset: 2px;
-}
-
-.inquiryReview {
-  border-top: 1px solid #7890a9;
-  padding-top: 1rem;
-  overflow-wrap: anywhere;
-  white-space: pre-wrap;
 }
 
 .footer {

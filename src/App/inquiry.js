@@ -3,7 +3,7 @@ const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/u;
 export const inquiryLimits = { name: 100, email: 254, phone: 40, lotOrPhase: 100, message: 2000 };
 
 const configuredEndpoint = import.meta.env.VITE_INQUIRY_ENDPOINT?.trim();
-export const inquiryEndpoint = configuredEndpoint && URL.canParse(configuredEndpoint)
+const inquiryEndpoint = configuredEndpoint && URL.canParse(configuredEndpoint)
   && new URL(configuredEndpoint).protocol === 'https:' ? configuredEndpoint : '';
 
 const configuredEmail = import.meta.env.VITE_CONTACT_EMAIL?.trim();
@@ -32,6 +32,8 @@ function isPhoneNumber(value) {
 }
 
 export async function sendInquiry(data) {
+  if (!inquiryEndpoint) return 'Online inquiries are unavailable right now. Please try again later.';
+
   const response = await fetch(inquiryEndpoint, {
     method: 'POST',
     headers: { Accept: 'application/json' },
@@ -43,6 +45,9 @@ export async function sendInquiry(data) {
 
   if (response.status === 429) return 'Too many attempts. Wait a moment before trying again.';
   if (response.status === 204) return '';
-  if (response.ok && response.headers.get('content-type')?.includes('application/json')) return '';
+  if (response.ok && response.headers.get('content-type')?.includes('application/json')) {
+    const result = await response.json();
+    if (result?.ok !== false && !result?.error && !result?.errors?.length) return '';
+  }
   return 'We couldn’t send your inquiry. Please try again.';
 }

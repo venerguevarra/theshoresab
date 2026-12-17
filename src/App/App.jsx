@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Button, Modal, Paper, ScrollArea, Text, Textarea, TextInput, Title } from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
-import { contactEmail, contactPhone, inquiryEndpoint, inquiryLimits, sendInquiry, validateInquiry } from './inquiry.js';
+import { contactEmail, contactPhone, inquiryLimits, sendInquiry, validateInquiry } from './inquiry.js';
 import styles from './App.module.css';
 
 const publicBase = import.meta.env.BASE_URL;
@@ -414,7 +414,6 @@ function Lots() {
 }
 
 function Contact() {
-  const [inquiry, setInquiry] = useState(null);
   const [errors, setErrors] = useState({});
   const [submission, setSubmission] = useState(null);
   const [sending, setSending] = useState(false);
@@ -430,16 +429,10 @@ function Contact() {
     const fieldErrors = validateInquiry(values);
     setErrors(fieldErrors);
     setSubmission(null);
-    setInquiry(null);
 
     const firstError = Array.from(form.elements).find(({ name }) => fieldErrors[name]);
     if (firstError) {
       requestAnimationFrame(() => firstError.focus());
-      return;
-    }
-
-    if (!inquiryEndpoint) {
-      setInquiry(values);
       return;
     }
 
@@ -466,7 +459,6 @@ function Contact() {
   function handleInquiryChange(event) {
     const { name } = event.target;
     if (errors[name]) setErrors((current) => ({ ...current, [name]: undefined }));
-    setInquiry(null);
     setSubmission(null);
   }
 
@@ -497,7 +489,6 @@ function Contact() {
       </section>
       <form
         className={styles.form}
-        aria-describedby={inquiryEndpoint ? undefined : 'inquiry-note'}
         noValidate
         onSubmit={submitInquiry}
         onChange={handleInquiryChange}
@@ -509,22 +500,11 @@ function Contact() {
         <Textarea {...fieldProps('message')} label="Message" required rows={4} />
         <div className={styles.inquiryActions}>
           <Button type="submit" size="md" radius={actionRadius} className={styles.primaryAction} loading={sending}>
-            {inquiryEndpoint ? 'Send inquiry' : 'Preview inquiry'}
+            Send inquiry
           </Button>
-          {!inquiryEndpoint && <Text id="inquiry-note" size="sm">Preview only. Your message won’t be sent.</Text>}
           {submission?.error && <Text role="alert" size="sm">{submission.error}</Text>}
           {submission?.success && <Text role="status" size="sm">Thank you. Your inquiry was sent.</Text>}
         </div>
-        {inquiry && (
-          <div className={styles.inquiryReview}>
-            <Title order={2} size="h3">Your draft</Title>
-            <Text size="sm">{inquiry.name} · {inquiry.email}</Text>
-            {inquiry.phone && <Text size="sm">Phone: {inquiry.phone}</Text>}
-            {inquiry.lotOrPhase && <Text size="sm">Unit or phase: {inquiry.lotOrPhase}</Text>}
-            <Text>{inquiry.message}</Text>
-            <Text size="sm" role="status">Your draft wasn’t sent or saved.</Text>
-          </div>
-        )}
       </form>
     </div>
   );
