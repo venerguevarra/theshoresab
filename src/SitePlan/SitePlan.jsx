@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { ActionIcon, Badge, Button, Modal, Paper, Select, Tabs, Text, Title } from '@mantine/core';
+import { ActionIcon, Badge, Button, Modal, Paper, Select, Tabs, Text, ThemeIcon, Title } from '@mantine/core';
 import { useHotkeys, useMediaQuery } from '@mantine/hooks';
 import units from './phase-one-units.json';
 import inventory from './phase-one-inventory.json';
@@ -34,7 +34,7 @@ function planViewport(view, selected, zoom) {
   ].join(' ');
 }
 
-function UnitPlan({ view, selected, zoom, wide, onSelect }) {
+function UnitPlan({ view, selected, zoom, wide, onSelect, actionRadius, actionClassName }) {
   const map = useRef(null);
   const [preview, setPreview] = useState(null);
   const visiblePreview = wide && preview?.zoom === zoom && preview.view === view ? preview : null;
@@ -118,11 +118,16 @@ function UnitPlan({ view, selected, zoom, wide, onSelect }) {
   );
 
   return (
-    <div className={styles.mapFrame} onPointerLeave={() => setPreview(null)}>
+    <div className={styles.mapFrame} onPointerLeave={(event) => {
+      if (!event.currentTarget.contains(document.activeElement) || document.activeElement instanceof SVGElement) {
+        setPreview(null);
+      }
+    }}>
       {drawing}
       {visiblePreview && (
         <Paper
-          aria-hidden="true"
+          role="group"
+          aria-label={`Unit ${visiblePreview.unit.number} quick details`}
           className={styles.preview}
           data-side={visiblePreview.onLeft ? 'left' : 'right'}
           style={{ '--plot-x': `${visiblePreview.x}px`, '--plot-y': `${visiblePreview.y}px` }}
@@ -133,9 +138,18 @@ function UnitPlan({ view, selected, zoom, wide, onSelect }) {
         >
           <Text className={styles.previewTitle}>{`Unit ${visiblePreview.unit.number}`}</Text>
           <UnitFacts unit={visiblePreview.unit} />
+          <UnitInquiry number={visiblePreview.unit.number} actionRadius={actionRadius} actionClassName={actionClassName} mt="sm" />
         </Paper>
       )}
     </div>
+  );
+}
+
+function UnitInquiry({ number, actionRadius, actionClassName, mt = 'lg' }) {
+  return (
+    <Button component="a" href={`#/contact?unit=${number}`} mt={mt} radius={actionRadius} className={actionClassName}>
+      Ask about unit {number}
+    </Button>
   );
 }
 
@@ -190,25 +204,32 @@ export default function SitePlan({ actionRadius, actionClassName }) {
   }
 
   const inquiry = selected && (
-    <Button component="a" href={`#/contact?unit=${selected.number}`} mt="lg" radius={actionRadius} className={actionClassName}>
-      Ask about unit {selected.number}
-    </Button>
+    <UnitInquiry number={selected.number} actionRadius={actionRadius} actionClassName={actionClassName} />
   );
 
   const mapPanel = (
     <>
       <div className={styles.mapGuide}>
-        <Text id="site-plan-instructions" size="sm" className={styles.mapHint}>
-          Select a numbered lot to view its details.
-        </Text>
+        <div className={styles.mapHint}>
+          <ThemeIcon variant="default" radius="xl" size={20} className={styles.infoIcon} aria-hidden="true">i</ThemeIcon>
+          <Text id="site-plan-instructions" size="sm">Select a numbered lot to view its details.</Text>
+        </div>
         <ul id="site-plan-legend" className={styles.legend} aria-label="Map legend">
           <li className={styles.registeredKey}>Phase 1A</li>
           <li className={styles.soldKey}>Sold</li>
-          <li className={styles.proposedKey}>Proposed (illustrative)</li>
+          <li className={styles.proposedKey}>Proposed</li>
           <li className={styles.waterKey}>Lake and ponds</li>
         </ul>
       </div>
-      <UnitPlan view={view} selected={selected} zoom={zoom} wide={wide} onSelect={selectUnit} />
+      <UnitPlan
+        view={view}
+        selected={selected}
+        zoom={zoom}
+        wide={wide}
+        onSelect={selectUnit}
+        actionRadius={actionRadius}
+        actionClassName={actionClassName}
+      />
       <div className={styles.references}>
         <Button variant="default" radius={actionRadius} aria-haspopup="dialog" onClick={() => openDrawing(drawings.registered)}>
           View registered plan
@@ -275,13 +296,13 @@ export default function SitePlan({ actionRadius, actionClassName }) {
               ))}
             </div>
             {showSidePanel && (
-              <aside aria-label="Unit details" className={styles.details}>
+              <Paper component="aside" aria-label="Unit details" className={styles.details} radius="lg" p="md" bg="gray.0">
                 <div aria-live="polite">
                   <Title order={2}>Unit {selected.number}</Title>
                   <UnitFacts unit={selected} />
                 </div>
                 {inquiry}
-              </aside>
+              </Paper>
             )}
           </div>
         </div>
@@ -305,27 +326,33 @@ export default function SitePlan({ actionRadius, actionClassName }) {
           </>
         )}
       </Modal>
-      <Modal
+      <Modal.Root
         opened={drawingOpen}
         onClose={() => setDrawingOpen(false)}
-        title={drawing?.title}
         centered
         size="64rem"
         radius="lg"
-        classNames={{ title: styles.dialogTitle }}
         styles={{ inner: { insetInline: 0 } }}
-        closeButtonProps={{ 'aria-label': 'Close drawing preview' }}
         withinPortal={false}
       >
+        <Modal.Overlay />
         {drawing && (
-          <>
-            <Button component="a" download href={`${assetBase}images/${drawing.pdf}`} radius={actionRadius} className={actionClassName}>
-              Download PDF
-            </Button>
-            <img className={styles.drawingPreview} src={`${assetBase}images/${drawing.image}`} alt={drawing.title} />
-          </>
+          <Modal.Content>
+            <Modal.Header className={styles.drawingHeader}>
+              <Modal.Title className={styles.dialogTitle}>{drawing.title}</Modal.Title>
+              <div className={styles.drawingDownload}>
+                <Button component="a" download href={`${assetBase}images/${drawing.pdf}`} radius={actionRadius} className={actionClassName}>
+                  Download PDF
+                </Button>
+              </div>
+              <Modal.CloseButton className={styles.drawingClose} aria-label="Close drawing preview" />
+            </Modal.Header>
+            <Modal.Body>
+              <img className={styles.drawingPreview} src={`${assetBase}images/${drawing.image}`} alt={drawing.title} />
+            </Modal.Body>
+          </Modal.Content>
         )}
-      </Modal>
+      </Modal.Root>
     </Paper>
   );
 }

@@ -7,6 +7,17 @@ import styles from './App.module.css';
 
 const publicBase = import.meta.env.BASE_URL;
 const actionRadius = 999;
+const cookieChoiceKey = 'shores-cookie-choice';
+const cookieNotice = 'We use optional cookies to show the embedded Google Map on Explore Lots. Your browser remembers your choice. You can change it in Cookie settings.';
+
+function readCookieChoice() {
+  try {
+    const choice = window.localStorage.getItem(cookieChoiceKey);
+    return choice === 'accepted' || choice === 'rejected' ? choice : null;
+  } catch {
+    return null;
+  }
+}
 const outlinedActionOnDark = () => ({
   root: {
     '--button-bg': 'rgb(15 32 52 / 35%)',
@@ -366,7 +377,7 @@ function Home() {
   );
 }
 
-function Lots() {
+function Lots({ googleMapsAllowed, openCookieSettings }) {
   return (
     <>
       <SitePlan actionRadius={actionRadius} actionClassName={styles.primaryAction} />
@@ -388,13 +399,22 @@ function Lots() {
             Open in Google Maps
           </Button>
         </div>
-        <iframe
-          className={styles.locationMap}
-          title="Map of The Shores at Lake Isle"
-          src={siteMapEmbed}
-          loading="lazy"
-          allowFullScreen
-        />
+        {googleMapsAllowed ? (
+          <iframe
+            className={styles.locationMap}
+            title="Map of The Shores at Lake Isle"
+            src={siteMapEmbed}
+            loading="lazy"
+            allowFullScreen
+          />
+        ) : (
+          <div className={`${styles.locationMap} ${styles.locationMapPlaceholder}`}>
+            <Text>Allow optional cookies to display the embedded Google Map.</Text>
+            <Button variant="default" radius={actionRadius} aria-haspopup="dialog" onClick={openCookieSettings}>
+              Cookie settings
+            </Button>
+          </div>
+        )}
       </Paper>
       <section className={styles.progress} aria-labelledby="progress-heading">
         <Title order={2} id="progress-heading">Development progress</Title>
@@ -525,13 +545,50 @@ const inquiryFieldStyles = {
 
 const pageContent = { home: Home, lots: Lots, contact: Contact };
 
+function CookieActions({ onChoice }) {
+  return (
+    <div className={styles.cookieActions}>
+      <Button variant="default" radius={actionRadius} onClick={() => onChoice('rejected')}>Reject</Button>
+      <Button radius={actionRadius} className={styles.primaryAction} onClick={() => onChoice('accepted')}>Accept</Button>
+    </div>
+  );
+}
+
+function Footer({ openCookieSettings }) {
+  return (
+    <footer className={styles.footer}>
+      <Text size="sm">© {new Date().getFullYear()} Richland Developments AB LTD.</Text>
+      <Text size="xs">All rights reserved.</Text>
+      <Button variant="default" size="xs" radius={actionRadius} mt="xs" aria-haspopup="dialog" onClick={openCookieSettings}>
+        Cookie settings
+      </Button>
+    </footer>
+  );
+}
+
 export default function App() {
   const [hash, setHash] = useState(() => window.location.hash);
+  const [cookieChoice, setCookieChoice] = useState(readCookieChoice);
+  const [cookieSettingsOpen, setCookieSettingsOpen] = useState(false);
   const activePage = getPage(hash);
   const Page = pageContent[activePage];
   const mainClasses = [styles.main, activePage !== 'home' && styles.innerPage, activePage === 'lots' && styles.lotsPage]
     .filter(Boolean)
     .join(' ');
+
+  function openCookieSettings() {
+    setCookieSettingsOpen(true);
+  }
+
+  function chooseCookies(choice) {
+    setCookieChoice(choice);
+    setCookieSettingsOpen(false);
+    try {
+      window.localStorage.setItem(cookieChoiceKey, choice);
+    } catch {
+      // The in-memory choice still applies if browser storage is blocked.
+    }
+  }
 
   useEffect(() => {
     const navigate = () => setHash(window.location.hash);
@@ -569,12 +626,34 @@ export default function App() {
         </div>
       </header>
       <main id="content" tabIndex={-1} className={mainClasses}>
-        <Page hash={hash} />
+        <Page hash={hash} googleMapsAllowed={cookieChoice === 'accepted'} openCookieSettings={openCookieSettings} />
       </main>
-      <footer className={styles.footer}>
-        <Text size="sm">© {new Date().getFullYear()} Richland Developments AB LTD.</Text>
-        <Text size="xs">All rights reserved.</Text>
-      </footer>
+      <Footer openCookieSettings={openCookieSettings} />
+      {!cookieChoice && (
+        <Paper component="aside" aria-labelledby="cookie-notice-title" className={`${styles.cookieBanner} ${styles.cookieSurface}`} shadow="md" radius="lg" withBorder p="md">
+          <Title order={2} id="cookie-notice-title" className={styles.cookieTitle}>Optional cookies</Title>
+          <Text size="sm">{cookieNotice}</Text>
+          <CookieActions onChoice={chooseCookies} />
+        </Paper>
+      )}
+      <Modal
+        opened={cookieSettingsOpen}
+        onClose={() => setCookieSettingsOpen(false)}
+        title="Cookie settings"
+        centered
+        size="sm"
+        radius="lg"
+        classNames={{ title: styles.cookieTitle, content: styles.cookieSurface }}
+        closeButtonProps={{ 'aria-label': 'Close cookie settings' }}
+        styles={{ inner: { insetInline: 0 } }}
+        withinPortal={false}
+      >
+        <Text size="sm">{cookieNotice}</Text>
+        <Text component="a" href="https://policies.google.com/technologies/cookies" size="sm" mt="sm" className={styles.cookieLink}>
+          How Google uses cookies
+        </Text>
+        <CookieActions onChoice={chooseCookies} />
+      </Modal>
     </div>
   );
 }

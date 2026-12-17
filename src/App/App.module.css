@@ -201,7 +201,8 @@
   --button-padding-x-xl: clamp(.75rem, 2.5vw, 2rem);
 }
 
-.main .primaryAction {
+.main .primaryAction,
+.cookieSurface .primaryAction {
   --button-bg: var(--gold);
   --button-hover: #d0ad70;
   color: #101f34;
@@ -589,6 +590,17 @@
   outline-offset: 3px;
 }
 
+.locationMapPlaceholder {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: .75rem;
+  padding: 1.5rem;
+  color: var(--ink);
+  text-align: center;
+  background: var(--mantine-color-shores-0);
+}
+
 @media (min-width: 48rem) {
   .location {
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
@@ -686,6 +698,40 @@
 
 .footer p + p {
   margin-top: .25rem;
+}
+
+.cookieLink {
+  display: inline-block;
+  color: var(--mantine-color-shores-8);
+  text-underline-offset: .18em;
+}
+
+.cookieTitle {
+  color: var(--mantine-color-shores-8);
+  font-family: var(--mantine-font-family-headings);
+  font-size: var(--mantine-font-size-xl);
+  font-weight: 600;
+}
+
+.cookieBanner {
+  position: fixed;
+  z-index: 110;
+  inset-inline: 1rem;
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  max-width: 34rem;
+  margin-inline: auto;
+}
+
+.cookieBanner h2 {
+  margin-bottom: .4rem;
+}
+
+.cookieActions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin-top: 1rem;
 }
 
 @media (max-width: 42rem) {

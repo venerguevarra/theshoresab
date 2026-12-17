@@ -88,3 +88,9 @@
 - **2026-12-17** — Added a visible prompt above the map explaining how to open a lot’s details. Screen readers get the same instruction when they enter the map.
 - **2026-12-17** — Marked Phase 1A units 5, 38, 40, 42, 44, and 49 as sold using the supplied inventory update. Both map views and lot details show the status.
 - **2026-12-17** — Shortened and spaced the map legend and prompt. Outlined buttons below the map open responsive previews of the source drawings, each with a download of the original PDF.
+- **2026-12-17** — Placed the PDF download at the upper right of the drawing preview, beside the desktop close control and right-aligned beneath the title on phones.
+- **2026-12-17** — Added a circled information icon next to the lot-selection instruction.
+- **2026-12-17** — Added a Cookie information button to the shared footer. The notice explains that the embedded Google Map may use cookies and points visitors to Google’s cookie information and their browser settings.
+- **2026-12-17** — Added Accept and Reject for optional cookies on the first visit. Cookie settings in the footer reopen those choices. The embedded Google Map loads after acceptance, and the site saves the choice in browser storage.
+- **2026-12-17** — Centered the drawing buttons below the map and added space under the drawing preview header. The desktop lot details appear on a soft gray card, the hover preview includes a unit-specific inquiry button, and the proposed-phase legend reads “Proposed.”
+- **2026-12-17** — Updated the Pages workflow on `main` to wait for the uploaded artifact to appear in GitHub’s workflow API before publishing the team preview.

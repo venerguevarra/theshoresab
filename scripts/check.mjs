@@ -20,10 +20,22 @@ try {
     for (const [width, height] of [[1440, 900], [390, 844], [320, 700]]) {
       const mobile = width <= 390;
       const page = await browser.newPage({ colorScheme, viewport: { width, height }, hasTouch: mobile });
+      await page.addInitScript(() => window.localStorage.setItem('shores-cookie-choice', 'accepted'));
       const errors = [];
       page.on('pageerror', (error) => errors.push(error.message));
       await page.goto(siteUrl);
       await checkPage(page, 'A lakeside community taking shape at Lake Isle', `home-${colorScheme}-${width}`, width);
+      if (width !== 320 && colorScheme === 'light') {
+        const cookies = page.getByRole('contentinfo').getByRole('button', { name: 'Cookie settings' });
+        await cookies.click();
+        const notice = page.getByRole('dialog', { name: 'Cookie settings' });
+        await notice.getByText(/embedded Google Map/).waitFor();
+        assert.equal(await notice.getByRole('link', { name: 'How Google uses cookies' }).getAttribute('href'), 'https://policies.google.com/technologies/cookies');
+        await page.screenshot({ path: `screenshots/cookies-${width}.png`, animations: 'disabled' });
+        await notice.getByRole('button', { name: 'Close cookie settings' }).click();
+        await notice.waitFor({ state: 'hidden' });
+        await page.evaluate(() => window.scrollTo(0, 0));
+      }
       const overview = page.getByLabel('The Shores at Lake Isle project overview');
       const viewLotsLink = page.getByRole('link', { name: 'Explore lots', exact: true });
       assert.equal(await viewLotsLink.getAttribute('href'), '#/lots');
@@ -160,6 +172,9 @@ try {
         assert.ok((await unitMap.boundingBox()).width < unselectedMapWidth);
         await unitMap.getByRole('button', { name: 'Select unit 37', exact: true }).locator('polygon').hover();
         await sitePlan.getByText('Unit 37', { exact: true }).waitFor();
+        const quickInquiry = sitePlan.getByRole('group', { name: 'Unit 37 quick details' }).getByRole('link', { name: 'Ask about unit 37' });
+        await quickInquiry.hover();
+        assert.equal(await quickInquiry.getAttribute('href'), '#/contact?unit=37');
         await sidePanel.getByRole('link', { name: 'Ask about unit 36', exact: true }).waitFor();
       }
       assert.equal(await unit36.getAttribute('aria-pressed'), 'true');
@@ -262,12 +277,21 @@ try {
           const preview = drawing.getByRole('img', { name: title });
           await preview.evaluate((image) => image.decode());
           const download = drawing.getByRole('link', { name: 'Download PDF' });
+          const closeDrawing = drawing.getByRole('button', { name: 'Close drawing preview' });
+          const downloadBounds = await download.boundingBox();
+          const closeBounds = await closeDrawing.boundingBox();
+          if (mobile) {
+            assert.ok(Math.abs(downloadBounds.x + downloadBounds.width - closeBounds.x - closeBounds.width) < 2);
+          } else {
+            assert.ok(downloadBounds.x + downloadBounds.width < closeBounds.x);
+            assert.ok(Math.abs(downloadBounds.y + downloadBounds.height / 2 - closeBounds.y - closeBounds.height / 2) < 2);
+          }
           assert.notEqual(await download.getAttribute('download'), null);
           const pdf = await page.request.get(new URL(await download.getAttribute('href'), page.url()).href);
           assert.ok(pdf.ok());
           assert.match(pdf.headers()['content-type'], /^application\/pdf/);
           await page.screenshot({ path: `screenshots/plan-drawing-${title.startsWith('Registered') ? 'registered' : 'whole'}-${width}.png`, animations: 'disabled' });
-          await drawing.getByRole('button', { name: 'Close drawing preview' }).click();
+          await closeDrawing.click();
           await drawing.waitFor({ state: 'hidden' });
         }
       }
@@ -362,6 +386,30 @@ try {
       await page.close();
     }
   }
+  const cookiePage = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true });
+  await cookiePage.goto(new URL('#/lots', siteUrl).href);
+  const cookieBanner = cookiePage.getByRole('complementary', { name: 'Optional cookies' });
+  const cookieLocation = cookiePage.getByRole('region', { name: 'Find The Shores' });
+  const embeddedMap = cookieLocation.locator('iframe');
+  await cookieBanner.waitFor();
+  assert.equal(await embeddedMap.count(), 0);
+  await cookiePage.screenshot({ path: 'screenshots/cookies-first-visit-390.png', animations: 'disabled' });
+  await cookieBanner.getByRole('button', { name: 'Reject', exact: true }).tap();
+  await cookiePage.reload();
+  await cookieLocation.waitFor();
+  assert.equal(await cookieBanner.count(), 0);
+  assert.equal(await embeddedMap.count(), 0);
+  await cookieLocation.getByRole('button', { name: 'Cookie settings', exact: true }).tap();
+  const cookieDialog = cookiePage.getByRole('dialog', { name: 'Cookie settings' });
+  await cookieDialog.getByRole('button', { name: 'Accept', exact: true }).tap();
+  await embeddedMap.waitFor();
+  await cookiePage.reload();
+  await embeddedMap.waitFor();
+  assert.equal(await cookieBanner.count(), 0);
+  await cookiePage.getByRole('contentinfo').getByRole('button', { name: 'Cookie settings' }).tap();
+  await cookieDialog.getByRole('button', { name: 'Reject', exact: true }).tap();
+  await embeddedMap.waitFor({ state: 'detached' });
+  await cookiePage.close();
   const reducedMotionPage = await browser.newPage({ reducedMotion: 'reduce' });
   await reducedMotionPage.goto(siteUrl);
   const reducedMotionFacts = reducedMotionPage.getByRole('region', { name: 'The Shores at a glance' });

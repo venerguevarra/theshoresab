@@ -102,7 +102,19 @@
 }
 
 .mapHint {
+  display: flex;
+  align-items: flex-start;
+  gap: .5rem;
   color: var(--ink);
+  font-weight: 600;
+}
+
+.infoIcon {
+  flex: none;
+  color: inherit;
+  border-color: currentColor;
+  font-family: var(--mantine-font-family-headings);
+  font-size: 1rem;
   font-weight: 600;
 }
 
@@ -132,7 +144,7 @@
   --preview-width: min(16rem, calc(100% - 1rem));
   position: absolute;
   width: var(--preview-width);
-  top: clamp(7rem, var(--plot-y), calc(100% - 7rem));
+  top: clamp(8rem, var(--plot-y), calc(100% - 8rem));
   left: clamp(.5rem, var(--plot-x), calc(100% - var(--preview-width) - .5rem));
   transform: translateY(-50%);
   font-size: var(--mantine-font-size-xs);
@@ -299,12 +311,39 @@
   display: block;
   width: 100%;
   height: auto;
-  margin-top: 1rem;
+  margin-top: clamp(.875rem, 2vw, 1.5rem);
+}
+
+.drawingHeader {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: .5rem .75rem;
+}
+
+.drawingDownload {
+  justify-self: end;
+}
+
+@media (max-width: 38rem) {
+  .drawingHeader {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .drawingClose {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .drawingDownload {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
 }
 
 .references {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: .625rem;
   margin-top: 1rem;
 }
@@ -340,8 +379,6 @@
 
 .details {
   align-self: start;
-  border-inline-start: 1px solid var(--line);
-  padding-inline-start: var(--plan-padding);
 }
 
 .details h2 {
