@@ -34,12 +34,11 @@ try {
       const facts = page.getByRole('region', { name: 'The Shores at a glance' });
       assert.deepEqual(await facts.locator('dd').allTextContents(), ['77', '261', '58.6 acres', '36%+', '45–55 min']);
       await facts.getByText('Proposed future units', { exact: true }).waitFor();
-      await facts.getByText('West of Edmonton (estimated)', { exact: true }).waitFor();
-      for (const selector of ['dd', 'dt']) {
-        const edges = await facts.locator(selector).evaluateAll((items, narrow) => items.map((item) => {
-          const box = item.getBoundingClientRect();
-          return narrow ? box.left : box.top;
-        }), mobile);
+      await facts.getByText('West of Edmonton', { exact: true }).waitFor();
+      await facts.getByText('Drive time is estimated.', { exact: false }).waitFor();
+      for (const [selector, edge] of [['dt', 'left'], ['dd', 'right']]) {
+        const edges = await facts.locator(selector).evaluateAll((items, side) =>
+          items.map((item) => item.getBoundingClientRect()[side]), edge);
         assert.ok(Math.max(...edges) - Math.min(...edges) < 1);
       }
       assert.equal(await page.getByRole('link', { name: 'See Phase 1A lot details' }).getAttribute('href'), '#/lots');

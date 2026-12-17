@@ -44,3 +44,4 @@
 - **2026-12-17** — Aligned the Home figures and labels in shared rows on desktop and consistent columns on phones. Used lining numerals to align the visible digits.
 - **2026-12-17** — Shortened the long-term vision introduction to one line of copy where space permits. Kept the heading and copy aligned to the left edge of the renderings.
 - **2026-12-17** — With the user’s approval, added the development presentation’s 261 proposed future units and estimated 45–55 minute drive from Edmonton to the Home facts strip.
+- **2026-12-17** — Replaced the side-by-side Home facts with five rows. Labels share a left edge and values share a right edge, with the heading beside the list on desktop and above it on phones. The presentation credit sits beneath the list.
