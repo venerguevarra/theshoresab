@@ -38,7 +38,7 @@ function PhotoPreview({ photo, children, ...modalProps }) {
   );
 }
 
-function SitePhoto({ image, alt, className = '', height = 720, onView }) {
+function SitePhoto({ image, alt, caption, className = '', height = 720, onView }) {
   const [opened, setOpened] = useState(false);
 
   return (
@@ -61,6 +61,12 @@ function SitePhoto({ image, alt, className = '', height = 720, onView }) {
           loading="lazy"
           alt={alt}
         />
+        {caption && (
+          <span className={styles.conceptCaption}>
+            <span>Concept rendering</span>
+            <strong>{caption}</strong>
+          </span>
+        )}
         <span className={styles.photoAction} aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
             <path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5" />
@@ -78,6 +84,13 @@ const sitePhotos = [
   { image: 'lake-isle-area', alt: 'Aerial view showing Lake Isle, open fields, and a nearby road' },
   { image: 'site-work', alt: 'Aerial view of earthworks and construction equipment near Lake Isle' },
   { image: 'lake-isle-site-sunset', alt: 'Homes and marked ground near Lake Isle at sunset', height: 960 },
+];
+
+const visionPhotos = [
+  { image: 'vision-pond-trail', height: 604, caption: 'Pond trail and open space', alt: 'Concept rendering of a path curving around the pond' },
+  { image: 'vision-loop-roads', caption: 'Homes along the loop roads', alt: 'Concept rendering of homes beside curving roads near Lake Isle' },
+  { image: 'vision-clubhouse', height: 604, caption: 'Clubhouse and gathering space', alt: 'Concept rendering of people gathering outside a clubhouse' },
+  { image: 'vision-waterfront', height: 604, caption: 'Waterfront and boat launch', alt: 'Concept rendering of a boat launch and gathering area by the lake' },
 ];
 
 function SiteGallery() {
@@ -181,16 +194,20 @@ function Home() {
             <Title order={1} id="home-title">Make room for <em>more lake days.</em></Title>
             <Text className={styles.lead}>Lots for sale at Lake Isle, Alberta.</Text>
           </div>
-          <div className={styles.heroActions}>
-            <Button component="a" href="#/lots" size="xl" radius={999} className={styles.heroAction}>Explore lots</Button>
-            <a className={styles.textLink} href={overviewHash}>Watch the overview</a>
-          </div>
-          <Text size="sm" className={styles.heroDisclosure}>Artist’s rendering</Text>
+          <Button component="a" href="#/lots" size="xl" radius={999} className={styles.heroAction}>Explore lots</Button>
         </div>
       </section>
       <section className={styles.overview} id="project-overview" tabIndex={-1} aria-labelledby="overview-heading">
         <div className={styles.container}>
-          <Title order={2} id="overview-heading">Project overview</Title>
+          <div className={styles.visionIntro}>
+            <Title order={2} id="overview-heading">The long-term vision</Title>
+            <Text className={styles.lead}>
+              Picture a walk beside the pond, homes and cottages along the loop roads, and places to gather by the water. See what The Shores could become.
+            </Text>
+          </div>
+          <div className={styles.visionGrid}>
+            {visionPhotos.map((photo) => <SitePhoto key={photo.image} {...photo} />)}
+          </div>
           <figure className={styles.overviewMedia}>
             <video
               className={styles.siteVideo}

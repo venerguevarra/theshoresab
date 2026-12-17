@@ -11,7 +11,7 @@
 
 - Keep three pages in the navigation. **Home**, **Explore Lots**, and **Contact Us**. Home tells the project story in one scroll. Lots and Contact hold the next steps.
 - Keep the white header, original mark and wordmark, navy text, and restrained gold accents. Use Cormorant Garamond for headings and DM Sans for body text. Keep navigation labels visible and use buttons for actions and text links for secondary destinations.
-- **Home** opens with a full-width artist’s rendering, one primary **Explore lots** link, and a **Watch the overview** link to the video below. The video autoplays muted and respects reduced motion. Visitors can continue through the Lake Isle setting, Phase 1A, and a link to Contact for visit inquiries.
+- **Home** opens with a full-width rendering and one primary **Explore lots** link. A long-term vision section shows four labeled concepts and the video, which autoplays muted and respects reduced motion. Visitors can continue through the Lake Isle setting, Phase 1A, and a link to Contact for visit inquiries.
 - **Lots** leads with Phase 1A details and registered plan 172 1569. The full-width construction video plays on demand before the photo gallery. The photo strip scrolls horizontally when needed, and zoomed photos fill a consistent frame.
 - **Contact** lets visitors review a local inquiry draft. Connect a confirmed sales channel before launch. The current form sends and saves no inquiries.
 
@@ -36,3 +36,5 @@
 - **2026-12-17** — Recorded the mobile-first React and Mantine design direction in AGENTS.md, using Apple’s product presentation as a reference for hierarchy and focus.
 - **2026-12-17** — Prepared an unlisted team review at `https://theshoresab.ca/preview/`. The Pages workflow on `main` builds a pinned redesign revision under that path, alongside the coming-soon page at the root. Refresh the review by updating the pinned revision in the workflow. The preview is public to anyone with its URL.
 - **2026-12-17** — Added a full-width Home rendering with the primary lot link and moved the project video into the next section. Deferred the proposed statistics until the figures are reconciled with the developer’s materials.
+- **2026-12-17** — Removed the secondary overview link and rendering label from the Home hero. Kept the video and its disclosure in the next section.
+- **2026-12-17** — Replaced the generic overview heading with a long-term vision section and four labeled concepts from the supplied `Pics/vision` folder. Removed the programmatic focus outline around the section and kept focus indicators on interactive elements.
