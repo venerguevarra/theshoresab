@@ -24,6 +24,14 @@
 - **Before launch.** Add a usable Phase 1A map and verified inventory when available, connect a working inquiry channel, and verify HTTPS on the custom domain.
 - **Contact configuration.** Set the public build variables `VITE_CONTACT_EMAIL` and `VITE_CONTACT_PHONE` to the approved display values. Set `VITE_INQUIRY_ENDPOINT` to an approved HTTPS endpoint that accepts a cross-origin multipart POST and returns JSON on success, or HTTP 204. These values are public. Configure delivery, spam protection, and validation with the receiving provider. The active team-preview workflow needs the same variables on its preview build step if the team should test real delivery.
 
+## Proposed site plan and content placement
+
+- **Home.** Keep the community story in the long-term vision section, with the lake, open space and proposed expansion east of Phase 1A in the narrative. Keep the approved summary figures in the existing facts strip, including 261 proposed future units, 58.6 acres of mainland site area, and 36%+ conservation and park reserve. Use the Phase 1A card to lead into the interactive site plan on Explore Lots.
+- **Explore Lots, below the Phase 1A introduction.** Add an interactive site plan that opens on Phase 1A. Trace individual units and labels from registered plan 172 1569 and cross-check the full set of 77 units. Let visitors choose a lot on the map or find it by unit number. Highlight the selected lot and show a detail panel beside the map on desktop and below it on phones. Provide zoom and reset controls and make the number selector usable by keyboard.
+- **Lot details and inquiries.** Start with unit number, phase, and status. Add area, frontage, price and current status only from confirmed inventory, using explicit placeholders for missing values. Keep map geometry and inventory data separate, linked by unit number. A unit-specific inquiry link should carry the selection to the existing Contact Us page and prefill its unit or phase field.
+- **Whole-site view.** Use `Whole site 2025.pdf` to show proposed phases as planning context and highlight the eastward expansion. Keep the status filter and unit-level photos for a later release when the source data supports them. Label future-phase renderings wherever they appear.
+- **Explore Lots, below the site plan.** Keep **Find The Shores** as the Google Maps section for getting to the area. Put the location and any verified road access details here. Keep the approved 45–55 minute estimate on Home and confirm the visitor entrance before publishing turn-by-turn directions. Put any confirmed recreational zoning summary near Phase 1A details after checking the parcel’s current designation. Keep technical survey and service information with lot details as it becomes available.
+
 ## Decision log
 
 - **2026-12-17** — Confirmed the three-page sitemap. Added dedicated Phase 1A and visit sections to Home so visitors can learn about the project by scrolling.
