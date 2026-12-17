@@ -30,6 +30,22 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
+      - name: Check out the team preview snapshot
+        uses: actions/checkout@v4
+        with:
+          ref: dbde59c0d2e8d83e93f93f3c933b6b0bea4c7af6
+          path: team-preview
+          persist-credentials: false
+      - name: Build the team preview
+        working-directory: team-preview
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build --base /preview/
+      - name: Add the preview to the Pages artifact
+        run: |
+          mkdir -p dist/preview
+          rsync -a --exclude=/CNAME team-preview/dist/ dist/preview/
+          sed -i '/<head>/a\    <meta name="robots" content="noindex, nofollow" />' dist/preview/index.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
