@@ -94,3 +94,5 @@
 - **2026-12-17** — Added Accept and Reject for optional cookies on the first visit. Cookie settings in the footer reopen those choices. The embedded Google Map loads after acceptance, and the site saves the choice in browser storage.
 - **2026-12-17** — Centered the drawing buttons below the map and added space under the drawing preview header. The desktop lot details appear on a soft gray card, the hover preview includes a unit-specific inquiry button, and the proposed-phase legend reads “Proposed.”
 - **2026-12-17** — Updated the Pages workflow on `main` to wait for the uploaded artifact to appear in GitHub’s workflow API before publishing the team preview.
+- **2026-12-17** — Made the first-visit cookies notice a full-width overlay fixed to the bottom of the viewport, with the choices anchored on the right.
+- **2026-12-17** — Moved Cookie settings from the footer into the Google Map section on Explore Lots. The control remains available after either choice.

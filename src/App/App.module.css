@@ -576,6 +576,13 @@
   margin-block-start: .25rem;
 }
 
+.locationDetails .mapCookieSettings {
+  color: white;
+  font-size: var(--mantine-font-size-xs);
+  text-decoration: underline;
+  text-underline-offset: .18em;
+}
+
 .locationMap {
   display: block;
   width: 100%;
@@ -716,10 +723,26 @@
 .cookieBanner {
   position: fixed;
   z-index: 110;
-  inset-inline: 1rem;
-  bottom: max(1rem, env(safe-area-inset-bottom));
-  max-width: 34rem;
-  margin-inline: auto;
+  inset-inline: 0;
+  inset-block-end: 0;
+  border-top: 1px solid var(--line);
+}
+
+.cookieBannerContent {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem 2rem;
+  padding-block: .875rem calc(.875rem + env(safe-area-inset-bottom));
+}
+
+.cookieBannerContent > div:first-child {
+  max-width: 54rem;
+}
+
+.cookieBanner .cookieActions {
+  flex: none;
+  margin-top: 0;
 }
 
 .cookieBanner h2 {
@@ -732,6 +755,12 @@
   flex-wrap: wrap;
   gap: .5rem;
   margin-top: 1rem;
+}
+
+@media (max-width: 42rem) {
+  .cookieBannerContent {
+    display: grid;
+  }
 }
 
 @media (max-width: 42rem) {

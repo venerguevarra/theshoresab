@@ -25,17 +25,6 @@ try {
       page.on('pageerror', (error) => errors.push(error.message));
       await page.goto(siteUrl);
       await checkPage(page, 'A lakeside community taking shape at Lake Isle', `home-${colorScheme}-${width}`, width);
-      if (width !== 320 && colorScheme === 'light') {
-        const cookies = page.getByRole('contentinfo').getByRole('button', { name: 'Cookie settings' });
-        await cookies.click();
-        const notice = page.getByRole('dialog', { name: 'Cookie settings' });
-        await notice.getByText(/embedded Google Map/).waitFor();
-        assert.equal(await notice.getByRole('link', { name: 'How Google uses cookies' }).getAttribute('href'), 'https://policies.google.com/technologies/cookies');
-        await page.screenshot({ path: `screenshots/cookies-${width}.png`, animations: 'disabled' });
-        await notice.getByRole('button', { name: 'Close cookie settings' }).click();
-        await notice.waitFor({ state: 'hidden' });
-        await page.evaluate(() => window.scrollTo(0, 0));
-      }
       const overview = page.getByLabel('The Shores at Lake Isle project overview');
       const viewLotsLink = page.getByRole('link', { name: 'Explore lots', exact: true });
       assert.equal(await viewLotsLink.getAttribute('href'), '#/lots');
@@ -392,6 +381,11 @@ try {
   const cookieLocation = cookiePage.getByRole('region', { name: 'Find The Shores' });
   const embeddedMap = cookieLocation.locator('iframe');
   await cookieBanner.waitFor();
+  const bannerBounds = await cookieBanner.boundingBox();
+  assert.equal(await cookieBanner.evaluate((banner) => getComputedStyle(banner).position), 'fixed');
+  assert.equal(bannerBounds.x, 0);
+  assert.equal(bannerBounds.width, 390);
+  assert.ok(Math.abs(bannerBounds.y + bannerBounds.height - 844) < 1);
   assert.equal(await embeddedMap.count(), 0);
   await cookiePage.screenshot({ path: 'screenshots/cookies-first-visit-390.png', animations: 'disabled' });
   await cookieBanner.getByRole('button', { name: 'Reject', exact: true }).tap();
@@ -401,12 +395,15 @@ try {
   assert.equal(await embeddedMap.count(), 0);
   await cookieLocation.getByRole('button', { name: 'Cookie settings', exact: true }).tap();
   const cookieDialog = cookiePage.getByRole('dialog', { name: 'Cookie settings' });
+  await cookieDialog.getByText(/embedded Google Map/).waitFor();
+  assert.equal(await cookieDialog.getByRole('link', { name: 'How Google uses cookies' }).getAttribute('href'), 'https://policies.google.com/technologies/cookies');
   await cookieDialog.getByRole('button', { name: 'Accept', exact: true }).tap();
   await embeddedMap.waitFor();
   await cookiePage.reload();
   await embeddedMap.waitFor();
   assert.equal(await cookieBanner.count(), 0);
-  await cookiePage.getByRole('contentinfo').getByRole('button', { name: 'Cookie settings' }).tap();
+  assert.equal(await cookiePage.getByRole('contentinfo').getByRole('button', { name: 'Cookie settings' }).count(), 0);
+  await cookieLocation.getByRole('button', { name: 'Cookie settings' }).tap();
   await cookieDialog.getByRole('button', { name: 'Reject', exact: true }).tap();
   await embeddedMap.waitFor({ state: 'detached' });
   await cookiePage.close();

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Button, Modal, Paper, ScrollArea, Text, Textarea, TextInput, Title } from '@mantine/core';
+import { Button, Modal, Paper, ScrollArea, Text, Textarea, TextInput, Title, UnstyledButton } from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
 import SitePlan from '../SitePlan/SitePlan.jsx';
 import { contactEmail, contactPhone, inquiryLimits, sendInquiry, validateInquiry } from './inquiry.js';
@@ -8,7 +8,7 @@ import styles from './App.module.css';
 const publicBase = import.meta.env.BASE_URL;
 const actionRadius = 999;
 const cookieChoiceKey = 'shores-cookie-choice';
-const cookieNotice = 'We use optional cookies to show the embedded Google Map on Explore Lots. Your browser remembers your choice. You can change it in Cookie settings.';
+const cookieNotice = 'Allow optional cookies to display the embedded Google Map. You can change your choice in Cookie settings on Explore Lots.';
 
 function readCookieChoice() {
   try {
@@ -398,6 +398,9 @@ function Lots({ googleMapsAllowed, openCookieSettings }) {
           <Button component="a" href={siteMapLink} variant="default" size="md" radius={actionRadius} vars={outlinedActionOnDark}>
             Open in Google Maps
           </Button>
+          <UnstyledButton className={styles.mapCookieSettings} aria-haspopup="dialog" onClick={openCookieSettings}>
+            Cookie settings
+          </UnstyledButton>
         </div>
         {googleMapsAllowed ? (
           <iframe
@@ -410,9 +413,6 @@ function Lots({ googleMapsAllowed, openCookieSettings }) {
         ) : (
           <div className={`${styles.locationMap} ${styles.locationMapPlaceholder}`}>
             <Text>Allow optional cookies to display the embedded Google Map.</Text>
-            <Button variant="default" radius={actionRadius} aria-haspopup="dialog" onClick={openCookieSettings}>
-              Cookie settings
-            </Button>
           </div>
         )}
       </Paper>
@@ -554,18 +554,6 @@ function CookieActions({ onChoice }) {
   );
 }
 
-function Footer({ openCookieSettings }) {
-  return (
-    <footer className={styles.footer}>
-      <Text size="sm">© {new Date().getFullYear()} Richland Developments AB LTD.</Text>
-      <Text size="xs">All rights reserved.</Text>
-      <Button variant="default" size="xs" radius={actionRadius} mt="xs" aria-haspopup="dialog" onClick={openCookieSettings}>
-        Cookie settings
-      </Button>
-    </footer>
-  );
-}
-
 export default function App() {
   const [hash, setHash] = useState(() => window.location.hash);
   const [cookieChoice, setCookieChoice] = useState(readCookieChoice);
@@ -628,12 +616,19 @@ export default function App() {
       <main id="content" tabIndex={-1} className={mainClasses}>
         <Page hash={hash} googleMapsAllowed={cookieChoice === 'accepted'} openCookieSettings={openCookieSettings} />
       </main>
-      <Footer openCookieSettings={openCookieSettings} />
+      <footer className={styles.footer}>
+        <Text size="sm">© {new Date().getFullYear()} Richland Developments AB LTD.</Text>
+        <Text size="xs">All rights reserved.</Text>
+      </footer>
       {!cookieChoice && (
-        <Paper component="aside" aria-labelledby="cookie-notice-title" className={`${styles.cookieBanner} ${styles.cookieSurface}`} shadow="md" radius="lg" withBorder p="md">
-          <Title order={2} id="cookie-notice-title" className={styles.cookieTitle}>Optional cookies</Title>
-          <Text size="sm">{cookieNotice}</Text>
-          <CookieActions onChoice={chooseCookies} />
+        <Paper component="aside" aria-labelledby="cookie-notice-title" className={`${styles.cookieBanner} ${styles.cookieSurface}`} shadow="md" radius={0}>
+          <div className={`${styles.container} ${styles.cookieBannerContent}`}>
+            <div>
+              <Title order={2} id="cookie-notice-title" className={styles.cookieTitle}>Optional cookies</Title>
+              <Text size="sm">{cookieNotice}</Text>
+            </div>
+            <CookieActions onChoice={chooseCookies} />
+          </div>
         </Paper>
       )}
       <Modal
