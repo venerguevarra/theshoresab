@@ -234,10 +234,35 @@
 
 .homeDetails .homeDetail {
   --paper-border-color: var(--line);
+  grid-template-rows: auto 1fr;
+  overflow: hidden;
+}
+
+.homeDetail img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2.2 / 1;
+  object-fit: cover;
+  object-position: center 55%;
+}
+
+.homeDetailCopy {
+  display: grid;
   grid-template-rows: auto 1fr auto;
   justify-items: center;
   text-align: center;
   gap: 1rem;
+  padding: clamp(1.25rem, 3vw, 2.25rem);
+}
+
+.homeDetails .homeDetailFeatured {
+  --paper-border-color: var(--navy-panel);
+  color: white;
+}
+
+.homeDetailFeatured h2,
+.homeDetailFeatured .lead {
+  color: inherit;
 }
 
 .homeDetail .lead {

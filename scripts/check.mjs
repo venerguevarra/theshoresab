@@ -51,7 +51,7 @@ try {
           return Math.abs(caption.left + caption.width / 2 - value.left - value.width / 2);
         }));
       assert.ok(labelAlignment.every((offset) => offset < 1));
-      const phaseLink = page.getByRole('link', { name: 'See Phase 1A lot details' });
+      const phaseLink = page.getByRole('link', { name: 'See lot details', exact: true });
       assert.equal(await phaseLink.getAttribute('href'), '#/lots');
       const homeContact = page.getByRole('link', { name: 'Contact The Shores' });
       assert.equal(await homeContact.getAttribute('href'), '#/contact');

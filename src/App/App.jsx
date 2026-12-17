@@ -4,6 +4,7 @@ import { useMediaQuery } from '@mantine/hooks';
 import styles from './App.module.css';
 
 const publicBase = import.meta.env.BASE_URL;
+const actionRadius = 999;
 
 const pages = [
   { id: 'home', label: 'Home' },
@@ -216,7 +217,7 @@ function Home() {
               </Text>
             </div>
             <div className={styles.heroActions}>
-              <Button component="a" href="#/lots" size="xl" radius={999} className={styles.primaryAction}>
+              <Button component="a" href="#/lots" size="xl" radius={actionRadius} className={styles.primaryAction}>
                 Explore lots
               </Button>
               <Button
@@ -224,7 +225,7 @@ function Home() {
                 href={overviewHash}
                 variant="default"
                 size="xl"
-                radius={999}
+                radius={actionRadius}
                 vars={() => ({
                   root: {
                     '--button-bg': 'rgb(15 32 52 / 35%)',
@@ -295,20 +296,26 @@ function Home() {
         <Paper
           component="section"
           aria-labelledby="home-phase"
-          className={styles.homeDetail}
+          className={`${styles.homeDetail} ${styles.homeDetailFeatured}`}
           display="grid"
-          bg="white"
+          bg="var(--navy-panel)"
           radius="1.5rem"
-          p={{ base: 'lg', sm: 'xl' }}
           withBorder
         >
-          <Title order={2} id="home-phase">Explore Phase 1A</Title>
-          <Text className={styles.lead}>
-            See the site from above and get a closer look at development progress. Current lot sizes, prices, and availability aren’t listed online yet.
-          </Text>
-          <Button component="a" href="#/lots" variant="default" size="md" className={styles.secondaryAction}>
-            See Phase 1A lot details
-          </Button>
+          <img
+            src={`${publicBase}images/lake-isle-area-640.jpg`}
+            srcSet={`${publicBase}images/lake-isle-area-640.jpg 640w, ${publicBase}images/lake-isle-area-1280.jpg 1280w`}
+            sizes="(max-width: 47.99rem) calc(100vw - 2.5rem), (max-width: 76rem) 48vw, 36rem"
+            loading="lazy"
+            alt="Aerial view of the development and Lake Isle"
+          />
+          <div className={styles.homeDetailCopy}>
+            <Title order={2} id="home-phase">Explore Phase 1A</Title>
+            <Text className={styles.lead}>See the site from above, find it on the map, and view construction progress.</Text>
+            <Button component="a" href="#/lots" size="md" radius={actionRadius} className={styles.primaryAction}>
+              See lot details
+            </Button>
+          </div>
         </Paper>
         <Paper
           component="section"
@@ -317,16 +324,22 @@ function Home() {
           display="grid"
           bg="white"
           radius="1.5rem"
-          p={{ base: 'lg', sm: 'xl' }}
           withBorder
         >
-          <Title order={2} id="home-visit">Planning a visit?</Title>
-          <Text className={styles.lead}>
-            Have a question about a lot or visiting The Shores? Include the lot number if you have one.
-          </Text>
-          <Button component="a" href="#/contact" variant="default" size="md" className={styles.secondaryAction}>
-            Contact The Shores
-          </Button>
+          <img
+            src={`${publicBase}images/lake-isle-sunset-640.jpg`}
+            srcSet={`${publicBase}images/lake-isle-sunset-640.jpg 640w, ${publicBase}images/lake-isle-sunset-1280.jpg 1280w`}
+            sizes="(max-width: 47.99rem) calc(100vw - 2.5rem), (max-width: 76rem) 48vw, 36rem"
+            loading="lazy"
+            alt="Sunset over Lake Isle"
+          />
+          <div className={styles.homeDetailCopy}>
+            <Title order={2} id="home-visit">Planning a visit?</Title>
+            <Text className={styles.lead}>Questions about a lot or a visit? Tell us what you’d like to know.</Text>
+            <Button component="a" href="#/contact" variant="default" size="md" radius={actionRadius} className={styles.secondaryAction}>
+              Contact The Shores
+            </Button>
+          </div>
         </Paper>
       </div>
     </>
@@ -347,7 +360,7 @@ function Lots() {
           <Title order={2} id="lot-heading" size="h3">Phase 1A lot details</Title>
           <Text>Current availability, lot sizes, and prices aren’t listed online yet.</Text>
           <Text className={styles.planReference} size="sm">Registered plan 172 1569</Text>
-          <Button component="a" href="#/contact" size="md" className={styles.primaryAction}>Ask about a lot</Button>
+          <Button component="a" href="#/contact" size="md" radius={actionRadius} className={styles.primaryAction}>Ask about a lot</Button>
         </section>
       </div>
       <section className={styles.location} aria-labelledby="location-heading">
@@ -357,7 +370,7 @@ function Lots() {
             North shore of Lake Isle<br />
             Lac Ste. Anne County, Alberta
           </Text>
-          <Button component="a" href={siteMapLink} variant="default" size="md" className={styles.secondaryAction}>
+          <Button component="a" href={siteMapLink} variant="default" size="md" radius={actionRadius} className={styles.secondaryAction}>
             View map
           </Button>
         </div>
@@ -420,7 +433,7 @@ function Contact() {
         <TextInput name="lot-or-phase" label="Unit or phase of interest" classNames={inquiryFieldStyles} size="md" />
         <Textarea name="message" label="Message" classNames={inquiryFieldStyles} required rows={4} size="md" />
         <div className={styles.inquiryActions}>
-          <Button type="submit" size="md" className={styles.primaryAction}>Preview inquiry</Button>
+          <Button type="submit" size="md" radius={actionRadius} className={styles.primaryAction}>Preview inquiry</Button>
           <Text id="inquiry-note" size="sm">Online submissions are currently closed.</Text>
         </div>
         {inquiry && (
