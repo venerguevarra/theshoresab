@@ -82,3 +82,4 @@
 - **2026-12-17** — Reset now clears the selected unit and restores the default zoom for the active map view. The button is disabled once the map is reset.
 - **2026-12-17** — Changed Whole site and Phase 1A into keyboard-accessible tabs with a gold underline for the active view.
 - **2026-12-17** — Added a short, staggered fade and rise to the Home figures when they enter view. Labels stay fixed, and the effect respects the reduced-motion preference.
+- **2026-12-17** — Moved the map tabs below the navy Lots header, aligned with the search controls and map in the white content area.

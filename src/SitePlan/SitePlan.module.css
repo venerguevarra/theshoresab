@@ -9,11 +9,6 @@
 }
 
 .header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  justify-content: space-between;
-  gap: 1rem 2rem;
   padding: var(--plan-padding);
   border-start-start-radius: var(--paper-radius);
   border-start-end-radius: var(--paper-radius);
@@ -41,8 +36,10 @@
 
 .views {
   display: flex;
+  width: fit-content;
   max-width: 100%;
-  border-bottom: 1px solid rgb(255 255 255 / 35%);
+  margin-bottom: 1rem;
+  border-bottom: 1px solid var(--line);
 }
 
 .views button {
@@ -55,22 +52,22 @@
   font: inherit;
   font-size: var(--mantine-font-size-sm);
   font-weight: 700;
-  color: rgb(255 255 255 / 78%);
+  color: var(--muted);
   white-space: nowrap;
   cursor: pointer;
 }
 
 .views button:hover {
-  color: white;
+  color: var(--ink);
 }
 
 .views button[aria-selected='true'] {
   border-bottom-color: var(--gold);
-  color: white;
+  color: var(--ink);
 }
 
 .views button:focus-visible {
-  outline: 2px solid var(--light-gold);
+  outline: 2px solid var(--ink);
   outline-offset: -3px;
 }
 

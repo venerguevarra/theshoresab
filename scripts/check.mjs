@@ -216,6 +216,11 @@ try {
       }
       assert.ok(Math.abs(planTitleBounds.x - unitFinderBounds.x) < 1);
       assert.ok(Math.abs(planTitleBounds.x - unitMapBounds.x) < 1);
+      const planHeaderBounds = await planHeader.boundingBox();
+      const planTabsBounds = await sitePlan.getByRole('tablist', { name: 'Site plan view' }).boundingBox();
+      assert.ok(Math.abs(planTitleBounds.x - planTabsBounds.x) < 1);
+      assert.ok(planHeaderBounds.y + planHeaderBounds.height < planTabsBounds.y);
+      assert.ok(planTabsBounds.y + planTabsBounds.height < unitFinderBounds.y);
       const surveyLink = sitePlan.getByRole('link', { name: 'Registered plan 172 1569 (PDF)', exact: true });
       await surveyLink.waitFor();
       if (width === 1440 && colorScheme === 'light') {

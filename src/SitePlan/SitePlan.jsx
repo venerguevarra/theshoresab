@@ -244,17 +244,17 @@ export default function SitePlan({ actionRadius, actionClassName }) {
     <Paper component="section" className={styles.section} aria-labelledby="lots-heading" radius="lg" withBorder>
       <Tabs value={view} onChange={changeView} keepMounted={false} unstyled>
         <header className={styles.header}>
-          <div>
-            <Title order={1} id="lots-heading">Lots at Lake Isle</Title>
-            <Text>Select one of 77 registered Phase 1A units.</Text>
-          </div>
+          <Title order={1} id="lots-heading">Lots at Lake Isle</Title>
+          <Text>Select one of 77 registered Phase 1A units.</Text>
+        </header>
+        <div className={styles.content}>
           <Tabs.List className={styles.views} aria-label="Site plan view">
             {planViews.map(({ value, label }) => <Tabs.Tab key={value} value={value}>{label}</Tabs.Tab>)}
           </Tabs.List>
-        </header>
-        {planViews.map(({ value }) => (
-          <Tabs.Panel key={value} value={value} className={styles.content}>{mapPanel}</Tabs.Panel>
-        ))}
+          {planViews.map(({ value }) => (
+            <Tabs.Panel key={value} value={value}>{mapPanel}</Tabs.Panel>
+          ))}
+        </div>
       </Tabs>
       <Modal
         opened={!wide && detailsOpen && Boolean(selected)}
