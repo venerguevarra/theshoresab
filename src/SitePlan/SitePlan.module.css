@@ -4,8 +4,8 @@
   --map-land: #f1eee5;
   --map-lot: #60768d;
   --map-sold: #963d3e;
-  --map-proposed: #e8ddc7;
-  --map-proposed-line: #a38757;
+  --map-proposed: #d9dbdd;
+  --map-proposed-line: #a0a5aa;
   --map-water: #a8c9e3;
 }
 
@@ -213,6 +213,12 @@
   fill: white;
   font-size: 13px;
   font-weight: 700;
+}
+
+.futureLabel {
+  fill: #545c64;
+  font-size: 17px;
+  font-weight: 600;
 }
 
 .lakeLabel {

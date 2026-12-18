@@ -235,7 +235,7 @@ export default function SitePlan({ actionRadius, actionClassName }) {
         <ul id="site-plan-legend" className={styles.legend} aria-label="Map legend">
           <li className={styles.registeredKey}>Phase 1A</li>
           <li className={styles.soldKey}>Sold</li>
-          <li className={styles.proposedKey}>Proposed</li>
+          <li className={styles.proposedKey}>Future Development</li>
           <li className={styles.waterKey}>Lake and ponds</li>
         </ul>
       </div>

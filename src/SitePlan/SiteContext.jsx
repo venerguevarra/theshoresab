@@ -2,12 +2,11 @@ import styles from './SitePlan.module.css';
 
 // Drawn in the north-up coordinate space of Whole site 2025.pdf.
 // Pond outlines and proposed phase blocks follow the supplied planning drawings.
-const phaseMarkers = [
-  ['1A', 140, 285],
-  ['1B', 390, 260],
-  ['2', 568, 247],
-  ['3', 790, 246],
-  ['4', 274, 614],
+const futureLabels = [
+  [430, 87, -3],
+  [535, 331, -15],
+  [812, 111, -3],
+  [193, 684, -89],
 ];
 
 export default function SiteContext() {
@@ -26,11 +25,18 @@ export default function SiteContext() {
       <text className={styles.lakeLabel} x="656" y="713" textAnchor="middle">Isle Lake</text>
       <path className={styles.north} d="M1019 53 1011 73 1019 69 1027 73Z" />
       <text className={styles.north} x="1019" y="87" textAnchor="middle">N</text>
-      {phaseMarkers.map(([label, x, y]) => (
-        <g className={styles.phaseMarker} key={label} transform={`translate(${x} ${y})`}>
-          <circle r="16" />
-          <text textAnchor="middle" dominantBaseline="central">{label}</text>
-        </g>
+      <g className={styles.phaseMarker} transform="translate(140 285)">
+        <circle r="16" />
+        <text textAnchor="middle" dominantBaseline="central">1A</text>
+      </g>
+      {futureLabels.map(([x, y, rotation]) => (
+        <text
+          key={x}
+          className={styles.futureLabel}
+          transform={`translate(${x} ${y}) rotate(${rotation})`}
+          textAnchor="middle"
+          dominantBaseline="central"
+        >Future Development</text>
       ))}
     </g>
   );

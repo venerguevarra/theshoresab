@@ -121,6 +121,16 @@ try {
       await sitePlan.getByText('Select a numbered lot to view its details.', { exact: true }).waitFor();
       const wholeViewBox = await unitMap.getAttribute('viewBox');
       assert.equal(await unitMap.getAttribute('data-view'), 'whole');
+      await sitePlan.getByRole('list', { name: 'Map legend' }).getByText('Future Development', { exact: true }).waitFor();
+      const futureLabels = unitMap.getByText('Future Development', { exact: true });
+      assert.equal(await futureLabels.count(), 4);
+      assert.equal(await unitMap.getByRole('button').count(), 77);
+      const futureBounds = await futureLabels.first().boundingBox();
+      await page.mouse.move(futureBounds.x + futureBounds.width / 2, futureBounds.y + futureBounds.height / 2);
+      await page.mouse.click(futureBounds.x + futureBounds.width / 2, futureBounds.y + futureBounds.height / 2);
+      assert.equal(await sitePlan.getByRole('group', { name: /quick details/ }).count(), 0);
+      assert.equal(await sitePlan.getByRole('complementary', { name: 'Unit details' }).count(), 0);
+      assert.equal(await page.getByRole('dialog').count(), 0);
       const soldNumbers = [5, 38, 40, 42, 44, 49];
       assert.deepEqual(await unitMap.locator('[data-status="sold"]').evaluateAll((lots) => lots.map((lot) => Number(lot.dataset.unit))), soldNumbers);
       const resetMap = sitePlan.getByRole('button', { name: 'Reset', exact: true });
