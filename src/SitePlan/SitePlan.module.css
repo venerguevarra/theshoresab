@@ -164,7 +164,8 @@
 
 .unitPlan[data-view='phase'] {
   aspect-ratio: 450 / 665;
-  max-height: 46rem;
+  max-width: calc(46rem * 450 / 665);
+  margin-inline: auto;
 }
 
 .legend {
@@ -201,7 +202,6 @@
 .pond { stroke: #8bb4d3; stroke-width: 1; }
 .surveyLine { fill: none; stroke: #b7ae9b; stroke-width: 1; }
 .proposed { fill: var(--map-proposed); stroke: var(--map-proposed-line); stroke-width: 1.1; }
-.road { fill: none; stroke: #fffdf8; stroke-width: 9; stroke-linecap: round; }
 
 .phaseMarker circle {
   fill: var(--navy-panel);
@@ -213,6 +213,16 @@
   fill: white;
   font-size: 13px;
   font-weight: 700;
+}
+
+.phaseMarker:not([data-phase='1A']) circle {
+  fill: #eef0f1;
+  stroke: var(--map-proposed-line);
+}
+
+.phaseMarker:not([data-phase='1A']) text {
+  fill: #545c64;
+  font-size: 12px;
 }
 
 .lakeLabel {
@@ -402,7 +412,8 @@
     gap: var(--plan-padding);
   }
 
-  .unitPlan[data-view='phase'] {
-    max-height: 58rem;
+  .unitPlan[data-rotated='true'] {
+    aspect-ratio: 665 / 450;
+    max-width: calc(58rem * 665 / 450);
   }
 }

@@ -119,8 +119,16 @@ try {
       const sitePlan = page.getByRole('region', { name: 'Lots at Lake Isle' });
       const unitMap = sitePlan.getByRole('group', { name: 'Phase 1A unit map' });
       await sitePlan.getByText('Select a numbered lot to view its details.', { exact: true }).waitFor();
+      const wholeSiteTab = sitePlan.getByRole('tab', { name: 'Whole site', exact: true });
+      const phaseOneTab = sitePlan.getByRole('tab', { name: 'Phase 1A', exact: true });
+      assert.deepEqual(await sitePlan.getByRole('tab').allTextContents(), ['Phase 1A', 'Whole site']);
+      assert.equal(await phaseOneTab.getAttribute('aria-selected'), 'true');
+      assert.equal(await unitMap.getAttribute('data-view'), 'phase');
+      await wholeSiteTab.click();
       const wholeViewBox = await unitMap.getAttribute('viewBox');
+      const wholeScale = await unitMap.evaluate((svg) => svg.getScreenCTM().a);
       assert.equal(await unitMap.getAttribute('data-view'), 'whole');
+      assert.deepEqual(await unitMap.locator('[data-phase]').evaluateAll((markers) => markers.map((marker) => marker.dataset.phase)), ['1A', '1B', '2', '3', '4']);
       await sitePlan.getByRole('list', { name: 'Map legend' }).getByText('Future Development', { exact: true }).waitFor();
       assert.equal(await unitMap.getByText('Future Development', { exact: true }).count(), 0);
       assert.equal(await unitMap.getByRole('button').count(), 77);
@@ -133,21 +141,22 @@ try {
       assert.equal(await sitePlan.getByRole('group', { name: /quick details/ }).count(), 0);
       assert.equal(await sitePlan.getByRole('complementary', { name: 'Unit details' }).count(), 0);
       assert.equal(await page.getByRole('dialog').count(), 0);
+      await unitMap.screenshot({ path: `screenshots/whole-site-${colorScheme}-${width}.png` });
       const soldNumbers = [5, 38, 40, 42, 44, 49];
       assert.deepEqual(await unitMap.locator('[data-status="sold"]').evaluateAll((lots) => lots.map((lot) => Number(lot.dataset.unit))), soldNumbers);
       const resetMap = sitePlan.getByRole('button', { name: 'Reset', exact: true });
       assert.equal(await resetMap.isDisabled(), true);
       await unitMap.getByText('Isle Lake', { exact: true }).waitFor();
-      const wholeSiteTab = sitePlan.getByRole('tab', { name: 'Whole site', exact: true });
-      const phaseOneTab = sitePlan.getByRole('tab', { name: 'Phase 1A', exact: true });
       if (mobile) {
         await phaseOneTab.click();
       } else {
-        await wholeSiteTab.press('ArrowRight');
+        await wholeSiteTab.press('ArrowLeft');
       }
       assert.equal(await phaseOneTab.getAttribute('aria-selected'), 'true');
       await sitePlan.getByRole('tabpanel', { name: 'Phase 1A' }).waitFor();
       assert.notEqual(await unitMap.getAttribute('viewBox'), wholeViewBox);
+      assert.equal(await unitMap.getAttribute('data-rotated'), mobile ? null : 'true');
+      assert.ok(await unitMap.evaluate((svg) => svg.getScreenCTM().a) > wholeScale * 1.25);
       assert.equal(await unitMap.getByRole('button', { name: /^Select unit \d+$/ }).count(), 77);
       const phaseMapBounds = await unitMap.boundingBox();
       const phaseFeatures = await unitMap.locator('[data-unit] polygon').evaluateAll((plots) => plots.map((plot) => {
@@ -258,11 +267,12 @@ try {
       const gallery = page.getByRole('region', { name: 'A closer look at the site' });
       const planHeader = sitePlan.locator('header');
       assert.equal(await planHeader.evaluate((header) => getComputedStyle(header).backgroundColor), navyPanel);
-      assert.equal(await wholeSiteTab.getAttribute('aria-selected'), 'true');
+      assert.equal(await phaseOneTab.getAttribute('aria-selected'), 'true');
       assert.notEqual(
         await phaseOneTab.evaluate((tab) => getComputedStyle(tab).borderBottomColor),
         await wholeSiteTab.evaluate((tab) => getComputedStyle(tab).borderBottomColor),
       );
+      await wholeSiteTab.click();
       const planTitleBounds = await planHeader.getByRole('heading', { level: 1 }).boundingBox();
       const unitFinderBounds = await unitFinder.boundingBox();
       const unitMapBounds = await unitMap.boundingBox();

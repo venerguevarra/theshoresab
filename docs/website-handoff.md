@@ -104,3 +104,6 @@
 - **2026-12-18** — Refined the Explore Lots map to label future blocks “Future Development” with a muted gray fill and outline. Future development remains non-interactive, with existing roads and ponds preserved.
 - **2026-12-18** — Consolidated future-development labeling into the map legend. The shared gray swatch identifies all future blocks without repeated text on the drawing.
 - **2026-12-18** — Expanded the Phase 1A map view to show all 77 lots together with the Isle Lake shoreline and a visible north arrow. Both map tabs use the same north-up orientation.
+- **2026-12-18** — Refined the future block and road outlines against Whole site 2025.pdf, merging overlapping blocks and clipping the traced road corridors and blocks to preserve registered units, ponds and the lake. The Phase 1A tab now fits a tighter viewport, rotating clockwise on desktop with upright unit labels and a correctly oriented north arrow. Phones retain a north-up portrait view.
+- **2026-12-18** — Removed the white road overlay. Gaps between the corrected blocks communicate the road corridors using the map's land color.
+- **2026-12-18** — Restored muted labels for future phases 1B–4 and made Phase 1A the first and default tab, followed by Whole site.
