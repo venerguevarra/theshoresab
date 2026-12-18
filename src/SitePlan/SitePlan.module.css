@@ -154,21 +154,6 @@
   left: clamp(.5rem, calc(var(--plot-x) - var(--preview-width)), calc(100% - var(--preview-width) - .5rem));
 }
 
-.previewTitle,
-.dialogTitle {
-  color: var(--ink);
-  font-family: var(--mantine-font-family-headings);
-  font-weight: 600;
-}
-
-.previewTitle {
-  font-size: 1.25rem;
-}
-
-.dialogTitle {
-  font-size: 1.75rem;
-}
-
 .unitPlan {
   display: block;
   width: 100%;

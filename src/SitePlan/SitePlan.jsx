@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { ActionIcon, Badge, Button, Modal, Paper, Select, Tabs, Text, ThemeIcon, Title } from '@mantine/core';
-import { useHotkeys, useMediaQuery } from '@mantine/hooks';
+import { useHotkeys, useMediaQuery, useTimeout } from '@mantine/hooks';
 import units from './phase-one-units.json';
 import inventory from './phase-one-inventory.json';
 import SiteContext from './SiteContext';
@@ -36,12 +36,26 @@ function planViewport(view, selected, zoom) {
 
 function UnitPlan({ view, selected, zoom, wide, onSelect, actionRadius, actionClassName }) {
   const map = useRef(null);
+  const previewElement = useRef(null);
   const [preview, setPreview] = useState(null);
   const visiblePreview = wide && preview?.zoom === zoom && preview.view === view ? preview : null;
-  useHotkeys([['Escape', () => setPreview(null), { preventDefault: false }]]);
+  const { start: scheduleHide, clear: cancelHide } = useTimeout(() => {
+    const popup = previewElement.current;
+    const plot = map.current?.querySelector(`[data-unit="${preview?.unit.number}"]`);
+    if (popup?.contains(document.activeElement) || popup?.matches(':hover') || plot?.matches(':hover')) return;
+    setPreview(null);
+  }, 180);
+
+  function dismissPreview() {
+    cancelHide();
+    setPreview(null);
+  }
+
+  useHotkeys([['Escape', dismissPreview, { preventDefault: false }]]);
 
   function previewUnit(event, unit) {
     if (!wide || event.pointerType !== 'mouse') return;
+    cancelHide();
     const frame = map.current.getBoundingClientRect();
     const plot = event.currentTarget.getBoundingClientRect();
     const onLeft = plot.left + plot.width / 2 > frame.left + frame.width / 2;
@@ -56,7 +70,7 @@ function UnitPlan({ view, selected, zoom, wide, onSelect, actionRadius, actionCl
   }
 
   function openUnit(number) {
-    setPreview(null);
+    dismissPreview();
     onSelect(number);
   }
 
@@ -71,7 +85,7 @@ function UnitPlan({ view, selected, zoom, wide, onSelect, actionRadius, actionCl
     if (!Object.hasOwn(offsets, event.key)) return;
     event.preventDefault();
     const next = Math.max(1, Math.min(units.length, number + offsets[event.key]));
-    setPreview(null);
+    dismissPreview();
     onSelect(next, false);
     map.current.querySelector(`[data-unit="${next}"]`)?.focus();
   }
@@ -105,6 +119,7 @@ function UnitPlan({ view, selected, zoom, wide, onSelect, actionRadius, actionCl
               aria-haspopup={wide ? undefined : 'dialog'}
               tabIndex={unit.number === (selected?.number ?? 1) ? 0 : -1}
               onPointerEnter={(event) => previewUnit(event, unit)}
+              onPointerLeave={() => scheduleHide()}
               onClick={() => openUnit(unit.number)}
               onKeyDown={(event) => handleKey(event, unit.number)}
             >
@@ -118,14 +133,11 @@ function UnitPlan({ view, selected, zoom, wide, onSelect, actionRadius, actionCl
   );
 
   return (
-    <div className={styles.mapFrame} onPointerLeave={(event) => {
-      if (!event.currentTarget.contains(document.activeElement) || document.activeElement instanceof SVGElement) {
-        setPreview(null);
-      }
-    }}>
+    <div className={styles.mapFrame} onPointerLeave={() => scheduleHide()}>
       {drawing}
       {visiblePreview && (
         <Paper
+          ref={previewElement}
           role="group"
           aria-label={`Unit ${visiblePreview.unit.number} quick details`}
           className={styles.preview}
@@ -135,8 +147,14 @@ function UnitPlan({ view, selected, zoom, wide, onSelect, actionRadius, actionCl
           p="sm"
           withBorder
           shadow="md"
+          onPointerEnter={cancelHide}
+          onPointerLeave={() => scheduleHide()}
+          onFocus={cancelHide}
+          onBlur={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget)) scheduleHide();
+          }}
         >
-          <Text className={styles.previewTitle}>{`Unit ${visiblePreview.unit.number}`}</Text>
+          <Title order={3}>{`Unit ${visiblePreview.unit.number}`}</Title>
           <UnitFacts unit={visiblePreview.unit} />
           <UnitInquiry number={visiblePreview.unit.number} actionRadius={actionRadius} actionClassName={actionClassName} mt="sm" />
         </Paper>
@@ -314,7 +332,6 @@ export default function SitePlan({ actionRadius, actionClassName }) {
         centered
         size="sm"
         radius="lg"
-        classNames={{ title: styles.dialogTitle }}
         styles={{ inner: { insetInline: 0 } }}
         closeButtonProps={{ 'aria-label': 'Close unit details' }}
         withinPortal={false}
@@ -339,7 +356,7 @@ export default function SitePlan({ actionRadius, actionClassName }) {
         {drawing && (
           <Modal.Content>
             <Modal.Header className={styles.drawingHeader}>
-              <Modal.Title className={styles.dialogTitle}>{drawing.title}</Modal.Title>
+              <Modal.Title>{drawing.title}</Modal.Title>
               <div className={styles.drawingDownload}>
                 <Button component="a" download href={`${assetBase}images/${drawing.pdf}`} radius={actionRadius} className={actionClassName}>
                   Download PDF

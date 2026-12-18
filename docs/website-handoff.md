@@ -98,3 +98,5 @@
 - **2026-12-17** — Moved Cookie settings from the footer into the Google Map section on Explore Lots. The control remains available after either choice.
 - **2026-12-18** — Replaced the Home vision video with the supplied `theshoresab_teaser.mp4`. The web copy uses 720p H.264 video, AAC audio and a matching poster image, with muted autoplay and support for reduced motion. The teaser leads the vision media, followed by the four concept images for a closer look.
 - **2026-12-18** — The supplied teaser contains a few decoding errors. During web encoding, damaged source frames were skipped and the original duration was preserved.
+- **2026-12-18** — Fixed the lot hover preview so it closes after the pointer leaves the lot and preview, including when it moves onto empty map space. A brief delay allows visitors to reach the inquiry button, and keyboard focus can keep the preview open.
+- **2026-12-18** — Unified the typography for headings, dialog titles and lot previews through the shared Mantine theme. Cormorant Garamond remains the heading face, with lining numerals, and DM Sans is loaded in all body and control weights used by the site.

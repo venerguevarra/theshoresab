@@ -638,7 +638,7 @@ export default function App() {
         centered
         size="sm"
         radius="lg"
-        classNames={{ title: styles.cookieTitle, content: styles.cookieSurface }}
+        classNames={{ content: styles.cookieSurface }}
         closeButtonProps={{ 'aria-label': 'Close cookie settings' }}
         styles={{ inner: { insetInline: 0 } }}
         withinPortal={false}

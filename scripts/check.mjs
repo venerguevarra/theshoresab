@@ -7,6 +7,10 @@ const siteUrl = process.env.SITE_URL ?? 'http://127.0.0.1:4173/';
 async function checkPage(page, heading, screenshot, width) {
   await page.getByRole('heading', { level: 1, name: heading }).waitFor({ timeout: 3000 });
   await page.evaluate(() => document.fonts.ready);
+  const headingFonts = await page.locator('main h1, main h2, main h3').evaluateAll((headings) => headings.map((element) => getComputedStyle(element).fontFamily));
+  assert.ok(headingFonts.every((font) => font.includes('Cormorant Garamond')));
+  const controlFonts = await page.locator('main button:visible, main input:not([type="hidden"]):visible, main textarea:visible, main a:visible, nav a').evaluateAll((controls) => controls.map((element) => getComputedStyle(element).fontFamily));
+  assert.ok(controlFonts.every((font) => font.includes('DM Sans')));
   await page.locator('main img').evaluateAll((images) => Promise.all(images.map((image) => {
     image.loading = 'eager';
     return image.decode();
@@ -144,6 +148,11 @@ try {
         await unit36.locator('polygon').hover();
         await sitePlan.getByText('Unit 36', { exact: true }).waitFor();
         await page.screenshot({ path: `screenshots/lots-hover-${colorScheme}-${width}.png` });
+        const preview = sitePlan.getByRole('group', { name: 'Unit 36 quick details' });
+        await unitMap.hover({ position: { x: 5, y: 5 } });
+        await preview.waitFor({ state: 'hidden' });
+        await unit36.locator('polygon').hover();
+        await preview.waitFor();
         await page.keyboard.press('Escape');
         await sitePlan.getByText('Unit 36', { exact: true }).waitFor({ state: 'detached' });
         await unit36.locator('polygon').click();
@@ -168,6 +177,8 @@ try {
         const quickInquiry = sitePlan.getByRole('group', { name: 'Unit 37 quick details' }).getByRole('link', { name: 'Ask about unit 37' });
         await quickInquiry.hover();
         assert.equal(await quickInquiry.getAttribute('href'), '#/contact?unit=37');
+        await unitMap.hover({ position: { x: 5, y: 5 } });
+        await quickInquiry.waitFor({ state: 'hidden' });
         await sidePanel.getByRole('link', { name: 'Ask about unit 36', exact: true }).waitFor();
       }
       assert.equal(await unit36.getAttribute('aria-pressed'), 'true');
@@ -267,6 +278,7 @@ try {
         ]) {
           await sitePlan.getByRole('button', { name: button, exact: true }).click();
           const drawing = page.getByRole('dialog', { name: title });
+          assert.ok((await drawing.getByRole('heading').evaluate((element) => getComputedStyle(element).fontFamily)).includes('Cormorant Garamond'));
           const preview = drawing.getByRole('img', { name: title });
           await preview.evaluate((image) => image.decode());
           const download = drawing.getByRole('link', { name: 'Download PDF' });
@@ -325,6 +337,7 @@ try {
       if (mobile) await photo.tap();
       else await photo.press('Enter');
       const dialog = page.getByRole('dialog', { name: 'Photo preview' });
+      assert.ok((await dialog.getByRole('heading').evaluate((element) => getComputedStyle(element).fontFamily)).includes('Cormorant Garamond'));
       const fullPhoto = dialog.getByRole('img', { name: 'Homes and marked ground near Lake Isle at sunset' });
       await fullPhoto.evaluate((image) => image.decode());
       assert.equal(await fullPhoto.evaluate((image) => getComputedStyle(image).objectFit), 'cover');
@@ -399,6 +412,7 @@ try {
   assert.equal(await embeddedMap.count(), 0);
   await cookieLocation.getByRole('button', { name: 'Cookie settings', exact: true }).tap();
   const cookieDialog = cookiePage.getByRole('dialog', { name: 'Cookie settings' });
+  assert.ok((await cookieDialog.getByRole('heading').evaluate((element) => getComputedStyle(element).fontFamily)).includes('Cormorant Garamond'));
   await cookieDialog.getByText(/embedded Google Map/).waitFor();
   assert.equal(await cookieDialog.getByRole('link', { name: 'How Google uses cookies' }).getAttribute('href'), 'https://policies.google.com/technologies/cookies');
   await cookieDialog.getByRole('button', { name: 'Accept', exact: true }).tap();
