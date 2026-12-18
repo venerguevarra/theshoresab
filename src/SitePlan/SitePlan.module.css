@@ -163,8 +163,8 @@
 }
 
 .unitPlan[data-view='phase'] {
-  aspect-ratio: 450 / 665;
-  max-width: calc(46rem * 450 / 665);
+  aspect-ratio: 665 / 450;
+  max-width: calc(58rem * 665 / 450);
   margin-inline: auto;
 }
 
@@ -412,8 +412,4 @@
     gap: var(--plan-padding);
   }
 
-  .unitPlan[data-rotated='true'] {
-    aspect-ratio: 665 / 450;
-    max-width: calc(58rem * 665 / 450);
-  }
 }

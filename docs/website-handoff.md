@@ -107,3 +107,4 @@
 - **2026-12-18** — Refined the future block and road outlines against Whole site 2025.pdf, merging overlapping blocks and clipping the traced road corridors and blocks to preserve registered units, ponds and the lake. The Phase 1A tab now fits a tighter viewport, rotating clockwise on desktop with upright unit labels and a correctly oriented north arrow. Phones retain a north-up portrait view.
 - **2026-12-18** — Removed the white road overlay. Gaps between the corrected blocks communicate the road corridors using the map's land color.
 - **2026-12-18** — Restored muted labels for future phases 1B–4 and made Phase 1A the first and default tab, followed by Whole site.
+- **2026-12-18** — Applied the rotated Phase 1A view at all viewport widths, including phones. The lot numbers remain upright, and all 77 lots and the lake are visible by default. The Whole site tab remains north-up.

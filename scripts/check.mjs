@@ -124,6 +124,7 @@ try {
       assert.deepEqual(await sitePlan.getByRole('tab').allTextContents(), ['Phase 1A', 'Whole site']);
       assert.equal(await phaseOneTab.getAttribute('aria-selected'), 'true');
       assert.equal(await unitMap.getAttribute('data-view'), 'phase');
+      assert.equal(await unitMap.getAttribute('data-rotated'), 'true');
       await wholeSiteTab.click();
       const wholeViewBox = await unitMap.getAttribute('viewBox');
       const wholeScale = await unitMap.evaluate((svg) => svg.getScreenCTM().a);
@@ -155,7 +156,7 @@ try {
       assert.equal(await phaseOneTab.getAttribute('aria-selected'), 'true');
       await sitePlan.getByRole('tabpanel', { name: 'Phase 1A' }).waitFor();
       assert.notEqual(await unitMap.getAttribute('viewBox'), wholeViewBox);
-      assert.equal(await unitMap.getAttribute('data-rotated'), mobile ? null : 'true');
+      assert.equal(await unitMap.getAttribute('data-rotated'), 'true');
       assert.ok(await unitMap.evaluate((svg) => svg.getScreenCTM().a) > wholeScale * 1.25);
       assert.equal(await unitMap.getByRole('button', { name: /^Select unit \d+$/ }).count(), 77);
       const phaseMapBounds = await unitMap.boundingBox();

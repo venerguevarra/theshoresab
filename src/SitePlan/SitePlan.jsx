@@ -34,7 +34,7 @@ function planViewport(view, selected, zoom, rotated) {
 }
 
 function UnitPlan({ view, selected, zoom, wide, onSelect, actionRadius, actionClassName }) {
-  const rotated = view === 'phase' && wide;
+  const rotated = view === 'phase';
   const map = useRef(null);
   const previewElement = useRef(null);
   const [preview, setPreview] = useState(null);
