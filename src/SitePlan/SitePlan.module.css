@@ -201,7 +201,6 @@
 .pond { stroke: #8bb4d3; stroke-width: 1; }
 .surveyLine { fill: none; stroke: #b7ae9b; stroke-width: 1; }
 .proposed { fill: var(--map-proposed); stroke: var(--map-proposed-line); stroke-width: 1.1; }
-.lotLines { fill: none; stroke: #b29c76; stroke-width: .8; }
 .road { fill: none; stroke: #fffdf8; stroke-width: 9; stroke-linecap: round; }
 
 .phaseMarker circle {

@@ -100,3 +100,4 @@
 - **2026-12-18** — The supplied teaser contains a few decoding errors. During web encoding, damaged source frames were skipped and the original duration was preserved.
 - **2026-12-18** — Fixed the lot hover preview so it closes after the pointer leaves the lot and preview, including when it moves onto empty map space. A brief delay allows visitors to reach the inquiry button, and keyboard focus can keep the preview open.
 - **2026-12-18** — Unified the typography for headings, dialog titles and lot previews through the shared Mantine theme. Cormorant Garamond remains the heading face, with lining numerals, and DM Sans is loaded in all body and control weights used by the site.
+- **2026-12-18** — At the owner’s request, removed the indicative lot divisions from proposed phases 1B–4. The map shows broad proposed blocks and existing pond outlines while the future configuration is revised. Phase 1A retains its 77 registered unit boundaries and inventory statuses.
