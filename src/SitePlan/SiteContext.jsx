@@ -2,7 +2,8 @@ import styles from './SitePlan.module.css';
 
 // Drawn in the north-up coordinate space of Whole site 2025.pdf.
 // Pond outlines and proposed phase blocks follow the supplied planning drawings.
-export default function SiteContext() {
+export default function SiteContext({ view }) {
+  const phaseView = view === 'phase';
   return (
     <g aria-hidden="true" className={styles.siteContext}>
       <path className={styles.lake} d="M102,942 L163,864 Q215,880 286,852 C307,854 312,778 334,708 C379,611 440,521 512,480 L549,472 573,474 591,468 619,474 654,483 696,472 713,478 Q834,525 1019,642 L1070,678 V942Z" />
@@ -15,9 +16,11 @@ export default function SiteContext() {
       </g>
       <path className={styles.pond} d="M448 132 Q480 131 507 160 Q533 186 533 220 Q529 247 498 254 Q462 252 431 231 Q406 208 411 181 Q418 151 448 132Z M351 270 Q362 259 372 275 L403 305 Q416 324 393 337 L356 351 Q339 355 338 332 L337 293 Q339 279 351 270Z M853 229 Q877 217 899 229 Q925 245 922 271 L919 308 Q906 323 878 315 Q848 305 836 286 Q828 272 835 255 Q842 238 853 229Z" />
       <path className={styles.road} d="M157 476 C251 482 285 441 370 425 C501 392 570 394 655 423 C769 456 884 511 1012 611 M268 115 970 78 Q994 76 987 42 M418 320 Q516 298 583 281 Q641 264 696 263 Q750 245 786 203 Q838 177 909 177 Q981 174 986 147 M575 110 Q576 192 602 230 Q621 256 669 278 Q716 290 748 332 Q815 395 875 374 Q924 363 944 411 M343 118 Q327 149 321 182 Q313 226 347 268 Q366 291 421 317 Q436 340 448 391" />
-      <text className={styles.lakeLabel} x="656" y="713" textAnchor="middle">Isle Lake</text>
-      <path className={styles.north} d="M1019 53 1011 73 1019 69 1027 73Z" />
-      <text className={styles.north} x="1019" y="87" textAnchor="middle">N</text>
+      <text className={styles.lakeLabel} x={phaseView ? 465 : 656} y={phaseView ? 651 : 713} textAnchor="middle">Isle Lake</text>
+      <g transform={phaseView ? 'translate(-885 22)' : undefined}>
+        <path className={styles.north} d="M1019 53 1011 73 1019 69 1027 73Z" />
+        <text className={styles.north} x="1019" y="87" textAnchor="middle">N</text>
+      </g>
       <g className={styles.phaseMarker} transform="translate(140 285)">
         <circle r="16" />
         <text textAnchor="middle" dominantBaseline="central">1A</text>

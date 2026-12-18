@@ -103,3 +103,4 @@
 - **2026-12-18** — At the owner’s request, removed the indicative lot divisions from proposed phases 1B–4. The map shows broad proposed blocks and existing pond outlines while the future configuration is revised. Phase 1A retains its 77 registered unit boundaries and inventory statuses.
 - **2026-12-18** — Refined the Explore Lots map to label future blocks “Future Development” with a muted gray fill and outline. Future development remains non-interactive, with existing roads and ponds preserved.
 - **2026-12-18** — Consolidated future-development labeling into the map legend. The shared gray swatch identifies all future blocks without repeated text on the drawing.
+- **2026-12-18** — Expanded the Phase 1A map view to show all 77 lots together with the Isle Lake shoreline and a visible north arrow. Both map tabs use the same north-up orientation.

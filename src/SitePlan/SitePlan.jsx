@@ -7,7 +7,7 @@ import SiteContext from './SiteContext';
 import styles from './SitePlan.module.css';
 
 const assetBase = import.meta.env.BASE_URL;
-const planBounds = { whole: [100, 24, 950, 895], phase: [117, 61, 265, 431] };
+const planBounds = { whole: [100, 24, 950, 895], phase: [110, 48, 450, 665] };
 const planViews = [{ value: 'whole', label: 'Whole site' }, { value: 'phase', label: 'Phase 1A' }];
 const drawings = {
   registered: { title: 'Registered plan 172 1569', image: 'phase-1a-registered-plan.webp', pdf: 'phase-1a-registered-plan-1721569.pdf' },
@@ -96,12 +96,13 @@ function UnitPlan({ view, selected, zoom, wide, onSelect, actionRadius, actionCl
       className={styles.unitPlan}
       data-view={view}
       viewBox={planViewport(view, selected, zoom)}
+      preserveAspectRatio={view === 'phase' ? 'xMinYMid meet' : undefined}
       role="group"
       aria-label="Phase 1A unit map"
       aria-describedby="site-plan-instructions site-plan-legend"
     >
       <desc id="sold-unit-description">Sold</desc>
-      <SiteContext />
+      <SiteContext view={view} />
       <g transform={`matrix(${lotTransform.join(' ')})`}>
         {units.map((unit) => {
           const isSelected = selected?.number === unit.number;

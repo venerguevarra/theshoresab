@@ -149,6 +149,17 @@ try {
       await sitePlan.getByRole('tabpanel', { name: 'Phase 1A' }).waitFor();
       assert.notEqual(await unitMap.getAttribute('viewBox'), wholeViewBox);
       assert.equal(await unitMap.getByRole('button', { name: /^Select unit \d+$/ }).count(), 77);
+      const phaseMapBounds = await unitMap.boundingBox();
+      const phaseFeatures = await unitMap.locator('[data-unit] polygon').evaluateAll((plots) => plots.map((plot) => {
+        const { x, y, right, bottom } = plot.getBoundingClientRect();
+        return { x, y, right, bottom };
+      }));
+      const lakeBounds = await unitMap.getByText('Isle Lake', { exact: true }).boundingBox();
+      assert.ok([...phaseFeatures, { x: lakeBounds.x, y: lakeBounds.y, right: lakeBounds.x + lakeBounds.width, bottom: lakeBounds.y + lakeBounds.height }].every((feature) =>
+        feature.x >= phaseMapBounds.x && feature.y >= phaseMapBounds.y &&
+        feature.right <= phaseMapBounds.x + phaseMapBounds.width && feature.bottom <= phaseMapBounds.y + phaseMapBounds.height));
+      await page.mouse.move(0, 0);
+      await unitMap.screenshot({ path: `screenshots/phase-lake-${colorScheme}-${width}.png` });
       assert.equal(await unitMap.locator('[data-status="sold"]').count(), soldNumbers.length);
       const sidePanel = sitePlan.getByRole('complementary', { name: 'Unit details' });
       assert.equal(await sidePanel.isVisible(), false);

@@ -163,8 +163,8 @@
 }
 
 .unitPlan[data-view='phase'] {
-  aspect-ratio: 265 / 431;
-  max-height: 40rem;
+  aspect-ratio: 450 / 665;
+  max-height: 46rem;
 }
 
 .legend {
@@ -222,6 +222,10 @@
   font-style: italic;
   letter-spacing: .16em;
   text-transform: uppercase;
+}
+
+.unitPlan[data-view='phase'] .lakeLabel {
+  font-size: 23px;
 }
 
 .north {
@@ -399,6 +403,6 @@
   }
 
   .unitPlan[data-view='phase'] {
-    max-height: 46rem;
+    max-height: 58rem;
   }
 }
