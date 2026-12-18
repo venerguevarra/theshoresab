@@ -25,7 +25,8 @@ try {
       page.on('pageerror', (error) => errors.push(error.message));
       await page.goto(siteUrl);
       await checkPage(page, 'A lakeside community taking shape at Lake Isle', `home-${colorScheme}-${width}`, width);
-      const overview = page.getByLabel('The Shores at Lake Isle project overview');
+      const overview = page.getByLabel('The Shores at Lake Isle teaser');
+      assert.ok((await overview.locator('source').getAttribute('src')).endsWith('/videos/the-shores-teaser.mp4'));
       const viewLotsLink = page.getByRole('link', { name: 'Explore lots', exact: true });
       assert.equal(await viewLotsLink.getAttribute('href'), '#/lots');
       const visionLink = page.getByRole('link', { name: 'See the vision', exact: true });
@@ -78,6 +79,9 @@ try {
       assert.equal(await page.getByText('Artist’s rendering', { exact: true }).count(), 0);
       assert.equal(await page.getByRole('link', { name: 'Watch the overview' }).count(), 0);
       const vision = page.getByRole('region', { name: 'The long-term vision' });
+      const teaserBounds = await overview.boundingBox();
+      const visionPhotoBounds = await vision.getByRole('button', { name: /^View photo:/ }).first().boundingBox();
+      assert.ok(teaserBounds.y + teaserBounds.height <= visionPhotoBounds.y);
       await vision.getByText('Proposed future phases extend east of Phase 1A.', { exact: false }).waitFor();
       assert.equal(await vision.getByText('Concept rendering', { exact: true }).count(), 4);
       await page.getByText('Includes artist’s renderings of the planned community.', { exact: true }).waitFor();
@@ -412,7 +416,7 @@ try {
   const reducedMotionFacts = reducedMotionPage.getByRole('region', { name: 'The Shores at a glance' });
   await reducedMotionFacts.scrollIntoViewIfNeeded();
   assert.equal(await reducedMotionFacts.locator('dd span').first().evaluate((value) => getComputedStyle(value).animationName), 'none');
-  assert.ok(await reducedMotionPage.getByLabel('The Shores at Lake Isle project overview')
+  assert.ok(await reducedMotionPage.getByLabel('The Shores at Lake Isle teaser')
     .evaluate((video) => video.paused && !video.autoplay));
   await reducedMotionPage.close();
 } finally {

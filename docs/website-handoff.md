@@ -18,7 +18,7 @@
 ## Source files and open items
 
 - **Plans and maps.** Use `Isle Lake phase 1A - registered 172 1569.pdf` for boundaries and unit numbering. Use `Whole site 2025.pdf` for future-phase context. The investor presentation, annotated unit map, and appraisal are background references. Confirm current prices, sizes, availability, services, and amenities before publishing them as buyer-facing facts.
-- **Photos and video.** Use the supplied aerial photos and original footage in `Pics` and `Videos`. The home overview uses `The Shores_Video 02.mp4`. The Lots progress video is an excerpt of `under_construction_video.MP4`. Label renderings wherever buyers might mistake them for completed work.
+- **Photos and video.** Use the supplied aerial photos and original footage in `Pics` and `Videos`. The homepage teaser uses a web-compressed copy of `theshoresab_teaser.mp4`. The Lots progress video is an excerpt of `under_construction_video.MP4`. Label renderings wherever buyers might mistake them for completed work.
 - **Photo filenames.** Use descriptive lowercase words separated by hyphens, with the exported pixel width before the extension, such as `lake-isle-sunset-640.jpg` and `lake-isle-sunset-1280.jpg`.
 - **Branding.** The header uses `download.png` and wordmark outlines from `Logo Files/SVG Vector/5/5_9.svg` in the branding kit.
 - **Before launch.** Add a usable Phase 1A map and verified inventory when available, connect a working inquiry channel, and verify HTTPS on the custom domain.
@@ -96,3 +96,5 @@
 - **2026-12-17** — Updated the Pages workflow on `main` to wait for the uploaded artifact to appear in GitHub’s workflow API before publishing the team preview.
 - **2026-12-17** — Made the first-visit cookies notice a full-width overlay fixed to the bottom of the viewport, with the choices anchored on the right.
 - **2026-12-17** — Moved Cookie settings from the footer into the Google Map section on Explore Lots. The control remains available after either choice.
+- **2026-12-18** — Replaced the Home vision video with the supplied `theshoresab_teaser.mp4`. The web copy uses 720p H.264 video, AAC audio and a matching poster image, with muted autoplay and support for reduced motion. The teaser leads the vision media, followed by the four concept images for a closer look.
+- **2026-12-18** — The supplied teaser contains a few decoding errors. During web encoding, damaged source frames were skipped and the original duration was preserved.

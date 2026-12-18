@@ -297,30 +297,30 @@ function Home() {
               homes along loop roads, and places to gather by the water.
             </Text>
           </div>
-          <div className={styles.visionGrid}>
-            {visionPhotos.map((photo) => <SitePhoto key={photo.image} {...photo} />)}
-          </div>
           <figure className={styles.overviewMedia}>
             <video
               className={styles.siteVideo}
-              aria-label="The Shores at Lake Isle project overview"
+              aria-label="The Shores at Lake Isle teaser"
               aria-describedby="overview-caption"
               autoPlay={!reduceMotion}
               muted
               controls
               playsInline
               preload={reduceMotion ? 'none' : 'metadata'}
-              poster={`${publicBase}images/the-shores-overview-poster.jpg`}
+              poster={`${publicBase}images/the-shores-teaser-poster.jpg`}
               width="1280"
               height="720"
             >
-              <source src={`${publicBase}videos/the-shores-overview.mp4`} type="video/mp4" />
-              <a href={`${publicBase}videos/the-shores-overview.mp4`}>Open the project overview video</a>
+              <source src={`${publicBase}videos/the-shores-teaser.mp4`} type="video/mp4" />
+              <a href={`${publicBase}videos/the-shores-teaser.mp4`}>Open the teaser video</a>
             </video>
             <Text component="figcaption" id="overview-caption" size="sm">
               Includes artist’s renderings of the planned community.
             </Text>
           </figure>
+          <div className={styles.visionGrid}>
+            {visionPhotos.map((photo) => <SitePhoto key={photo.image} {...photo} />)}
+          </div>
         </div>
       </section>
       <div className={`${styles.container} ${styles.homeDetails}`}>
