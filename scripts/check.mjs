@@ -28,7 +28,7 @@ try {
       const errors = [];
       page.on('pageerror', (error) => errors.push(error.message));
       await page.goto(siteUrl);
-      await checkPage(page, 'A lakeside community taking shape at Lake Isle', `home-${colorScheme}-${width}`, width);
+      await checkPage(page, 'Lake life, closer to home', `home-${colorScheme}-${width}`, width);
       const overview = page.getByLabel('The Shores at Lake Isle teaser');
       assert.ok((await overview.locator('source').getAttribute('src')).endsWith('/videos/the-shores-teaser.mp4'));
       const viewLotsLink = page.getByRole('link', { name: 'Explore lots', exact: true });
@@ -37,7 +37,7 @@ try {
       assert.equal(await visionLink.getAttribute('href'), '#/home/overview');
       const homeSections = page.getByRole('main').getByRole('heading', { level: 2 });
       assert.deepEqual(await homeSections.allTextContents(), [
-        'The Shores at a glance', 'The long-term vision', 'Explore Phase 1A', 'Planning a visit?',
+        'The Shores at a glance', 'A weekend escape', 'The long-term vision', 'Explore Phase 1A', 'Planning a visit?',
       ]);
       const facts = page.getByRole('region', { name: 'The Shores at a glance' });
       const navyPanel = await facts.evaluate((section) => getComputedStyle(section).backgroundColor);
@@ -82,6 +82,9 @@ try {
       assert.equal(await page.locator('video').count(), 1);
       assert.equal(await page.getByText('Artist’s rendering', { exact: true }).count(), 0);
       assert.equal(await page.getByRole('link', { name: 'Watch the overview' }).count(), 0);
+      const lakeLife = page.getByRole('region', { name: 'A weekend escape' });
+      await lakeLife.getByText('Highways 16 and 633', { exact: false }).waitFor();
+      await lakeLife.getByText('23 km² lake', { exact: false }).waitFor();
       const vision = page.getByRole('region', { name: 'The long-term vision' });
       const teaserBounds = await overview.boundingBox();
       const visionPhotoBounds = await vision.getByRole('button', { name: /^View photo:/ }).first().boundingBox();
@@ -115,8 +118,8 @@ try {
       await page.getByRole('heading', { level: 1, name: 'Ask about a lot or phase' }).waitFor();
       await page.goBack();
       await viewLotsLink.click();
-      await checkPage(page, 'Lots at Lake Isle', `lots-${colorScheme}-${width}`, width);
-      const sitePlan = page.getByRole('region', { name: 'Lots at Lake Isle' });
+      await checkPage(page, 'Explore lots at Lake Isle', `lots-${colorScheme}-${width}`, width);
+      const sitePlan = page.getByRole('region', { name: 'Explore lots at Lake Isle' });
       const unitMap = sitePlan.getByRole('group', { name: 'Phase 1A unit map' });
       await sitePlan.getByText('Select a numbered lot to view its details.', { exact: true }).waitFor();
       const wholeSiteTab = sitePlan.getByRole('tab', { name: 'Whole site', exact: true });
@@ -262,12 +265,12 @@ try {
       await unitInquiry.click();
       assert.equal(await page.getByLabel('Unit or phase of interest').inputValue(), 'Phase 1A, Unit 77');
       await page.goBack();
-      await page.getByRole('heading', { name: 'Lots at Lake Isle', exact: true }).waitFor();
+      await page.getByRole('heading', { name: 'Explore lots at Lake Isle', exact: true }).waitFor();
       const progressVideo = page.locator('video');
       assert.ok(await progressVideo.evaluate((video) => video.paused && !video.autoplay));
       const gallery = page.getByRole('region', { name: 'A closer look at the site' });
       const planHeader = sitePlan.locator('header');
-      assert.equal(await planHeader.evaluate((header) => getComputedStyle(header).backgroundColor), navyPanel);
+      assert.equal(await planHeader.evaluate((header) => getComputedStyle(header).backgroundColor), 'rgba(0, 0, 0, 0)');
       assert.equal(await phaseOneTab.getAttribute('aria-selected'), 'true');
       assert.notEqual(
         await phaseOneTab.evaluate((tab) => getComputedStyle(tab).borderBottomColor),
@@ -419,9 +422,9 @@ try {
       await page.getByRole('alert').filter({ hasText: /Online inquiries are unavailable|We couldn’t send your inquiry/ }).waitFor();
       assert.equal(await page.getByLabel('Message').inputValue(), 'I would like to visit.');
       await page.goBack();
-      await page.getByRole('heading', { name: 'Lots at Lake Isle' }).waitFor({ timeout: 3000 });
+      await page.getByRole('heading', { name: 'Explore lots at Lake Isle' }).waitFor({ timeout: 3000 });
       await page.reload();
-      await page.getByRole('heading', { name: 'Lots at Lake Isle' }).waitFor({ timeout: 3000 });
+      await page.getByRole('heading', { name: 'Explore lots at Lake Isle' }).waitFor({ timeout: 3000 });
       assert.deepEqual(errors, []);
       await page.close();
     }

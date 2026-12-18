@@ -248,10 +248,10 @@ function Home() {
           <img className={styles.heroImage} src={`${publicBase}lake-isle.jpg`} alt="" fetchPriority="high" />
           <div className={styles.container}>
             <div className={styles.heroCopy}>
-              <Title order={1} id="home-title">A lakeside community taking shape at Lake Isle</Title>
+              <Title order={1} id="home-title">Lake life, closer to home</Title>
               <Text className={styles.lead}>
-                The Shores is a recreational community in Alberta by Richland Developments.
-                Phase 1A is registered and development is underway.
+                The Shores is a master-planned recreational community by Richland Developments, taking shape on the north shore of Isle Lake.
+                Discover the registered lots in Phase 1A.
               </Text>
             </div>
             <div className={styles.heroActions}>
@@ -288,13 +288,35 @@ function Home() {
           </div>
         </section>
       </div>
+      <div className={`${styles.container} ${styles.lakeLifeSection}`}>
+        <Paper component="section" aria-labelledby="lake-life-heading" className={styles.lakeLife} display="grid" radius="1.5rem" withBorder>
+          <img
+            src={`${publicBase}images/lake-isle-area-640.jpg`}
+            srcSet={`${publicBase}images/lake-isle-area-640.jpg 640w, ${publicBase}images/lake-isle-area-1280.jpg 1280w`}
+            sizes="(max-width: 47.99rem) calc(100vw - 2.5rem), (max-width: 76rem) 55vw, 40rem"
+            width="1280"
+            height="720"
+            loading="lazy"
+            alt="Aerial view of Isle Lake, The Shores development and the highway beside it"
+          />
+          <div className={styles.lakeLifeCopy}>
+            <Title order={2} id="lake-life-heading">A weekend escape</Title>
+            <Text className={styles.lead}>
+              About 45–55 minutes west of Edmonton, The Shores is set in Lac Ste. Anne County, with access via Highways 16 and 633.
+            </Text>
+            <Text className={styles.lead}>
+              Imagine mornings by the water, summer afternoons boating and fishing on the 23 km² lake, and evenings spent together outdoors.
+            </Text>
+          </div>
+        </Paper>
+      </div>
       <section className={styles.overview} id="project-overview" tabIndex={-1} aria-labelledby="overview-heading">
         <div className={styles.container}>
           <div className={styles.visionIntro}>
             <Title order={2} id="overview-heading">The long-term vision</Title>
             <Text className={styles.lead}>
-              Proposed future phases extend east of Phase 1A. The vision includes pondside trails,
-              homes along loop roads, and places to gather by the water.
+              Proposed future phases extend east of Phase 1A. The resort vision is shaped around generous open space,
+              pondside trails, a clubhouse and shared waterfront gathering areas.
             </Text>
           </div>
           <figure className={styles.overviewMedia}>
@@ -334,15 +356,15 @@ function Home() {
           withBorder
         >
           <img
-            src={`${publicBase}images/lake-isle-area-640.jpg`}
-            srcSet={`${publicBase}images/lake-isle-area-640.jpg 640w, ${publicBase}images/lake-isle-area-1280.jpg 1280w`}
+            src={`${publicBase}images/lake-isle-shoreline-640.jpg`}
+            srcSet={`${publicBase}images/lake-isle-shoreline-640.jpg 640w, ${publicBase}images/lake-isle-shoreline-1280.jpg 1280w`}
             sizes="(max-width: 47.99rem) calc(100vw - 2.5rem), (max-width: 76rem) 48vw, 36rem"
             loading="lazy"
             alt="Aerial view of the development and Lake Isle"
           />
           <div className={styles.homeDetailCopy}>
             <Title order={2} id="home-phase">Explore Phase 1A</Title>
-            <Text className={styles.lead}>See the site from above, find it on the map, and view construction progress.</Text>
+            <Text className={styles.lead}>Explore the 77 registered units on our interactive site plan and discover the lot that interests you.</Text>
             <Button component="a" href="#/lots" size="md" radius={actionRadius} className={styles.primaryAction}>
               See lot details
             </Button>
@@ -366,7 +388,7 @@ function Home() {
           />
           <div className={styles.homeDetailCopy}>
             <Title order={2} id="home-visit">Planning a visit?</Title>
-            <Text className={styles.lead}>Questions about a lot or a visit? Tell us what you’d like to know.</Text>
+            <Text className={styles.lead}>Get in touch for lot information or help planning your visit to The Shores.</Text>
             <Button component="a" href="#/contact" variant="default" size="md" radius={actionRadius} vars={outlinedActionOnDark}>
               Contact The Shores
             </Button>
