@@ -2,13 +2,6 @@ import styles from './SitePlan.module.css';
 
 // Drawn in the north-up coordinate space of Whole site 2025.pdf.
 // Pond outlines and proposed phase blocks follow the supplied planning drawings.
-const futureLabels = [
-  [430, 87, -3],
-  [535, 331, -15],
-  [812, 111, -3],
-  [193, 684, -89],
-];
-
 export default function SiteContext() {
   return (
     <g aria-hidden="true" className={styles.siteContext}>
@@ -29,15 +22,6 @@ export default function SiteContext() {
         <circle r="16" />
         <text textAnchor="middle" dominantBaseline="central">1A</text>
       </g>
-      {futureLabels.map(([x, y, rotation]) => (
-        <text
-          key={x}
-          className={styles.futureLabel}
-          transform={`translate(${x} ${y}) rotate(${rotation})`}
-          textAnchor="middle"
-          dominantBaseline="central"
-        >Future Development</text>
-      ))}
     </g>
   );
 }

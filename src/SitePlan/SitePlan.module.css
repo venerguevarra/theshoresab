@@ -215,12 +215,6 @@
   font-weight: 700;
 }
 
-.futureLabel {
-  fill: #545c64;
-  font-size: 17px;
-  font-weight: 600;
-}
-
 .lakeLabel {
   fill: var(--ink);
   font-family: var(--mantine-font-family-headings);

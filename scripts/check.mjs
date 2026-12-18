@@ -122,12 +122,14 @@ try {
       const wholeViewBox = await unitMap.getAttribute('viewBox');
       assert.equal(await unitMap.getAttribute('data-view'), 'whole');
       await sitePlan.getByRole('list', { name: 'Map legend' }).getByText('Future Development', { exact: true }).waitFor();
-      const futureLabels = unitMap.getByText('Future Development', { exact: true });
-      assert.equal(await futureLabels.count(), 4);
+      assert.equal(await unitMap.getByText('Future Development', { exact: true }).count(), 0);
       assert.equal(await unitMap.getByRole('button').count(), 77);
-      const futureBounds = await futureLabels.first().boundingBox();
-      await page.mouse.move(futureBounds.x + futureBounds.width / 2, futureBounds.y + futureBounds.height / 2);
-      await page.mouse.click(futureBounds.x + futureBounds.width / 2, futureBounds.y + futureBounds.height / 2);
+      const futurePoint = await unitMap.evaluate((svg) => {
+        const point = new DOMPoint(430, 87).matrixTransform(svg.getScreenCTM());
+        return { x: point.x, y: point.y };
+      });
+      await page.mouse.move(futurePoint.x, futurePoint.y);
+      await page.mouse.click(futurePoint.x, futurePoint.y);
       assert.equal(await sitePlan.getByRole('group', { name: /quick details/ }).count(), 0);
       assert.equal(await sitePlan.getByRole('complementary', { name: 'Unit details' }).count(), 0);
       assert.equal(await page.getByRole('dialog').count(), 0);
