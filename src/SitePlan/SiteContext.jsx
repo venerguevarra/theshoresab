@@ -14,7 +14,7 @@ const phaseMarkers = [
 // against the registered lots and water so that their rendered boundaries are disjoint.
 export default function SiteContext({ view, wide }) {
   const phaseView = view === 'phase';
-  const lakeX = phaseView ? (wide ? 550 : 465) : 656;
+  const lakeX = phaseView ? (wide ? 535 : 435) : 656;
   const lakeY = phaseView ? (wide ? 600 : 651) : 713;
   const visibleMarkers = phaseView
     ? phaseMarkers.filter(([label]) => label !== '3' && (wide || label !== '2'))

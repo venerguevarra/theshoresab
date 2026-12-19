@@ -29,9 +29,18 @@ const outlinedActionOnDark = () => ({
 });
 
 const pages = [
-  { id: 'home', label: 'Home' },
-  { id: 'lots', label: 'Explore Lots' },
-  { id: 'contact', label: 'Contact Us' },
+  {
+    id: 'home', label: 'Home', title: 'The Shores at Lake Isle | Recreational Lots near Edmonton',
+    description: 'Explore bareland recreational lots near Edmonton at The Shores on Isle Lake, Alberta. View Phase 1A, discover the community vision and inquire about lots.',
+  },
+  {
+    id: 'lots', label: 'Explore Lots', title: 'Explore Phase 1A Lots | The Shores at Lake Isle',
+    description: 'Explore the interactive Phase 1A site plan at The Shores on Isle Lake, Alberta. View individual lot dimensions, sold status and inquiry options.',
+  },
+  {
+    id: 'contact', label: 'Contact Us', title: 'Lot Inquiries | Contact The Shores at Lake Isle',
+    description: 'Ask about bareland recreational lots at The Shores on Isle Lake, Alberta, or get information about planning a visit.',
+  },
 ];
 
 const overviewHash = '#/home/overview';
@@ -616,8 +625,9 @@ export default function App() {
   }, [hash]);
 
   useEffect(() => {
-    const title = pages.find(({ id }) => id === activePage).label;
-    document.title = activePage === 'home' ? 'The Shores at Lake Isle' : `${title} | The Shores at Lake Isle`;
+    const { title, description } = pages.find(({ id }) => id === activePage);
+    document.title = title;
+    document.querySelector('meta[name="description"]').content = description;
   }, [activePage]);
 
   return (

@@ -1,12 +1,14 @@
 .section {
   --paper-border-color: var(--line);
   --plan-padding: clamp(.875rem, 3vw, 2rem);
-  --map-land: #f1eee5;
-  --map-lot: #60768d;
-  --map-sold: #963d3e;
-  --map-proposed: #d9dbdd;
-  --map-proposed-line: #a0a5aa;
-  --map-water: #a8c9e3;
+  --map-land: #e5eadf;
+  --map-lot: #4e687e;
+  --map-sold: #8a3b47;
+  --map-proposed: #d3d7d6;
+  --map-proposed-line: #727b78;
+  --map-water: #9fc5dc;
+  --map-water-line: #7fa9c2;
+  --map-survey-line: #a9b2a2;
 }
 
 .header {
@@ -188,8 +190,8 @@
 .waterKey { --key-color: var(--map-water); }
 
 .lake, .pond { fill: var(--map-water); }
-.pond { stroke: #8bb4d3; stroke-width: 1; }
-.surveyLine { fill: none; stroke: #b7ae9b; stroke-width: 1; }
+.pond { stroke: var(--map-water-line); stroke-width: 1; }
+.surveyLine { fill: none; stroke: var(--map-survey-line); stroke-width: 1; }
 .proposed { fill: var(--map-proposed); stroke: var(--map-proposed-line); stroke-width: 1.1; }
 
 .phaseMarker circle {

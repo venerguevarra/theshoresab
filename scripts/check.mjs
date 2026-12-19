@@ -29,6 +29,22 @@ try {
       page.on('pageerror', (error) => errors.push(error.message));
       await page.goto(siteUrl);
       await checkPage(page, 'Lake life, closer to home', `home-${colorScheme}-${width}`, width);
+      assert.equal(await page.title(), 'The Shores at Lake Isle | Recreational Lots near Edmonton');
+      assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'), 'https://theshoresab.ca/');
+      assert.match(await page.locator('meta[name="description"]').getAttribute('content'), /bareland recreational lots near Edmonton/);
+      if (width === 1440 && colorScheme === 'light') {
+        const sharingImage = await page.locator('meta[property="og:image"]').getAttribute('content');
+        assert.equal(sharingImage, 'https://theshoresab.ca/images/lake-isle-area-1280.jpg');
+        const schema = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
+        assert.equal(schema['@type'], 'WebSite');
+        assert.equal(schema.url, 'https://theshoresab.ca/');
+        const sitemap = await page.request.get(new URL('sitemap.xml', siteUrl).href);
+        assert.ok(sitemap.ok());
+        assert.match(await sitemap.text(), /<loc>https:\/\/theshoresab\.ca\/<\/loc>/);
+        const robots = await page.request.get(new URL('robots.txt', siteUrl).href);
+        assert.ok(robots.ok());
+        assert.match(await robots.text(), /Sitemap: https:\/\/theshoresab\.ca\/sitemap\.xml/);
+      }
       const overview = page.getByLabel('The Shores at Lake Isle teaser');
       assert.ok((await overview.locator('source').getAttribute('src')).endsWith('/videos/the-shores-teaser.mp4'));
       const viewLotsLink = page.getByRole('link', { name: 'Explore lots', exact: true });
@@ -121,6 +137,8 @@ try {
       await page.goBack();
       await viewLotsLink.click();
       await checkPage(page, 'Find your lot', `lots-${colorScheme}-${width}`, width);
+      assert.equal(await page.title(), 'Explore Phase 1A Lots | The Shores at Lake Isle');
+      assert.match(await page.locator('meta[name="description"]').getAttribute('content'), /interactive Phase 1A site plan/);
       const sitePlan = page.getByRole('region', { name: 'Find your lot' });
       const unitMap = sitePlan.getByRole('group', { name: 'Phase 1A unit map' });
       await sitePlan.getByText('Select a numbered lot to view its details.', { exact: true }).waitFor();
@@ -261,7 +279,7 @@ try {
       await soldDetails.getByText('450 m²', { exact: true }).waitFor();
       assert.equal(await soldDetails.getByRole('link', { name: /Ask about unit/ }).count(), 0);
       assert.equal(await soldDetails.getByText('Price', { exact: true }).count(), 0);
-      assert.equal(await soldPlot.evaluate((plot) => getComputedStyle(plot).fill), 'rgb(150, 61, 62)');
+      assert.equal(await soldPlot.evaluate((plot) => getComputedStyle(plot).fill), 'rgb(138, 59, 71)');
       if (mobile) {
         await soldDetails.getByRole('button', { name: 'Close unit details' }).click();
         await soldDetails.waitFor({ state: 'hidden' });
@@ -420,6 +438,7 @@ try {
       await dialog.waitFor({ state: 'hidden' });
       await page.getByRole('navigation').getByRole('link', { name: 'Contact Us' }).click();
       await checkPage(page, 'Ask about a lot or phase', `contact-${colorScheme}-${width}`, width);
+      assert.equal(await page.title(), 'Lot Inquiries | Contact The Shores at Lake Isle');
       assert.equal(await page.locator('form [placeholder]').count(), 0);
       await page.getByLabel('Name').fill('   ');
       await page.getByLabel('Email').fill('invalid');

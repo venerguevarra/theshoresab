@@ -9,8 +9,8 @@ import styles from './SitePlan.module.css';
 const assetBase = import.meta.env.BASE_URL;
 const planBounds = {
   whole: [100, 24, 950, 895],
-  phase: [110, 48, 640, 620],
-  phaseMobile: [110, 48, 440, 665],
+  phase: [110, 48, 560, 620],
+  phaseMobile: [110, 48, 400, 665],
 };
 const planViews = [{ value: 'phase', label: 'Phase 1A' }, { value: 'whole', label: 'Whole site' }];
 const drawings = {
