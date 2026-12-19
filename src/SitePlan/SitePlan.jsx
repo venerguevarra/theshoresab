@@ -9,8 +9,8 @@ import styles from './SitePlan.module.css';
 const assetBase = import.meta.env.BASE_URL;
 const planBounds = {
   whole: [100, 24, 950, 895],
-  phase: [110, 48, 560, 620],
-  phaseMobile: [110, 48, 400, 665],
+  phase: [110, 48, 510, 525],
+  phaseMobile: [110, 48, 385, 615],
 };
 const planViews = [{ value: 'phase', label: 'Phase 1A' }, { value: 'whole', label: 'Whole site' }];
 const drawings = {
@@ -20,6 +20,28 @@ const drawings = {
 const lotTransform = [0.27867, -0.01102, 0.00898, 0.27533, 130.42, 74.02];
 const options = units.map(({ number }) => ({ value: String(number), label: `Unit ${number}` }));
 const numberFormat = new Intl.NumberFormat('en-CA');
+
+function unitAreaSqFt(areaM2) {
+  return areaM2 ? Math.round(areaM2 * 10.76391 / 10) * 10 : null;
+}
+
+function fitsAreaLabel(unit, label) {
+  const polygon = unit.points.split(/\s+/u).map((point) => point.split(',').map(Number));
+  const [x, y] = unit.center;
+  const halfWidth = label.length * 4.2;
+  const corners = [[x - 16, y - 24], [x + 16, y - 24], [x - 16, y], [x + 16, y],
+    [x - halfWidth, y + 2], [x + halfWidth, y + 2], [x - halfWidth, y + 22], [x + halfWidth, y + 22]];
+
+  return corners.every(([pointX, pointY]) => {
+    let inside = false;
+    for (let current = 0, previous = polygon.length - 1; current < polygon.length; previous = current++) {
+      const [a, b] = polygon[current];
+      const [c, d] = polygon[previous];
+      if ((b > pointY) !== (d > pointY) && pointX < (c - a) * (pointY - b) / (d - b) + a) inside = !inside;
+    }
+    return inside;
+  });
+}
 
 function planViewport(bounds, selected, zoom) {
   const [x, y, width, height] = bounds;
@@ -36,6 +58,7 @@ function planViewport(bounds, selected, zoom) {
 
 function UnitPlan({ view, selected, zoom, wide, onSelect, actionRadius, actionClassName }) {
   const bounds = view === 'phase' && !wide ? planBounds.phaseMobile : planBounds[view];
+  const showAreaLabels = wide && view === 'phase' && zoom > 1;
   const map = useRef(null);
   const previewElement = useRef(null);
   const [preview, setPreview] = useState(null);
@@ -96,6 +119,7 @@ function UnitPlan({ view, selected, zoom, wide, onSelect, actionRadius, actionCl
       ref={map}
       className={styles.unitPlan}
       data-view={view}
+      data-zoom={zoom}
       style={{ '--map-ratio': `${bounds[2]} / ${bounds[3]}` }}
       viewBox={planViewport(bounds, selected, zoom)}
       role="group"
@@ -108,11 +132,15 @@ function UnitPlan({ view, selected, zoom, wide, onSelect, actionRadius, actionCl
         {units.map((unit) => {
           const isSelected = selected?.number === unit.number;
           const isSold = inventory[unit.number]?.status === 'Sold';
+          const areaSqFt = unitAreaSqFt(inventory[unit.number]?.areaM2);
+          const areaLabel = areaSqFt ? `≈${numberFormat.format(areaSqFt)} ft²` : '';
+          const showArea = showAreaLabels && areaLabel && fitsAreaLabel(unit, areaLabel);
           return (
             <g
               key={unit.number}
               data-unit={unit.number}
               data-status={isSold ? 'sold' : undefined}
+              data-area-label={showArea || undefined}
               className={styles.plot}
               role="button"
               aria-label={`Select unit ${unit.number}`}
@@ -126,7 +154,10 @@ function UnitPlan({ view, selected, zoom, wide, onSelect, actionRadius, actionCl
               onKeyDown={(event) => handleKey(event, unit.number)}
             >
               <polygon points={unit.points} />
-              <text x={unit.center[0]} y={unit.center[1]} aria-hidden="true">{unit.number}</text>
+              <text className={styles.plotNumber} x={unit.center[0]} y={unit.center[1]} aria-hidden="true">{unit.number}</text>
+              {showArea && (
+                <text className={styles.plotArea} x={unit.center[0]} y={unit.center[1] + 12} aria-hidden="true">{areaLabel}</text>
+              )}
             </g>
           );
         })}
@@ -179,7 +210,7 @@ function UnitInquiry({ number, actionRadius, actionClassName, mt = 'lg' }) {
 
 function UnitFacts({ unit }) {
   const details = inventory[unit.number];
-  const areaSqFt = details?.areaM2 ? Math.round(details.areaM2 * 10.76391 / 10) * 10 : null;
+  const areaSqFt = unitAreaSqFt(details?.areaM2);
   const frontageFt = details?.frontageM ? Math.round(details.frontageM / 0.3048 * 10) / 10 : null;
 
   return (

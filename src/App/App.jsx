@@ -591,7 +591,7 @@ export default function App() {
   const [cookieSettingsOpen, setCookieSettingsOpen] = useState(false);
   const activePage = getPage(hash);
   const Page = pageContent[activePage];
-  const mainClasses = [styles.main, activePage !== 'home' && styles.innerPage, activePage === 'lots' && styles.lotsPage]
+  const mainClasses = [styles.main, activePage !== 'home' && styles.innerPage]
     .filter(Boolean)
     .join(' ');
 

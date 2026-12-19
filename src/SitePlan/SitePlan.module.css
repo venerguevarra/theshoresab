@@ -131,6 +131,7 @@
 
 .mapFrame {
   position: relative;
+  container-type: inline-size;
 }
 
 .siteContext {
@@ -267,9 +268,41 @@
   dominant-baseline: central;
 }
 
+.plot .plotArea {
+  display: none;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+@container (min-width: 56rem) {
+  .plot[data-area-label='true'] .plotNumber {
+    transform: translateY(-10px);
+    font-size: 20px;
+  }
+
+  .plot[data-area-label='true'] .plotArea {
+    display: block;
+  }
+}
+
+@container (min-width: 44rem) and (max-width: 55.999rem) {
+  .unitPlan[data-zoom='2'] .plot[data-area-label='true'] .plotNumber {
+    transform: translateY(-10px);
+    font-size: 20px;
+  }
+
+  .unitPlan[data-zoom='2'] .plot[data-area-label='true'] .plotArea {
+    display: block;
+  }
+}
+
 @media (max-width: 55.999rem) {
   .unitPlan[data-view='phase'] .plot text {
     font-size: 36px;
+  }
+
+  .unitPlan[data-view='phase'] .lakeLabel {
+    font-size: 18px;
   }
 }
 

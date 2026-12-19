@@ -285,10 +285,18 @@ try {
         await soldDetails.waitFor({ state: 'hidden' });
       }
       await resetMap.click();
+      assert.equal(await unitMap.locator('[data-area-label]').count(), 0);
       await sitePlan.getByRole('button', { name: 'Zoom in' }).click();
       assert.notEqual(await unitMap.getAttribute('viewBox'), originalViewBox);
+      if (mobile) {
+        assert.equal(await unitMap.locator('[data-area-label]').count(), 0);
+      } else {
+        const area = unit36.getByText('≈4,840 ft²', { exact: true });
+        assert.ok(await area.isVisible());
+      }
       await resetMap.click();
       assert.equal(await unitMap.getAttribute('viewBox'), originalViewBox);
+      assert.equal(await unitMap.locator('[data-area-label]').count(), 0);
       await unitFinder.fill('77');
       await page.getByRole('option', { name: 'Unit 77', exact: true }).waitFor();
       await unitFinder.press('ArrowDown');
