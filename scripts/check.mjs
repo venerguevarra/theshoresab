@@ -187,18 +187,19 @@ try {
       assert.ok(southernUnit.y > northernUnit.y + northernUnit.height);
       assert.equal(await unitMap.getByRole('button', { name: /^Select unit \d+$/ }).count(), 77);
       const phaseMapBounds = await unitMap.boundingBox();
+      assert.equal(await unitMap.getByRole('img', { name: 'Whole-site overview showing Isle Lake' }).count(), 0);
       assert.ok(await unitMap.evaluate((svg) => Math.abs(svg.getBoundingClientRect().width - svg.parentElement.getBoundingClientRect().width) < 1));
       const phaseFeatures = await unitMap.locator('[data-unit] polygon').evaluateAll((plots) => plots.map((plot) => {
         const { x, y, right, bottom } = plot.getBoundingClientRect();
         return { x, y, right, bottom };
       }));
-      const lakeBounds = await unitMap.getByText('Isle Lake', { exact: true }).boundingBox();
-      assert.ok([...phaseFeatures, { x: lakeBounds.x, y: lakeBounds.y, right: lakeBounds.x + lakeBounds.width, bottom: lakeBounds.y + lakeBounds.height }].every((feature) =>
+      assert.ok(phaseFeatures.every((feature) =>
         feature.x >= phaseMapBounds.x && feature.y >= phaseMapBounds.y &&
         feature.right <= phaseMapBounds.x + phaseMapBounds.width && feature.bottom <= phaseMapBounds.y + phaseMapBounds.height));
+      assert.equal(await unitMap.getByText('Isle Lake', { exact: true }).count(), 0);
       await page.mouse.move(0, 0);
       await unitMap.screenshot({ path: `screenshots/phase-lake-${colorScheme}-${width}.png` });
-      assert.equal(await unitMap.locator('[data-status="sold"]').count(), soldNumbers.length);
+      assert.equal(await unitMap.locator('[data-unit][data-status="sold"]').count(), soldNumbers.length);
       const sidePanel = sitePlan.getByRole('complementary', { name: 'Unit details' });
       assert.equal(await sidePanel.isVisible(), false);
       const unselectedMapWidth = (await unitMap.boundingBox()).width;
@@ -285,18 +286,13 @@ try {
         await soldDetails.waitFor({ state: 'hidden' });
       }
       await resetMap.click();
-      assert.equal(await unitMap.locator('[data-area-label]').count(), 0);
+      assert.equal(await unitMap.locator('[data-unit] text').count(), 77);
       await sitePlan.getByRole('button', { name: 'Zoom in' }).click();
       assert.notEqual(await unitMap.getAttribute('viewBox'), originalViewBox);
-      if (mobile) {
-        assert.equal(await unitMap.locator('[data-area-label]').count(), 0);
-      } else {
-        const area = unit36.getByText('≈4,840 ft²', { exact: true });
-        assert.ok(await area.isVisible());
-      }
+      assert.equal(await unitMap.locator('[data-unit] text').count(), 77);
       await resetMap.click();
       assert.equal(await unitMap.getAttribute('viewBox'), originalViewBox);
-      assert.equal(await unitMap.locator('[data-area-label]').count(), 0);
+      assert.equal(await unitMap.locator('[data-unit] text').count(), 77);
       await unitFinder.fill('77');
       await page.getByRole('option', { name: 'Unit 77', exact: true }).waitFor();
       await unitFinder.press('ArrowDown');
