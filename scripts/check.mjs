@@ -44,8 +44,10 @@ try {
       const goldAction = await viewLotsLink.evaluate((link) => getComputedStyle(link).backgroundColor);
       const factsBounds = await facts.boundingBox();
       assert.ok(factsBounds.y + factsBounds.height >= height - 1);
-      assert.deepEqual(await facts.locator('dd').allTextContents(), ['77', '261', '58.6 acres', '36%+', '45–55 min']);
-      await facts.getByText('Proposed future units', { exact: true }).waitFor();
+      assert.deepEqual(await facts.locator('dd').allTextContents(), ['77', '200+', '58.6 acres', '36%+', '45–55 min']);
+      await facts.getByText('Bareland units in Phase 1A', { exact: true }).waitFor();
+      await facts.getByText('Additional approved bareland units in future phases', { exact: true }).waitFor();
+      await page.getByText('with future phases extending east and south', { exact: false }).waitFor();
       await facts.getByText('Estimated drive west of Edmonton', { exact: true }).waitFor();
       const valueRows = await facts.locator('dd').evaluateAll((values) =>
         values.map((value) => Math.round(value.getBoundingClientRect().top)));
@@ -89,7 +91,7 @@ try {
       const teaserBounds = await overview.boundingBox();
       const visionPhotoBounds = await vision.getByRole('button', { name: /^View photo:/ }).first().boundingBox();
       assert.ok(teaserBounds.y + teaserBounds.height <= visionPhotoBounds.y);
-      await vision.getByText('Proposed future phases extend east of Phase 1A.', { exact: false }).waitFor();
+      await vision.getByText('a lakeside linear park and interconnected walking trails', { exact: false }).waitFor();
       assert.equal(await vision.getByText('Concept rendering', { exact: true }).count(), 4);
       await page.getByText('Includes artist’s renderings of the planned community.', { exact: true }).waitFor();
       const bannerBounds = await overview.boundingBox();
@@ -128,6 +130,7 @@ try {
       assert.equal(await phaseOneTab.getAttribute('aria-selected'), 'true');
       assert.equal(await unitMap.getAttribute('data-view'), 'phase');
       assert.equal(await unitMap.getAttribute('data-rotated'), null);
+      assert.equal(await sitePlan.getByRole('button', { name: 'View registered plan', exact: true }).count(), 0);
       await wholeSiteTab.click();
       const wholeViewBox = await unitMap.getAttribute('viewBox');
       const wholeScale = await unitMap.evaluate((svg) => svg.getScreenCTM().a);
@@ -331,36 +334,31 @@ try {
         assert.ok(Math.abs(planTabsBounds.y + planTabsBounds.height - unitFinderBounds.y - unitFinderBounds.height) < 2);
         assert.ok(Math.abs(zoomBounds.y + zoomBounds.height - unitFinderBounds.y - unitFinderBounds.height) < 2);
       }
-      const surveyButton = sitePlan.getByRole('button', { name: 'View registered plan', exact: true });
-      await surveyButton.waitFor();
+      assert.equal(await sitePlan.getByRole('button', { name: 'View registered plan', exact: true }).count(), 0);
       if (width !== 320 && colorScheme === 'light') {
-        for (const [button, title] of [
-          ['View registered plan', 'Registered plan 172 1569'],
-          ['View whole-site drawing', 'Original whole-site drawing'],
-        ]) {
-          await sitePlan.getByRole('button', { name: button, exact: true }).click();
-          const drawing = page.getByRole('dialog', { name: title });
-          assert.ok((await drawing.getByRole('heading').evaluate((element) => getComputedStyle(element).fontFamily)).includes('Cormorant Garamond'));
-          const preview = drawing.getByRole('img', { name: title });
-          await preview.evaluate((image) => image.decode());
-          const download = drawing.getByRole('link', { name: 'Download PDF' });
-          const closeDrawing = drawing.getByRole('button', { name: 'Close drawing preview' });
-          const downloadBounds = await download.boundingBox();
-          const closeBounds = await closeDrawing.boundingBox();
-          if (mobile) {
-            assert.ok(Math.abs(downloadBounds.x + downloadBounds.width - closeBounds.x - closeBounds.width) < 2);
-          } else {
-            assert.ok(downloadBounds.x + downloadBounds.width < closeBounds.x);
-            assert.ok(Math.abs(downloadBounds.y + downloadBounds.height / 2 - closeBounds.y - closeBounds.height / 2) < 2);
-          }
-          assert.notEqual(await download.getAttribute('download'), null);
-          const pdf = await page.request.get(new URL(await download.getAttribute('href'), page.url()).href);
-          assert.ok(pdf.ok());
-          assert.match(pdf.headers()['content-type'], /^application\/pdf/);
-          await page.screenshot({ path: `screenshots/plan-drawing-${title.startsWith('Registered') ? 'registered' : 'whole'}-${width}.png`, animations: 'disabled' });
-          await closeDrawing.click();
-          await drawing.waitFor({ state: 'hidden' });
+        await sitePlan.getByRole('button', { name: 'View whole-site drawing', exact: true }).click();
+        const title = 'Original whole-site drawing';
+        const drawing = page.getByRole('dialog', { name: title });
+        assert.ok((await drawing.getByRole('heading').evaluate((element) => getComputedStyle(element).fontFamily)).includes('Cormorant Garamond'));
+        const preview = drawing.getByRole('img', { name: title });
+        await preview.evaluate((image) => image.decode());
+        const download = drawing.getByRole('link', { name: 'Download PDF' });
+        const closeDrawing = drawing.getByRole('button', { name: 'Close drawing preview' });
+        const downloadBounds = await download.boundingBox();
+        const closeBounds = await closeDrawing.boundingBox();
+        if (mobile) {
+          assert.ok(Math.abs(downloadBounds.x + downloadBounds.width - closeBounds.x - closeBounds.width) < 2);
+        } else {
+          assert.ok(downloadBounds.x + downloadBounds.width < closeBounds.x);
+          assert.ok(Math.abs(downloadBounds.y + downloadBounds.height / 2 - closeBounds.y - closeBounds.height / 2) < 2);
         }
+        assert.notEqual(await download.getAttribute('download'), null);
+        const pdf = await page.request.get(new URL(await download.getAttribute('href'), page.url()).href);
+        assert.ok(pdf.ok());
+        assert.match(pdf.headers()['content-type'], /^application\/pdf/);
+        await page.screenshot({ path: `screenshots/plan-drawing-whole-${width}.png`, animations: 'disabled' });
+        await closeDrawing.click();
+        await drawing.waitFor({ state: 'hidden' });
       }
       const listingBounds = await sitePlan.boundingBox();
       const location = page.getByRole('region', { name: 'Find The Shores', exact: true });

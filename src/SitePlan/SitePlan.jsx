@@ -14,7 +14,6 @@ const planBounds = {
 };
 const planViews = [{ value: 'phase', label: 'Phase 1A' }, { value: 'whole', label: 'Whole site' }];
 const drawings = {
-  registered: { title: 'Registered plan 172 1569', image: 'phase-1a-registered-plan.webp', pdf: 'phase-1a-registered-plan-1721569.pdf' },
   whole: { title: 'Original whole-site drawing', image: 'whole-site-plan.webp', pdf: 'whole-site-plan-2025.pdf' },
 };
 // Align the registered Phase 1A trace to the north-up whole-site drawing.
@@ -264,16 +263,13 @@ export default function SitePlan({ actionRadius, actionClassName }) {
         actionRadius={actionRadius}
         actionClassName={actionClassName}
       />
-      <div className={styles.references}>
-        <Button variant="default" radius={actionRadius} aria-haspopup="dialog" onClick={() => openDrawing(drawings.registered)}>
-          View registered plan
-        </Button>
-        {view === 'whole' && (
+      {view === 'whole' && (
+        <div className={styles.references}>
           <Button variant="default" radius={actionRadius} aria-haspopup="dialog" onClick={() => openDrawing(drawings.whole)}>
             View whole-site drawing
           </Button>
-        )}
-      </div>
+        </div>
+      )}
     </>
   );
 

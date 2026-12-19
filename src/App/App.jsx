@@ -127,8 +127,8 @@ const visionPhotos = [
 ];
 
 const projectFacts = [
-  { value: '77', label: 'Registered Phase 1A units' },
-  { value: '261', label: 'Proposed future units' },
+  { value: '77', label: 'Bareland units in Phase 1A' },
+  { value: '200+', label: 'Additional approved bareland units in future phases' },
   { value: '58.6 acres', label: 'Mainland site area' },
   { value: '36%+', label: 'Conservation & park reserve' },
   { value: '45–55 min', label: 'Estimated drive west of Edmonton' },
@@ -250,8 +250,8 @@ function Home() {
             <div className={styles.heroCopy}>
               <Title order={1} id="home-title">Lake life, closer to home</Title>
               <Text className={styles.lead}>
-                The Shores is a master-planned recreational community by Richland Developments, taking shape on the north shore of Isle Lake.
-                Discover the registered lots in Phase 1A.
+                The Shores is a master-planned recreational community by Richland Developments on the north shore of Isle Lake.
+                Explore available bareland lots in Phase 1A, with future phases extending east and south.
               </Text>
             </div>
             <div className={styles.heroActions}>
@@ -315,8 +315,8 @@ function Home() {
           <div className={styles.visionIntro}>
             <Title order={2} id="overview-heading">The long-term vision</Title>
             <Text className={styles.lead}>
-              Proposed future phases extend east of Phase 1A. The resort vision is shaped around generous open space,
-              pondside trails, a clubhouse and shared waterfront gathering areas.
+              The next phases are planned to bring neighbours together with amenity areas, recreational facilities,
+              a lakeside linear park and interconnected walking trails winding around ponds and through treed reserves.
             </Text>
           </div>
           <figure className={styles.overviewMedia}>
@@ -364,7 +364,7 @@ function Home() {
           />
           <div className={styles.homeDetailCopy}>
             <Title order={2} id="home-phase">Explore Phase 1A</Title>
-            <Text className={styles.lead}>Explore the 77 registered units on our interactive site plan and discover the lot that interests you.</Text>
+            <Text className={styles.lead}>Find your ideal bareland lot in Phase 1A. Explore available lots and their details on our interactive site plan.</Text>
             <Button component="a" href="#/lots" size="md" radius={actionRadius} className={styles.primaryAction}>
               See lot details
             </Button>
