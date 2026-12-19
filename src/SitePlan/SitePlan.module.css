@@ -11,14 +11,12 @@
 
 .header {
   padding: var(--plan-padding) var(--plan-padding) 0;
-  color: var(--muted);
 }
 
 .header h1 {
   color: var(--ink);
   font-size: clamp(2rem, 3.5vw, 2.75rem);
   line-height: 1.1;
-  margin-bottom: .35rem;
 }
 
 .content {

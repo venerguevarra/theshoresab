@@ -118,8 +118,8 @@ try {
       await page.getByRole('heading', { level: 1, name: 'Ask about a lot or phase' }).waitFor();
       await page.goBack();
       await viewLotsLink.click();
-      await checkPage(page, 'Explore lots at Lake Isle', `lots-${colorScheme}-${width}`, width);
-      const sitePlan = page.getByRole('region', { name: 'Explore lots at Lake Isle' });
+      await checkPage(page, 'Find your lot', `lots-${colorScheme}-${width}`, width);
+      const sitePlan = page.getByRole('region', { name: 'Find your lot' });
       const unitMap = sitePlan.getByRole('group', { name: 'Phase 1A unit map' });
       await sitePlan.getByText('Select a numbered lot to view its details.', { exact: true }).waitFor();
       const wholeSiteTab = sitePlan.getByRole('tab', { name: 'Whole site', exact: true });
@@ -265,7 +265,7 @@ try {
       await unitInquiry.click();
       assert.equal(await page.getByLabel('Unit or phase of interest').inputValue(), 'Phase 1A, Unit 77');
       await page.goBack();
-      await page.getByRole('heading', { name: 'Explore lots at Lake Isle', exact: true }).waitFor();
+      await page.getByRole('heading', { name: 'Find your lot', exact: true }).waitFor();
       const progressVideo = page.locator('video');
       assert.ok(await progressVideo.evaluate((video) => video.paused && !video.autoplay));
       const gallery = page.getByRole('region', { name: 'A closer look at the site' });
@@ -422,9 +422,9 @@ try {
       await page.getByRole('alert').filter({ hasText: /Online inquiries are unavailable|We couldn’t send your inquiry/ }).waitFor();
       assert.equal(await page.getByLabel('Message').inputValue(), 'I would like to visit.');
       await page.goBack();
-      await page.getByRole('heading', { name: 'Explore lots at Lake Isle' }).waitFor({ timeout: 3000 });
+      await page.getByRole('heading', { name: 'Find your lot' }).waitFor({ timeout: 3000 });
       await page.reload();
-      await page.getByRole('heading', { name: 'Explore lots at Lake Isle' }).waitFor({ timeout: 3000 });
+      await page.getByRole('heading', { name: 'Find your lot' }).waitFor({ timeout: 3000 });
       assert.deepEqual(errors, []);
       await page.close();
     }

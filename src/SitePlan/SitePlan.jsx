@@ -266,8 +266,7 @@ export default function SitePlan({ actionRadius, actionClassName }) {
     <Paper component="section" className={styles.section} aria-labelledby="lots-heading" radius="lg" withBorder>
       <Tabs value={view} onChange={changeView} keepMounted={false} unstyled>
         <header className={styles.header}>
-          <Title order={1} id="lots-heading">Explore lots at Lake Isle</Title>
-          <Text>77 registered units in Phase 1A.</Text>
+          <Title order={1} id="lots-heading">Find your lot</Title>
         </header>
         <div className={styles.content}>
           <div className={styles.layout} data-details={showSidePanel || undefined}>
