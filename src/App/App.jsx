@@ -80,7 +80,7 @@ function PhotoPreview({ photo, children, ...modalProps }) {
   );
 }
 
-function SitePhoto({ image, alt, caption, height = 720, onView }) {
+function SitePhoto({ image, alt, concept = false, height = 720, onView }) {
   const [opened, setOpened] = useState(false);
 
   return (
@@ -103,10 +103,9 @@ function SitePhoto({ image, alt, caption, height = 720, onView }) {
           loading="lazy"
           alt={alt}
         />
-        {caption && (
+        {concept && (
           <span className={styles.conceptCaption}>
             <span>Concept rendering</span>
-            <strong>{caption}</strong>
           </span>
         )}
         <span className={styles.photoAction} aria-hidden="true">
@@ -128,11 +127,31 @@ const sitePhotos = [
   { image: 'lake-isle-site-sunset', alt: 'Homes and marked ground near Lake Isle at sunset', height: 960 },
 ];
 
-const visionPhotos = [
-  { image: 'vision-pond-trail', height: 604, caption: 'Pond trail and open space', alt: 'Concept rendering of a path curving around the pond' },
-  { image: 'vision-loop-roads', caption: 'Homes along the loop roads', alt: 'Concept rendering of homes beside curving roads near Lake Isle' },
-  { image: 'vision-clubhouse', height: 604, caption: 'Clubhouse and gathering space', alt: 'Concept rendering of people gathering outside a clubhouse' },
-  { image: 'vision-waterfront', height: 604, caption: 'Waterfront and boat launch', alt: 'Concept rendering of a boat launch and gathering area by the lake' },
+const plannedAmenities = [
+  {
+    image: 'vision-clubhouse', height: 604,
+    alt: 'Concept rendering of people gathering outside a clubhouse',
+    title: 'A place to unwind',
+    description: 'The resort clubhouse concept includes an indoor pool, hot tub and fitness lounge. Imagine relaxing after a day on the lake or catching up with neighbours.',
+  },
+  {
+    image: 'vision-waterfront', height: 604,
+    alt: 'Concept rendering of a boat launch and gathering area by the lake',
+    title: 'More time by the water',
+    description: 'A sandy beach, docks and community fire pits are envisioned for sunny afternoons on the water and memorable evenings along the shore.',
+  },
+  {
+    image: 'vision-pond-trail', height: 604,
+    alt: 'Concept rendering of a path curving around the pond',
+    title: 'Nature at your doorstep',
+    description: 'From peaceful morning walks to family adventures, the planned lakeside linear park and interconnected trails would wind around ponds and through treed reserves.',
+  },
+  {
+    image: 'vision-loop-roads',
+    alt: 'Concept rendering of homes beside curving roads near Lake Isle',
+    title: 'A retreat for every season',
+    description: 'The long-term community concept includes a gated entrance, paved roads and four-season utilities, with a vision of lakeside living that extends beyond summer.',
+  },
 ];
 
 const projectFacts = [
@@ -349,9 +368,28 @@ function Home() {
               Includes artist’s renderings of the planned community.
             </Text>
           </figure>
-          <div className={styles.visionGrid}>
-            {visionPhotos.map((photo) => <SitePhoto key={photo.image} {...photo} />)}
-          </div>
+          <section className={styles.amenities} aria-labelledby="amenities-heading">
+            <div className={styles.visionIntro}>
+              <Title order={2} id="amenities-heading">Planned amenities</Title>
+              <Text className={styles.lead}>
+                Discover a vision for life at The Shores, where recreation, nature and time together are part of the everyday experience.
+              </Text>
+            </div>
+            <div className={styles.visionGrid}>
+              {plannedAmenities.map(({ title, description, ...photo }) => (
+                <article key={photo.image} className={styles.amenity}>
+                  <SitePhoto {...photo} concept />
+                  <div className={styles.amenityCopy}>
+                    <Title order={3}>{title}</Title>
+                    <Text>{description}</Text>
+                  </div>
+                </article>
+              ))}
+            </div>
+            <Text size="sm" className={styles.amenitiesNote}>
+              Artist’s renderings illustrate the long-term vision. Specific amenities, access and timing are subject to final plans.
+            </Text>
+          </section>
         </div>
       </section>
       <div className={`${styles.container} ${styles.homeDetails}`}>

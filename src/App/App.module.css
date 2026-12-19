@@ -230,7 +230,8 @@
 .homeDetails {
   display: grid;
   gap: clamp(1rem, 2vw, 1.5rem);
-  padding-block: clamp(2rem, 5vw, 4rem);
+  padding-block: clamp(1.5rem, 3vw, 2rem) clamp(2rem, 5vw, 4rem);
+  border-top: 1px solid var(--line);
 }
 
 .homeDetails .homeDetail {
@@ -395,7 +396,7 @@
 }
 
 .overview {
-  padding-block: clamp(2rem, 5vw, 4rem);
+  padding-block: clamp(2rem, 5vw, 4rem) clamp(1.25rem, 2.5vw, 2rem);
 }
 
 .overview:focus {
@@ -419,15 +420,44 @@
   text-wrap: pretty;
 }
 
+.amenities {
+  display: grid;
+  gap: clamp(1.5rem, 3vw, 2rem);
+  margin-top: clamp(1rem, 3vw, 2.5rem);
+}
+
 .visionGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1rem;
+  gap: clamp(2rem, 4vw, 3rem) clamp(1.25rem, 3vw, 2rem);
 }
 
 .visionGrid img {
   aspect-ratio: 16 / 9;
   object-fit: cover;
+}
+
+.amenity {
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.amenityCopy {
+  display: grid;
+  gap: .5rem;
+  text-wrap: pretty;
+}
+
+.amenityCopy p,
+.amenitiesNote {
+  color: var(--muted);
+}
+
+.amenitiesNote {
+  text-align: center;
+  text-wrap: pretty;
 }
 
 .conceptCaption {

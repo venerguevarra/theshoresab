@@ -53,7 +53,7 @@ try {
       assert.equal(await visionLink.getAttribute('href'), '#/home/overview');
       const homeSections = page.getByRole('main').getByRole('heading', { level: 2 });
       assert.deepEqual(await homeSections.allTextContents(), [
-        'The Shores at a glance', 'A weekend escape', 'The long-term vision', 'Explore Phase 1A', 'Planning a visit?',
+        'The Shores at a glance', 'A weekend escape', 'The long-term vision', 'Planned amenities', 'Explore Phase 1A', 'Planning a visit?',
       ]);
       const facts = page.getByRole('region', { name: 'The Shores at a glance' });
       const navyPanel = await facts.evaluate((section) => getComputedStyle(section).backgroundColor);
@@ -104,11 +104,19 @@ try {
       await lakeLife.getByText('Highways 16 and 633', { exact: false }).waitFor();
       await lakeLife.getByText('23 km² lake', { exact: false }).waitFor();
       const vision = page.getByRole('region', { name: 'The long-term vision' });
+      const amenities = page.getByRole('region', { name: 'Planned amenities' });
       const teaserBounds = await overview.boundingBox();
-      const visionPhotoBounds = await vision.getByRole('button', { name: /^View photo:/ }).first().boundingBox();
+      const visionPhotoBounds = await amenities.getByRole('button', { name: /^View photo:/ }).first().boundingBox();
       assert.ok(teaserBounds.y + teaserBounds.height <= visionPhotoBounds.y);
       await vision.getByText('a lakeside linear park and interconnected walking trails', { exact: false }).waitFor();
-      assert.equal(await vision.getByText('Concept rendering', { exact: true }).count(), 4);
+      assert.equal(await amenities.getByText('Concept rendering', { exact: true }).count(), 4);
+      assert.deepEqual(await amenities.getByRole('heading', { level: 3 }).allTextContents(), [
+        'A place to unwind', 'More time by the water', 'Nature at your doorstep', 'A retreat for every season',
+      ]);
+      const amenitiesNote = amenities.getByText('Specific amenities, access and timing are subject to final plans.', { exact: false });
+      const noteBounds = await amenitiesNote.boundingBox();
+      const phaseCardBounds = await page.getByRole('region', { name: 'Explore Phase 1A' }).boundingBox();
+      assert.ok(phaseCardBounds.y - (noteBounds.y + noteBounds.height) <= 72);
       await page.getByText('Includes artist’s renderings of the planned community.', { exact: true }).waitFor();
       const bannerBounds = await overview.boundingBox();
       const linkBounds = await viewLotsLink.boundingBox();
