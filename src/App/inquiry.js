@@ -5,6 +5,7 @@ export const inquiryLimits = { name: 100, email: 254, phone: 40, lotOrPhase: 100
 const configuredEndpoint = import.meta.env.VITE_INQUIRY_ENDPOINT?.trim();
 const inquiryEndpoint = configuredEndpoint && URL.canParse(configuredEndpoint)
   && new URL(configuredEndpoint).protocol === 'https:' ? configuredEndpoint : '';
+const isFormspark = inquiryEndpoint && new URL(inquiryEndpoint).hostname === 'submit-form.com';
 
 const configuredEmail = import.meta.env.VITE_CONTACT_EMAIL?.trim();
 export const contactEmail = configuredEmail && emailPattern.test(configuredEmail) ? configuredEmail : '';
@@ -36,13 +37,16 @@ export async function sendInquiry(data) {
 
   const response = await fetch(inquiryEndpoint, {
     method: 'POST',
-    headers: { Accept: 'application/json' },
-    body: data,
+    headers: isFormspark
+      ? { Accept: 'application/json', 'Content-Type': 'application/json' }
+      : { Accept: 'application/json' },
+    body: isFormspark ? JSON.stringify(Object.fromEntries(data)) : data,
     credentials: 'omit',
     redirect: 'error',
     signal: AbortSignal.timeout(15000),
   });
 
+  if (isFormspark && response.status === 402) return 'Online inquiries are unavailable right now. Please try again later.';
   if (response.status === 429) return 'Too many attempts. Wait a moment before trying again.';
   if (response.status === 204) return '';
   if (response.ok && response.headers.get('content-type')?.includes('application/json')) {
