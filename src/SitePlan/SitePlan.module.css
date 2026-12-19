@@ -368,6 +368,14 @@
 .properties dd {
   margin: 0;
   font-weight: 600;
+  text-align: right;
+}
+
+.properties dd span {
+  display: block;
+  color: var(--muted);
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 400;
 }
 
 .details {

@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { ActionIcon, Badge, Button, Modal, Paper, Select, Tabs, Text, ThemeIcon, Title } from '@mantine/core';
+import { ActionIcon, Badge, Button, Group, Modal, Paper, Select, Tabs, Text, ThemeIcon, Title } from '@mantine/core';
 import { useHotkeys, useMediaQuery, useTimeout } from '@mantine/hooks';
 import units from './phase-one-units.json';
 import inventory from './phase-one-inventory.json';
@@ -165,25 +165,38 @@ function UnitPlan({ view, selected, zoom, wide, onSelect, actionRadius, actionCl
 }
 
 function UnitInquiry({ number, actionRadius, actionClassName, mt = 'lg' }) {
+  if (inventory[number]?.status === 'Sold') return null;
+
   return (
-    <Button component="a" href={`#/contact?unit=${number}`} mt={mt} radius={actionRadius} className={actionClassName}>
-      Ask about unit {number}
-    </Button>
+    <Group justify="center" mt={mt}>
+      <Button component="a" href={`#/contact?unit=${number}`} radius={actionRadius} className={actionClassName}>
+        Ask about unit {number}
+      </Button>
+    </Group>
   );
 }
 
 function UnitFacts({ unit }) {
   const details = inventory[unit.number];
+  const areaSqFt = details?.areaM2 ? Math.round(details.areaM2 * 10.76391 / 10) * 10 : null;
+  const frontageFt = details?.frontageM ? Math.round(details.frontageM / 0.3048 * 10) / 10 : null;
 
   return (
     <>
-      <Badge variant="default" size="md" className={styles.status} data-status={details?.status === 'Sold' ? 'sold' : undefined}>
-        {details?.status ?? 'Status to be confirmed'}
-      </Badge>
+      {details?.status && (
+        <Badge variant="default" size="md" className={styles.status} data-status={details.status === 'Sold' ? 'sold' : undefined}>
+          {details.status}
+        </Badge>
+      )}
       <dl className={styles.properties}>
-        <div><dt>Area</dt><dd>{details?.areaM2 ? `${numberFormat.format(details.areaM2)} m²` : 'To be confirmed'}</dd></div>
-        <div><dt>Frontage</dt><dd>{details?.frontageM ? `${numberFormat.format(details.frontageM)} m` : 'To be confirmed'}</dd></div>
-        <div><dt>Price</dt><dd>{details?.priceCad ? `$${numberFormat.format(details.priceCad)} CAD` : 'To be announced'}</dd></div>
+        <div>
+          <dt>Approx. area</dt>
+          <dd>{areaSqFt ? <>{numberFormat.format(areaSqFt)} sq ft<span>{numberFormat.format(details.areaM2)} m²</span></> : 'To be confirmed'}</dd>
+        </div>
+        <div>
+          <dt>Approx. frontage</dt>
+          <dd>{frontageFt ? <>{numberFormat.format(frontageFt)} ft<span>{numberFormat.format(details.frontageM)} m</span></> : 'To be confirmed'}</dd>
+        </div>
       </dl>
     </>
   );

@@ -185,6 +185,12 @@ try {
         await sitePlan.getByText('Unit 36', { exact: true }).waitFor();
         await page.screenshot({ path: `screenshots/lots-hover-${colorScheme}-${width}.png` });
         const preview = sitePlan.getByRole('group', { name: 'Unit 36 quick details' });
+        await preview.getByText('4,840 sq ft', { exact: false }).waitFor();
+        await preview.getByText('450 m²', { exact: true }).waitFor();
+        assert.equal(await preview.getByText('Price', { exact: true }).count(), 0);
+        const previewBounds = await preview.boundingBox();
+        const previewInquiryBounds = await preview.getByRole('link', { name: 'Ask about unit 36' }).boundingBox();
+        assert.ok(Math.abs(previewBounds.x + previewBounds.width / 2 - previewInquiryBounds.x - previewInquiryBounds.width / 2) < 2);
         await unitMap.hover({ position: { x: 5, y: 5 } });
         await preview.waitFor({ state: 'hidden' });
         await unit36.locator('polygon').hover();
@@ -196,7 +202,13 @@ try {
       }
       const unitDetails = mobile ? page.getByRole('dialog', { name: /Unit 36$/ }) : sidePanel;
       await unitDetails.waitFor();
-      await unitDetails.getByText('Status to be confirmed').waitFor();
+      assert.equal(await unitDetails.getByText('Status to be confirmed', { exact: true }).count(), 0);
+      await unitDetails.getByText('450 m²', { exact: true }).waitFor();
+      await unitDetails.getByText('15 m', { exact: true }).waitFor();
+      assert.equal(await unitDetails.getByText('Price', { exact: true }).count(), 0);
+      const unitDetailsBounds = await unitDetails.boundingBox();
+      const inquiryBounds = await unitDetails.getByRole('link', { name: 'Ask about unit 36' }).boundingBox();
+      assert.ok(Math.abs(unitDetailsBounds.x + unitDetailsBounds.width / 2 - inquiryBounds.x - inquiryBounds.width / 2) < 2);
       await page.screenshot({ path: `screenshots/lots-details-${colorScheme}-${width}.png`, animations: 'disabled' });
       if (mobile) {
         const dialogBounds = await unitDetails.boundingBox();
@@ -230,9 +242,18 @@ try {
       assert.equal((await unitMap.boundingBox()).width, unselectedMapWidth);
       const soldUnit = unitMap.getByRole('button', { name: 'Select unit 38', exact: true });
       const soldPlot = soldUnit.locator('polygon');
+      if (!mobile) {
+        await soldPlot.hover();
+        const soldPreview = sitePlan.getByRole('group', { name: 'Unit 38 quick details' });
+        await soldPreview.getByText('Sold', { exact: true }).waitFor();
+        assert.equal(await soldPreview.getByRole('link', { name: /Ask about unit/ }).count(), 0);
+      }
       await soldPlot.click();
       const soldDetails = mobile ? page.getByRole('dialog', { name: /Unit 38$/ }) : sidePanel;
       await soldDetails.getByText('Sold', { exact: true }).waitFor();
+      await soldDetails.getByText('450 m²', { exact: true }).waitFor();
+      assert.equal(await soldDetails.getByRole('link', { name: /Ask about unit/ }).count(), 0);
+      assert.equal(await soldDetails.getByText('Price', { exact: true }).count(), 0);
       assert.equal(await soldPlot.evaluate((plot) => getComputedStyle(plot).fill), 'rgb(150, 61, 62)');
       if (mobile) {
         await soldDetails.getByRole('button', { name: 'Close unit details' }).click();
