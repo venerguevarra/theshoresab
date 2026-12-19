@@ -152,15 +152,9 @@
 .unitPlan {
   display: block;
   width: 100%;
-  aspect-ratio: 950 / 895;
+  aspect-ratio: var(--map-ratio);
   background: var(--map-land);
   border-radius: var(--mantine-radius-md);
-}
-
-.unitPlan[data-view='phase'] {
-  aspect-ratio: 665 / 450;
-  max-width: calc(58rem * 665 / 450);
-  margin-inline: auto;
 }
 
 .legend {
@@ -269,6 +263,12 @@
 .plot text {
   text-anchor: middle;
   dominant-baseline: central;
+}
+
+@media (max-width: 55.999rem) {
+  .unitPlan[data-view='phase'] .plot text {
+    font-size: 36px;
+  }
 }
 
 .plot:hover polygon,

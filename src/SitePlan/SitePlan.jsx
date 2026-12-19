@@ -7,7 +7,11 @@ import SiteContext from './SiteContext';
 import styles from './SitePlan.module.css';
 
 const assetBase = import.meta.env.BASE_URL;
-const planBounds = { whole: [100, 24, 950, 895], phase: [110, 48, 450, 665] };
+const planBounds = {
+  whole: [100, 24, 950, 895],
+  phase: [110, 48, 640, 620],
+  phaseMobile: [110, 48, 440, 665],
+};
 const planViews = [{ value: 'phase', label: 'Phase 1A' }, { value: 'whole', label: 'Whole site' }];
 const drawings = {
   registered: { title: 'Registered plan 172 1569', image: 'phase-1a-registered-plan.webp', pdf: 'phase-1a-registered-plan-1721569.pdf' },
@@ -18,8 +22,8 @@ const lotTransform = [0.27867, -0.01102, 0.00898, 0.27533, 130.42, 74.02];
 const options = units.map(({ number }) => ({ value: String(number), label: `Unit ${number}` }));
 const numberFormat = new Intl.NumberFormat('en-CA');
 
-function planViewport(view, selected, zoom, rotated) {
-  const [x, y, width, height] = planBounds[view];
+function planViewport(bounds, selected, zoom) {
+  const [x, y, width, height] = bounds;
   const [a, b, c, d, e, f] = lotTransform;
   const [lotX, lotY] = selected?.center ?? [];
   const centerX = selected ? a * lotX + c * lotY + e : 265;
@@ -28,13 +32,11 @@ function planViewport(view, selected, zoom, rotated) {
   const visibleHeight = height / zoom;
   const left = Math.max(x, Math.min(x + width - visibleWidth, centerX - visibleWidth / 2));
   const top = Math.max(y, Math.min(y + height - visibleHeight, centerY - visibleHeight / 2));
-  return (rotated
-    ? [-top - visibleHeight, left, visibleHeight, visibleWidth]
-    : [left, top, visibleWidth, visibleHeight]).join(' ');
+  return [left, top, visibleWidth, visibleHeight].join(' ');
 }
 
 function UnitPlan({ view, selected, zoom, wide, onSelect, actionRadius, actionClassName }) {
-  const rotated = view === 'phase';
+  const bounds = view === 'phase' && !wide ? planBounds.phaseMobile : planBounds[view];
   const map = useRef(null);
   const previewElement = useRef(null);
   const [preview, setPreview] = useState(null);
@@ -56,7 +58,7 @@ function UnitPlan({ view, selected, zoom, wide, onSelect, actionRadius, actionCl
   function previewUnit(event, unit) {
     if (!wide || event.pointerType !== 'mouse') return;
     cancelHide();
-    const frame = map.current.getBoundingClientRect();
+    const frame = map.current.parentElement.getBoundingClientRect();
     const plot = event.currentTarget.getBoundingClientRect();
     const onLeft = plot.left + plot.width / 2 > frame.left + frame.width / 2;
     setPreview({
@@ -95,15 +97,15 @@ function UnitPlan({ view, selected, zoom, wide, onSelect, actionRadius, actionCl
       ref={map}
       className={styles.unitPlan}
       data-view={view}
-      data-rotated={rotated || undefined}
-      viewBox={planViewport(view, selected, zoom, rotated)}
+      style={{ '--map-ratio': `${bounds[2]} / ${bounds[3]}` }}
+      viewBox={planViewport(bounds, selected, zoom)}
       role="group"
       aria-label="Phase 1A unit map"
       aria-describedby="site-plan-instructions site-plan-legend"
     >
       <desc id="sold-unit-description">Sold</desc>
-      <SiteContext view={view} rotated={rotated} />
-      <g transform={`${rotated ? 'rotate(90) ' : ''}matrix(${lotTransform.join(' ')})`}>
+      <SiteContext view={view} wide={wide} />
+      <g transform={`matrix(${lotTransform.join(' ')})`}>
         {units.map((unit) => {
           const isSelected = selected?.number === unit.number;
           const isSold = inventory[unit.number]?.status === 'Sold';
@@ -125,7 +127,7 @@ function UnitPlan({ view, selected, zoom, wide, onSelect, actionRadius, actionCl
               onKeyDown={(event) => handleKey(event, unit.number)}
             >
               <polygon points={unit.points} />
-              <text x={unit.center[0]} y={unit.center[1]} transform={rotated ? `rotate(-90 ${unit.center.join(' ')})` : undefined} aria-hidden="true">{unit.number}</text>
+              <text x={unit.center[0]} y={unit.center[1]} aria-hidden="true">{unit.number}</text>
             </g>
           );
         })}
