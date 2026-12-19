@@ -151,6 +151,7 @@ try {
       assert.equal(await sitePlan.getByRole('button', { name: 'View registered plan', exact: true }).count(), 0);
       await wholeSiteTab.click();
       const wholeViewBox = await unitMap.getAttribute('viewBox');
+      const wholeMapBounds = await unitMap.boundingBox();
       const wholeScale = await unitMap.evaluate((svg) => svg.getScreenCTM().a);
       assert.equal(await unitMap.getAttribute('data-view'), 'whole');
       assert.deepEqual(await unitMap.locator('[data-phase]').evaluateAll((markers) => markers.map((marker) => marker.dataset.phase)), ['1A', '1B', '2', '3', '4']);
@@ -187,6 +188,7 @@ try {
       assert.ok(southernUnit.y > northernUnit.y + northernUnit.height);
       assert.equal(await unitMap.getByRole('button', { name: /^Select unit \d+$/ }).count(), 77);
       const phaseMapBounds = await unitMap.boundingBox();
+      if (!mobile) assert.ok(Math.abs(phaseMapBounds.height - wholeMapBounds.height) < 2);
       assert.equal(await unitMap.getByRole('img', { name: 'Whole-site overview showing Isle Lake' }).count(), 0);
       assert.ok(await unitMap.evaluate((svg) => Math.abs(svg.getBoundingClientRect().width - svg.parentElement.getBoundingClientRect().width) < 1));
       const phaseFeatures = await unitMap.locator('[data-unit] polygon').evaluateAll((plots) => plots.map((plot) => {
