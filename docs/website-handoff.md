@@ -4,7 +4,7 @@
 
 - Repository `https://github.com/venerguevarra/theshoresab.git`. Work on `website-redesign` for the full site. It contains the code, web-ready media, inventory, and this handoff.
 - Team preview is [theshoresab.ca/preview/](https://theshoresab.ca/preview/). The coming-soon page remains at the public root until the full-site launch is explicitly approved.
-- Latest verified preview code revision is `adda1e251283516519df21eef0f4672525fa0c59` on `website-redesign`. The publishing commit on `main` is `2051462d133520d025321c47b6c3673f5fa1cd01`. [GitHub Actions run 50422922076](https://github.com/venerguevarra/theshoresab/actions/runs/50422922076) succeeded. The hosted JavaScript bundle matched the Formspark-configured local production build byte for byte. The public root still serves the coming-soon page. Later handoff-only commits can be ahead of this preview revision.
+- Latest verified preview code revision is `30f4c420e6ae762e7eb532e9a748c23503ca7bdb` on `website-redesign`. The publishing commit on `main` is `256994c8bb69076f1cb5d0a52c05496e8e3a51c8`. [GitHub Actions run 50424039799](https://github.com/venerguevarra/theshoresab/actions/runs/50424039799) succeeded. Hosted JavaScript and CSS matched the Formspark-configured production build byte for byte. The hosted north-up Phase 1A map, full-width framing, all 77 units, lake label, tab switching and inquiry link passed browser checks at 1440, 390 and 320 pixels. The public root still serves the coming-soon page. Later handoff-only commits can be ahead of this preview revision.
 - The latest browser checks passed at 1440, 390 and 320 pixels in both light and dark browser schemes. The production build and Mantine UI checker passed.
 
 ## Continue on another machine
