@@ -1,36 +1,87 @@
 # The Shores at Lake Isle website handoff
 
-## Branches and setup
+## Current state — December 18, 2026
 
-- Work on `website-redesign`. Record decisions and meaningful changes here, verify them, then commit and push to that branch.
-- GitHub Pages publishes `main` to `theshoresab.ca`. The coming-soon site remains live until the redesign is approved for deployment.
-- On another machine, clone or pull `website-redesign`, use Node 24 and pnpm 10.33.0, then run `pnpm install --frozen-lockfile` and `pnpm dev`.
-- The site uses React, Vite, and Mantine. The repository contains the web-ready media needed to run the site. Bring the original `richland_assets` folder separately to verify sources and make future media edits.
+- Repository `https://github.com/venerguevarra/theshoresab.git`. Work on `website-redesign` for the full site. It contains the code, web-ready media, inventory, and this handoff.
+- Team preview is [theshoresab.ca/preview/](https://theshoresab.ca/preview/). The coming-soon page remains at the public root until the full-site launch is explicitly approved.
+- Latest verified preview code revision is `113089a8c9c58812a5978309065562efb5bc2ee1` on `website-redesign`. The publishing commit on `main` is `59e97ccb6bf9bde729daf3842324cda64339b95f`. [GitHub Actions run 50418436306](https://github.com/venerguevarra/theshoresab/actions/runs/50418436306) succeeded. The hosted JavaScript bundle matched the local production build. Later handoff-only commits can be ahead of this preview revision.
+- The latest browser checks passed at 1440, 390 and 320 pixels in both light and dark browser schemes. The production build and Mantine UI checker passed.
+
+## Continue on another machine
+
+Install Git, Node.js 24, pnpm 10.33.0, and Google Chrome (the browser checks use Playwright's installed Chrome channel). Authenticate to GitHub with an account that has access to the repository. Use these commands for a fresh checkout.
+
+```sh
+git clone --branch website-redesign https://github.com/venerguevarra/theshoresab.git
+cd theshoresab
+pnpm install --frozen-lockfile
+pnpm dev
+```
+
+If you already have a checkout, run `git switch website-redesign` and `git pull --ff-only origin website-redesign`. Open the URL printed by Vite. The preview is built as a hash-routed React site, with `#/home`, `#/lots`, and `#/contact`.
+
+The frontend uses React 19, Vite 8, and Mantine 9.9.1. Read `AGENTS.md` before editing. Install the relevant Mantine agent skills on the new machine if they are available there. The application itself does not depend on those skills or on local asset paths. Copy the original `richland_assets` folder to the new machine separately for future source checks (plans, original videos, photos, branding artwork). The optimized assets required by the website are already committed under `public/`.
+
+Before committing any UI change, run:
+
+```sh
+pnpm build
+node ~/.agents/skills/mantine-ui/scripts/check.mjs src
+git diff --check
+```
+
+If the Mantine checker skill is installed in a different location, use its actual `scripts/check.mjs` path. Start `pnpm preview --host 127.0.0.1` in one terminal and run `node scripts/check.mjs` from another. Its default URL is `http://127.0.0.1:4173/`. Set `SITE_URL` when using a different preview URL. The script exercises navigation, the map, unit details, sold status, inquiry form, drawing previews, gallery, cookie preferences and responsive states. It saves screenshots in the ignored `screenshots/` directory. Review desktop/mobile screenshots and both browser color schemes. Commit verified changes with the updated handoff and push to `website-redesign`.
 
 ## Design and page decisions
 
-- Keep three pages in the navigation. **Home**, **Explore Lots**, and **Contact Us**. Home tells the project story in one scroll. Lots and Contact hold the next steps.
-- Keep the white header, original mark and wordmark, navy text, and restrained gold accents. Use Cormorant Garamond for headings and DM Sans for body text. Keep navigation labels visible and use buttons for actions and text links for secondary destinations.
-- **Home** opens with a full-width rendering, a short introduction, and two links. **Explore lots** is the primary action. **See the vision** jumps to the long-term vision section on Home. A compact facts section leads into the vision’s four labeled concepts and a video that autoplays muted and respects reduced motion. The page closes with Phase 1A details and a link to Contact for visit inquiries.
-- **Lots** leads with Phase 1A details and registered plan 172 1569. The full-width construction video plays on demand before the photo gallery. The photo strip scrolls horizontally when needed, and zoomed photos fill a consistent frame.
-- **Contact** lets visitors review a local inquiry draft. Connect a confirmed sales channel before launch. The current form sends and saves no inquiries.
+- Keep the three navigation pages **Home**, **Explore Lots**, and **Contact Us**. The white header uses the original mark and wordmark. The brand uses navy and restrained gold accents, Cormorant Garamond for headings and DM Sans for body text. The site uses its light brand appearance consistently across browser color preferences.
+- **Home.** “Lake life, closer to home” leads with a full-width concept rendering, Explore lots and See the vision. The navy facts strip contains 77 registered Phase 1A units, 261 proposed future units, 58.6 acres, 36%+ conservation and park reserve, and a 45–55 minute estimated drive west of Edmonton. The weekend escape card uses the owner-selected wide aerial photograph and highlights Highway 16/633 access, Lac Ste. Anne County, and the approximate 23 km² lake. The long-term vision uses the supplied teaser and four labeled concept images, followed by Phase 1A and visit cards. The development proposal is described as a vision.
+- **Explore Lots.** The compact white card is titled “Find your lot”. Phase 1A is the first and default tab, using the clockwise-rotated view on desktop and mobile with upright lot numbers and the correctly oriented north arrow. Whole site is second and north-up. Phase 1A includes all 77 selectable units and part of Isle Lake. Proposed phases 1B–4 are muted gray, undivided and non-interactive, with phase markers and a Future Development legend. The ponds and shoreline remain visible. Corrected gaps communicate the road corridors without a white overlay. The unit finder, zoom, reset, and registered-plan preview are functional. Whole site also offers the original drawing preview. Both drawings are downloadable.
+- **Lot details.** Desktop hover opens a brief preview that closes after pointer or focus leaves. Selecting a unit opens the desktop detail card. Phones open a centered modal on tap. Every unit displays approximate area and frontage in imperial and metric units. There is no price row or unconfirmed-status placeholder. Only confirmed sold units have a Sold badge, and those units retain their measurements with no inquiry action. The centered Ask about unit button on other units carries the unit number into Contact Us.
+- **Location and progress.** Find The Shores is on Explore Lots, with the Google Maps satellite embed, external Maps link, construction video, and photo gallery. Optional map cookies are accepted/rejected through the fixed bottom consent notice, with Cookie settings beside the map.
+- **Contact Us.** The navy contact form uses Send inquiry, required name/email/message, optional phone and unit/phase, field validation and submission/loading/error/success states. A configured email or phone appears as a contact link. Delivery depends on the configured HTTPS endpoint. The interface reports an error when the endpoint is missing. Confirm real message delivery before public launch.
 
-## Source files and open items
+## Key source files and lot data
 
-- **Plans and maps.** Use `Isle Lake phase 1A - registered 172 1569.pdf` for boundaries and unit numbering. Use `Whole site 2025.pdf` for future-phase context. The investor presentation, annotated unit map, and appraisal are background references. Confirm current prices, sizes, availability, services, and amenities before publishing them as buyer-facing facts.
-- **Photos and video.** Use the supplied aerial photos and original footage in `Pics` and `Videos`. The homepage teaser uses a web-compressed copy of `theshoresab_teaser.mp4`. The Lots progress video is an excerpt of `under_construction_video.MP4`. Label renderings wherever buyers might mistake them for completed work.
-- **Photo filenames.** Use descriptive lowercase words separated by hyphens, with the exported pixel width before the extension, such as `lake-isle-sunset-640.jpg` and `lake-isle-sunset-1280.jpg`.
-- **Branding.** The header uses `download.png` and wordmark outlines from `Logo Files/SVG Vector/5/5_9.svg` in the branding kit.
-- **Before launch.** Add a usable Phase 1A map and verified inventory when available, connect a working inquiry channel, and verify HTTPS on the custom domain.
-- **Contact configuration.** Set the public build variables `VITE_CONTACT_EMAIL` and `VITE_CONTACT_PHONE` to the approved display values. Set `VITE_INQUIRY_ENDPOINT` to an approved HTTPS endpoint that accepts a cross-origin multipart POST and returns JSON on success, or HTTP 204. These values are public. Configure delivery, spam protection, and validation with the receiving provider. The active team-preview workflow needs the same variables on its preview build step if the team should test real delivery.
+| File | Role |
+| --- | --- |
+| `src/App/App.jsx`, `src/App/App.module.css` | Navigation, homepage, media, map location, contact/cookie UI and page styling |
+| `src/App/inquiry.js` | Contact configuration, form validation and inquiry submission |
+| `src/SitePlan/SitePlan.jsx`, `src/SitePlan/SitePlan.module.css` | Interactive map, tabs, selection, hover and modal details |
+| `src/SitePlan/phase-one-units.json` | The 77 registered unit outline traces and label centers |
+| `src/SitePlan/phase-one-inventory.json` | Unit-specific approximate area in m², frontage in m, and confirmed statuses |
+| `src/SitePlan/SiteContext.jsx`, `src/SitePlan/site-context-geometry.json` | Lake, ponds, proposed-phase block outlines, phase markers and map orientation |
+| `scripts/check.mjs` | Browser regression checks and screenshots |
+| `public/images/`, `public/videos/` | Optimized site photos, branded artwork, original survey PDFs and teaser/progress videos |
 
-## Proposed site plan and content placement
+**Owner-confirmed sold units** are 5, 38, 40, 42, 44 and 49. Unit 1 is also colored sold in `1721569 units.pdf`, but the owner's explicit six-unit update omitted it. Ask the owner to reconcile this before altering Unit 1's status. The other units have no published availability badge. Do not infer availability from the absence of a Sold badge.
 
-- **Home.** Keep the community story in the long-term vision section, with the lake, open space and proposed expansion east of Phase 1A in the narrative. Keep the approved summary figures in the existing facts strip, including 261 proposed future units, 58.6 acres of mainland site area, and 36%+ conservation and park reserve. Use the Phase 1A card to lead into the interactive site plan on Explore Lots.
-- **Explore Lots, below the Phase 1A introduction.** Add an interactive site plan that opens on Phase 1A. Trace individual units and labels from registered plan 172 1569 and cross-check the full set of 77 units. Let visitors choose a lot on the map or find it by unit number. Highlight the selected lot and show a detail panel beside the map on desktop and below it on phones. Provide zoom and reset controls and make the number selector usable by keyboard.
-- **Lot details and inquiries.** Start with unit number, phase, and status. Add area, frontage, price and current status only from confirmed inventory, using explicit placeholders for missing values. Keep map geometry and inventory data separate, linked by unit number. A unit-specific inquiry link should carry the selection to the existing Contact Us page and prefill its unit or phase field.
-- **Whole-site view.** Use `Whole site 2025.pdf` to show proposed phases as planning context and highlight the eastward expansion. Keep the status filter and unit-level photos for a later release when the source data supports them. Label future-phase renderings wherever they appear.
-- **Explore Lots, below the site plan.** Keep **Find The Shores** as the Google Maps section for getting to the area. Put the location and any verified road access details here. Keep the approved 45–55 minute estimate on Home and confirm the visitor entrance before publishing turn-by-turn directions. Put any confirmed recreational zoning summary near Phase 1A details after checking the parcel’s current designation. Keep technical survey and service information with lot details as it becomes available.
+**Measurements.** Every lot has approximate area and frontage. For 46 rectangular lots, area comes from dimensions on registered plan 172 1569. The 31 irregular lots use the registered-plan outline traces calibrated against the rectangular lots, rounded to 10 m². Frontages are transcribed from the Essex appraisal (feet converted to metres), with units 38, 40 and 49 obtained from the registered plan. Displayed areas and frontages are identified as approximate. Replace with owner-confirmed survey areas where supplied.
+
+**Historical prices.** `Appraisal Isle Lake.pdf`, printed pages 33–35 (PDF pages 35–37), gives values for 74 lots from $105,642 to $212,064. The appraisal is certified June 4, 2020 and effective December 1, 2020, conditional on the subdivision being completed as proposed. The December 2, 2026 presentation reproduces the lot tables on slides 6–7. Units 38, 40 and 49 are omitted. No current asking-price schedule was provided. The owner requested removing price from the website. The historic values are deliberately absent from public application data. A separate local pricing review CSV was produced at `/tmp/shores-phase-1a-pricing-review.csv`. Copy it together with the original appraisal and presentation if needed on another machine. This CSV is for internal reference.
+
+## Source material and remaining decisions
+
+- Use `Isle Lake phase 1A - registered 172 1569.pdf` for authoritative Phase 1A unit numbers and boundary dimensions. `Whole site 2025.pdf` supplies whole-site planning context. `1721569 units.pdf` is an annotated reference that includes the Unit 1 status discrepancy. `The Shores at Lake Isle — Development & Investment Presentation 261202.pdf` contains approved background figures and the proposed resort vision. `Appraisal Isle Lake.pdf` contains historical valuations and frontage measurements.
+- The owner plans to revise future-phase configuration. Keep phases 1B–4 as broad gray blocks until an updated whole-site plan is supplied. Do not add speculative unit boundaries or prices. Reconcile the proposed count when the owner provides the revised plan.
+- Confirm verified current availability, exact survey areas/frontages, amenities, services, visitor entrance and sales contact details before presenting those as confirmed buyer-facing facts. The homepage may describe future amenities as a concept.
+- Original aerial photos and concept renderings are under `Pics` and `Pics/vision`. Original videos are under `Videos`, including `theshoresab_teaser.mp4` and `under_construction_video.MP4`. The supplied aerial used for Weekend escape is the existing `lake-isle-area` asset; the Phase 1A card uses `lake-isle-shoreline`.
+- The header brand uses the supplied `download.png` mark and original wordmark outlines from `Logo Files/SVG Vector/5/5_9.svg`. Keep web-optimized responsive photo filenames with width suffixes, for example `lake-isle-area-640.jpg` and `lake-isle-area-1280.jpg`.
+- **Contact configuration.** Set the public Vite build variables `VITE_CONTACT_EMAIL` and `VITE_CONTACT_PHONE` to approved values and `VITE_INQUIRY_ENDPOINT` to an approved HTTPS endpoint that accepts cross-origin multipart POST and returns JSON on success or HTTP 204. Set them as GitHub Actions repository variables for team-preview builds. Use a local environment file for integration testing. Confirm actual receipt, spam protection, and validation with the receiving provider. The variables are embedded in the public build, so do not use secret credentials in them.
+
+## Deployment workflow
+
+GitHub Pages publishes the `main` branch through `.github/workflows/pages.yml`. The root builds the coming-soon page and the `Check out the team preview snapshot` step checks out a pinned `website-redesign` commit to build under `/preview/`. The preview is public to anyone who has its URL and carries a `noindex, nofollow` directive. Keep the public root coming-soon page until the owner explicitly approves a full-site launch.
+
+For future preview updates:
+
+1. Verify, commit, and push the code to `website-redesign`, then obtain the exact commit SHA with `git rev-parse HEAD`.
+2. Fetch `origin/main` and use a fresh isolated worktree created from it, for example `git worktree add --detach ../shores-deployment origin/main`. This keeps the redesign checkout available. Do not depend on an old temporary worktree from another machine.
+3. In the main worktree, replace only the pinned `ref` in the team-preview checkout step of `.github/workflows/pages.yml` with the verified redesign SHA. Inspect the diff, commit the one-file change, and push `HEAD:main`.
+4. Check the new GitHub Actions run using `gh run list --commit <main-commit-sha> --limit 1`, then `gh run watch <run-id> --exit-status`. The workflow waits for the Pages artifact to appear before deploying.
+5. After a successful run, open the hosted preview with a cache-busting query such as `https://theshoresab.ca/preview/?release=<redesign-sha>`. Verify the new JS/CSS asset hashes match a local `pnpm build --base /preview/` build, and check the relevant page on desktop and mobile.
+
+Publishing the entire redesign at the root is a separate release decision. Keep the existing workflow and custom domain until the owner approves that launch.
 
 ## Decision log
 
