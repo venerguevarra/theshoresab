@@ -34,7 +34,7 @@ jobs:
       - name: Check out the team preview snapshot
         uses: actions/checkout@v4
         with:
-          ref: b468a7f258737901ff87bb0932d13b2c1dde2a1f
+          ref: b507bd7e2c9c1cfed204d32431161ce3bfa2ac9a
           path: team-preview
           persist-credentials: false
       - name: Build the team preview
