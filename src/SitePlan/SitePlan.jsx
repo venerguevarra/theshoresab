@@ -1,345 +1,249 @@
-import { useRef, useState } from 'react';
-import { ActionIcon, Badge, Button, Group, Modal, Paper, Select, Tabs, Text, ThemeIcon, Title } from '@mantine/core';
-import { useHotkeys, useMediaQuery, useTimeout } from '@mantine/hooks';
+import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { Button, Group, Paper, Select, Text, Title } from '@mantine/core';
+import 'leaflet/dist/leaflet.css';
+import SiteContext from './SiteContext';
+import { MapLegend, UnitFacts, UnitInquiry } from './UnitDetails';
 import units from './phase-one-units.json';
 import inventory from './phase-one-inventory.json';
-import { phases } from './site-phase-areas.json';
-import SiteContext from './SiteContext';
-import { lotTransform } from './plan-geometry';
-import styles from './SitePlan.module.css';
+import { lotTransform, planBounds } from './plan-geometry';
+import planStyles from './SitePlan.module.css';
+import styles from './LeafletSitePlan.module.css';
 
-const planBounds = {
-  whole: [100, -10, 950, 895],
-  phase: [110, 65, 446, 420],
-  phaseMobile: [110, 65, 300, 420],
-};
-const planViews = [{ value: 'phase', label: 'Phase 1A' }, { value: 'whole', label: 'Whole site' }];
 const options = units.map(({ number }) => ({ value: String(number), label: `Unit ${number}` }));
-const numberFormat = new Intl.NumberFormat('en-CA');
+const overlayBounds = [[-955, 90], [15, 1090]];
 
-function planViewport(bounds, selected, zoom) {
-  const [x, y, width, height] = bounds;
+function mapCoordinate([x, y]) {
   const [a, b, c, d, e, f] = lotTransform;
-  const [lotX, lotY] = selected?.center ?? [];
-  const centerX = selected ? a * lotX + c * lotY + e : 265;
-  const centerY = selected ? b * lotX + d * lotY + f : 275;
-  const visibleWidth = width / zoom;
-  const visibleHeight = height / zoom;
-  const left = Math.max(x, Math.min(x + width - visibleWidth, centerX - visibleWidth / 2));
-  const top = Math.max(y, Math.min(y + height - visibleHeight, centerY - visibleHeight / 2));
-  return [left, top, visibleWidth, visibleHeight].join(' ');
+  return [-(b * x + d * y + f), a * x + c * y + e];
 }
 
-function UnitPlan({ view, selected, zoom, wide, onSelect, actionRadius, actionClassName }) {
-  const bounds = view === 'phase' && !wide ? planBounds.phaseMobile : planBounds[view];
-  const map = useRef(null);
-  const previewElement = useRef(null);
-  const [preview, setPreview] = useState(null);
-  const visiblePreview = wide && preview?.zoom === zoom && preview.view === view ? preview : null;
-  const { start: scheduleHide, clear: cancelHide } = useTimeout(() => {
-    const popup = previewElement.current;
-    const plot = map.current?.querySelector(`[data-unit="${preview?.unit.number}"]`);
-    if (popup?.contains(document.activeElement) || popup?.matches(':hover') || plot?.matches(':hover')) return;
-    setPreview(null);
-  }, 180);
-
-  function dismissPreview() {
-    cancelHide();
-    setPreview(null);
-  }
-
-  useHotkeys([['Escape', dismissPreview, { preventDefault: false }]]);
-
-  function previewUnit(event, unit) {
-    if (!wide || event.pointerType !== 'mouse') return;
-    cancelHide();
-    const frame = map.current.parentElement.getBoundingClientRect();
-    const plot = event.currentTarget.getBoundingClientRect();
-    const onLeft = plot.left + plot.width / 2 > frame.left + frame.width / 2;
-    setPreview({
-      unit,
-      zoom,
-      view,
-      x: (onLeft ? plot.left : plot.right) - frame.left,
-      y: plot.top + plot.height / 2 - frame.top,
-      onLeft,
-    });
-  }
-
-  function openUnit(number) {
-    dismissPreview();
-    onSelect(number);
-  }
-
-  function handleKey(event, number) {
-    if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault();
-      openUnit(number);
-      return;
-    }
-
-    const offsets = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 };
-    if (!Object.hasOwn(offsets, event.key)) return;
-    event.preventDefault();
-    const next = Math.max(1, Math.min(units.length, number + offsets[event.key]));
-    dismissPreview();
-    onSelect(next, false);
-    map.current.querySelector(`[data-unit="${next}"]`)?.focus();
-  }
-
-  const drawing = (
-    <svg
-      ref={map}
-      className={styles.unitPlan}
-      data-view={view}
-      style={{ '--map-ratio': `${bounds[2]} / ${bounds[3]}` }}
-      viewBox={planViewport(bounds, selected, zoom)}
-      role="group"
-      aria-label="Phase 1A unit map"
-      aria-describedby="site-plan-instructions site-plan-legend"
-    >
-      <desc id="sold-unit-description">Sold</desc>
-      <SiteContext view={view} />
-      <g transform={`matrix(${lotTransform.join(' ')})`}>
-        {units.map((unit) => {
-          const isSelected = selected?.number === unit.number;
-          const isSold = inventory[unit.number]?.status === 'Sold';
-          return (
-            <g
-              key={unit.number}
-              data-unit={unit.number}
-              data-status={isSold ? 'sold' : undefined}
-              className={styles.plot}
-              role="button"
-              aria-label={`Select unit ${unit.number}`}
-              aria-describedby={isSold ? 'sold-unit-description' : undefined}
-              aria-pressed={isSelected}
-              aria-haspopup={wide ? undefined : 'dialog'}
-              tabIndex={unit.number === (selected?.number ?? 1) ? 0 : -1}
-              onPointerEnter={(event) => previewUnit(event, unit)}
-              onPointerLeave={() => scheduleHide()}
-              onClick={() => openUnit(unit.number)}
-              onKeyDown={(event) => handleKey(event, unit.number)}
-            >
-              <polygon points={unit.points} />
-              <text x={unit.center[0]} y={unit.center[1]} aria-hidden="true">{unit.number}</text>
-            </g>
-          );
-        })}
-      </g>
-    </svg>
-  );
-
-  return (
-    <div className={styles.mapFrame} onPointerLeave={() => scheduleHide()}>
-      {drawing}
-      {visiblePreview && (
-        <Paper
-          ref={previewElement}
-          role="group"
-          aria-label={`Unit ${visiblePreview.unit.number} quick details`}
-          className={styles.preview}
-          data-side={visiblePreview.onLeft ? 'left' : 'right'}
-          style={{ '--plot-x': `${visiblePreview.x}px`, '--plot-y': `${visiblePreview.y}px` }}
-          bg="white"
-          p="sm"
-          withBorder
-          shadow="md"
-          onPointerEnter={cancelHide}
-          onPointerLeave={() => scheduleHide()}
-          onFocus={cancelHide}
-          onBlur={(event) => {
-            if (!event.currentTarget.contains(event.relatedTarget)) scheduleHide();
-          }}
-        >
-          <Title order={3}>{`Unit ${visiblePreview.unit.number}`}</Title>
-          <UnitFacts unit={visiblePreview.unit} />
-          <UnitInquiry number={visiblePreview.unit.number} actionRadius={actionRadius} actionClassName={actionClassName} mt="sm" />
-        </Paper>
-      )}
-    </div>
-  );
-}
-
-function UnitInquiry({ number, actionRadius, actionClassName, mt = 'lg' }) {
-  if (inventory[number]?.status === 'Sold') return null;
-
-  return (
-    <Group justify="center" mt={mt}>
-      <Button component="a" href={`#/contact?unit=${number}`} radius={actionRadius} className={actionClassName}>
-        Ask about unit {number}
-      </Button>
-    </Group>
-  );
-}
-
-function UnitFacts({ unit }) {
-  const details = inventory[unit.number];
-  const areaSqFt = details?.areaM2 ? Math.round(details.areaM2 * 10.76391 / 10) * 10 : null;
-  const frontageFt = details?.frontageM ? Math.round(details.frontageM / 0.3048 * 10) / 10 : null;
-
-  return (
-    <>
-      {details?.status && (
-        <Badge variant="default" size="md" className={styles.status} data-status={details.status === 'Sold' ? 'sold' : undefined}>
-          {details.status}
-        </Badge>
-      )}
-      <dl className={styles.properties}>
-        <div>
-          <dt>Approx. area</dt>
-          <dd>{areaSqFt ? <>{numberFormat.format(areaSqFt)} sq ft<span>{numberFormat.format(details.areaM2)} m²</span></> : 'To be confirmed'}</dd>
-        </div>
-        <div>
-          <dt>Approx. frontage</dt>
-          <dd>{frontageFt ? <>{numberFormat.format(frontageFt)} ft<span>{numberFormat.format(details.frontageM)} m</span></> : 'To be confirmed'}</dd>
-        </div>
-      </dl>
-    </>
-  );
+function viewBounds(view, mobile) {
+  const [x, y, width, height] = planBounds[view === 'phase' && mobile ? 'phaseMobile' : view];
+  return [[-(y + height), x], [-y, x + width]];
 }
 
 export default function SitePlan({ actionRadius, actionClassName }) {
-  const wide = useMediaQuery('(min-width: 56rem)');
+  const container = useRef(null);
+  const map = useRef(null);
+  const polygons = useRef(new Map());
+  const labels = useRef(new Map());
+  const popup = useRef(null);
+  const currentView = useRef('phase');
+  const [popupContent, setPopupContent] = useState(null);
+  const [overlay, setOverlay] = useState(null);
+  const [ready, setReady] = useState(false);
+  const [failed, setFailed] = useState(false);
   const [view, setView] = useState('phase');
   const [selectedNumber, setSelectedNumber] = useState(null);
-  const [zoom, setZoom] = useState(1);
-  const [detailsOpen, setDetailsOpen] = useState(false);
   const selected = units.find(({ number }) => number === selectedNumber);
-  const showSidePanel = wide && Boolean(selected);
 
-  function selectUnit(number, openDetails = true) {
-    setSelectedNumber(number);
-    if (number && openDetails && !wide) setDetailsOpen(true);
-  }
+  useEffect(() => {
+    let cancelled = false;
+    let resizeObserver;
+    let instance;
 
-  function changeView(nextView) {
-    if (nextView === view) return;
+    async function initialize() {
+      const { default: L } = await import('leaflet');
+      if (cancelled) return;
+      const host = container.current;
+      const colors = getComputedStyle(host);
+      const color = (name) => colors.getPropertyValue(name).trim();
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      instance = L.map(host, {
+        crs: L.CRS.Simple,
+        minZoom: -3,
+        maxZoom: 4,
+        zoomSnap: 0,
+        zoomDelta: 0.5,
+        scrollWheelZoom: false,
+        zoomAnimation: !reducedMotion,
+        fadeAnimation: !reducedMotion,
+        maxBounds: [[-1150, -100], [200, 1300]],
+        maxBoundsViscosity: 0.8,
+      });
+      map.current = instance;
+      instance.zoomControl.setPosition('topright');
+      instance.fitBounds(viewBounds('phase', host.clientWidth < 600), { padding: [0, 0], animate: false });
+      instance.attributionControl.setPrefix(false);
+      instance.attributionControl.addAttribution('Site plan: The Shores at Lake Isle');
+      const popupHost = document.createElement('div');
+      popupHost.id = 'lot-details-popup';
+      popup.current = L.popup({ maxWidth: 280, minWidth: 210, maxHeight: 280, autoPanPadding: [16, 16] }).setContent(popupHost);
+      setPopupContent(popupHost);
+      instance.on('popupclose', () => setSelectedNumber(null));
+
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('viewBox', '90 -15 1000 970');
+      svg.setAttribute('aria-hidden', 'true');
+      svg.classList.add(styles.overlay);
+      L.svgOverlay(svg, overlayBounds).addTo(instance);
+      setOverlay(svg);
+
+      units.forEach((unit) => {
+        const sold = inventory[unit.number]?.status === 'Sold';
+        const points = unit.points.split(' ').map((point) => mapCoordinate(point.split(',').map(Number)));
+        const polygon = L.polygon(points, {
+          color: '#ffffff',
+          weight: 1,
+          opacity: 1,
+          fillColor: color(sold ? '--map-sold' : '--map-lot'),
+          fillOpacity: 1,
+          smoothFactor: 0,
+        }).addTo(instance);
+        polygon.on('click', () => setSelectedNumber(unit.number));
+        polygon.bindTooltip(`Unit ${unit.number}${sold ? ' · Sold' : ''}`, { direction: 'top' });
+        const element = polygon.getElement();
+        element.setAttribute('data-leaflet-unit', unit.number);
+        element.setAttribute('role', 'button');
+        element.setAttribute('tabindex', unit.number === 1 ? '0' : '-1');
+        element.setAttribute('aria-controls', 'lot-details-popup');
+        element.setAttribute('aria-label', `Select unit ${unit.number}${sold ? ', sold' : ''}`);
+        element.addEventListener('keydown', (event) => {
+          const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
+          if (step || event.key === 'Home' || event.key === 'End') {
+            event.preventDefault();
+            event.stopPropagation();
+            const nextNumber = event.key === 'Home' ? 1 : event.key === 'End' ? 77 : ((unit.number - 1 + step + 77) % 77) + 1;
+            polygons.current.forEach((shape, number) => shape.getElement().setAttribute('tabindex', number === nextNumber ? '0' : '-1'));
+            const next = polygons.current.get(nextNumber);
+            instance.panInside(next.getBounds().getCenter(), { padding: [32, 32], animate: false });
+            next.getElement().focus({ preventScroll: true });
+            return;
+          }
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            event.stopPropagation();
+            setSelectedNumber(unit.number);
+          }
+        });
+        polygons.current.set(unit.number, polygon);
+        const label = L.marker(mapCoordinate(unit.center), {
+          interactive: false,
+          keyboard: false,
+          icon: L.divIcon({ className: styles.lotLabel, html: String(unit.number), iconSize: [16, 16], iconAnchor: [8, 8] }),
+        }).addTo(instance);
+        labels.current.set(unit.number, label);
+      });
+
+      const updateLabels = () => {
+        host.dataset.labels = instance.getZoom() >= -0.75 ? 'visible' : 'hidden';
+        host.style.setProperty('--lot-label-size', `${Math.min(22, Math.max(10, 8 * 2 ** instance.getZoom()))}px`);
+      };
+      instance.on('zoomend', updateLabels);
+      instance.on('focus', () => instance.scrollWheelZoom.enable());
+      instance.on('blur', () => instance.scrollWheelZoom.disable());
+      instance.on('keydown', ({ originalEvent }) => {
+        if (originalEvent.key === 'Escape') instance.closePopup();
+      });
+      updateLabels();
+      resizeObserver = new ResizeObserver(() => {
+        instance.invalidateSize({ pan: false });
+        instance.fitBounds(viewBounds(currentView.current, host.clientWidth < 600), { padding: [0, 0], animate: false });
+      });
+      resizeObserver.observe(host);
+      setReady(true);
+    }
+
+    initialize().catch((error) => {
+      if (!cancelled) {
+        console.error('Site plan could not initialize.', error);
+        instance?.remove();
+        instance = null;
+        map.current = null;
+        setFailed(true);
+      }
+    });
+
+    return () => {
+      cancelled = true;
+      resizeObserver?.disconnect();
+      instance?.remove();
+      map.current = null;
+      popup.current = null;
+      polygons.current.clear();
+      labels.current.clear();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!ready) return;
+    const colors = getComputedStyle(container.current);
+    units.forEach(({ number }) => {
+      const active = selectedNumber === number;
+      const sold = inventory[number]?.status === 'Sold';
+      const polygon = polygons.current.get(number);
+      polygon.setStyle({
+        fillColor: colors.getPropertyValue(sold ? '--map-sold' : active ? '--gold' : '--map-lot').trim(),
+        color: active ? colors.getPropertyValue('--ink').trim() : '#ffffff',
+        weight: active ? 2 : 1,
+      });
+      polygon.getElement().setAttribute('aria-pressed', String(active));
+      polygon.getElement().setAttribute('aria-expanded', String(active));
+      polygon.getElement().setAttribute('tabindex', number === (selectedNumber ?? 1) ? '0' : '-1');
+      labels.current.get(number)?.getElement()?.classList.toggle(styles.activeLabel, active && !sold);
+    });
+    if (selectedNumber) {
+      popup.current.setLatLng(polygons.current.get(selectedNumber).getBounds().getCenter()).openOn(map.current);
+    } else {
+      map.current.closePopup();
+    }
+  }, [selectedNumber, ready]);
+
+  function fitView(nextView) {
+    currentView.current = nextView;
     setView(nextView);
-    setZoom(1);
+    map.current?.fitBounds(viewBounds(nextView, container.current.clientWidth < 600), { padding: [0, 0], animate: false });
   }
 
-  function resetMap() {
-    setZoom(1);
-    setSelectedNumber(null);
-    setDetailsOpen(false);
+  function findUnit(value) {
+    const number = value ? Number(value) : null;
+    setSelectedNumber(number);
+    const polygon = polygons.current.get(number);
+    if (polygon) map.current.fitBounds(polygon.getBounds(), { maxZoom: 2, padding: [48, 48], animate: false });
   }
-
-  const inquiry = selected && (
-    <UnitInquiry number={selected.number} actionRadius={actionRadius} actionClassName={actionClassName} />
-  );
-
-  const mapPanel = (
-    <>
-      <div className={styles.mapGuide}>
-        <div className={styles.mapHint}>
-          <ThemeIcon variant="default" radius="xl" size={20} className={styles.infoIcon} aria-hidden="true">i</ThemeIcon>
-          <Text id="site-plan-instructions" size="sm">Select a numbered lot to view its details.</Text>
-        </div>
-        <ul id="site-plan-legend" className={styles.legend} aria-label="Map legend">
-          <li className={styles.registeredKey}>Phase 1A</li>
-          {phases.map(({ phase, colorVariable }) => (
-            <li key={phase} data-phase-key={phase} style={{ '--key-color': `var(${colorVariable})` }}>Phase {phase}</li>
-          ))}
-          <li className={styles.soldKey}>Sold</li>
-          <li className={styles.roadKey}>Road corridors</li>
-          <li className={styles.waterKey}>Lake and ponds</li>
-        </ul>
-      </div>
-      <Text size="xs" className={styles.phaseNote}>Phases 1B–4 are proposed. Phase areas and road corridors are illustrative.</Text>
-      <UnitPlan
-        view={view}
-        selected={selected}
-        zoom={zoom}
-        wide={wide}
-        onSelect={selectUnit}
-        actionRadius={actionRadius}
-        actionClassName={actionClassName}
-      />
-    </>
-  );
 
   return (
-    <Paper component="section" className={styles.section} aria-labelledby="lots-heading" radius="lg" withBorder>
-      <Tabs value={view} onChange={changeView} keepMounted={false} unstyled>
-        <header className={styles.header}>
-          <Title order={1} id="lots-heading">Find your lot</Title>
-        </header>
-        <div className={styles.content}>
-          <div className={styles.layout} data-details={showSidePanel || undefined}>
-            <div className={styles.mapContent}>
-              <div className={styles.toolbar}>
-                <Tabs.List className={styles.views} aria-label="Site plan view">
-                  {planViews.map(({ value, label }) => <Tabs.Tab key={value} value={value}>{label}</Tabs.Tab>)}
-                </Tabs.List>
-                <div className={styles.mapActions}>
-                  <Select
-                    aria-label="Find a unit"
-                    placeholder="Find a unit"
-                    className={styles.unitFinder}
-                    classNames={{ input: styles.unitInput }}
-                    size="md"
-                    searchable
-                    clearable
-                    nothingFoundMessage="No matching unit"
-                    maxDropdownHeight={260}
-                    data={options}
-                    value={selected ? String(selected.number) : null}
-                    onChange={(value) => selectUnit(value ? Number(value) : null)}
-                  />
-                  <div className={styles.zoom} role="group" aria-label="Map zoom">
-                    <ActionIcon
-                      variant="default"
-                      size="2.625rem"
-                      aria-label="Zoom in"
-                      disabled={zoom >= 2}
-                      onClick={() => setZoom((level) => Math.min(2, level + 0.5))}
-                    >+</ActionIcon>
-                    <ActionIcon
-                      variant="default"
-                      size="2.625rem"
-                      aria-label="Zoom out"
-                      disabled={zoom === 1}
-                      onClick={() => setZoom((level) => Math.max(1, level - 0.5))}
-                    >−</ActionIcon>
-                    <Button variant="default" size="md" px="sm" disabled={zoom === 1 && !selected} onClick={resetMap}>Reset</Button>
-                  </div>
-                </div>
-              </div>
-              {planViews.map(({ value }) => (
-                <Tabs.Panel key={value} value={value}>{mapPanel}</Tabs.Panel>
-              ))}
-            </div>
-            {showSidePanel && (
-              <Paper component="aside" aria-label="Unit details" className={styles.details} radius="lg" p="md" bg="gray.0">
-                <div aria-live="polite">
-                  <Title order={2}>Unit {selected.number}</Title>
-                  <UnitFacts unit={selected} />
-                </div>
-                {inquiry}
-              </Paper>
-            )}
-          </div>
-        </div>
-      </Tabs>
-      <Modal
-        opened={!wide && detailsOpen && Boolean(selected)}
-        onClose={() => setDetailsOpen(false)}
-        title={selected ? `Phase 1A · Unit ${selected.number}` : undefined}
-        centered
-        size="sm"
-        radius="lg"
-        styles={{ inner: { insetInline: 0 } }}
-        closeButtonProps={{ 'aria-label': 'Close unit details' }}
-        withinPortal={false}
-      >
-        {selected && (
-          <>
-            <UnitFacts unit={selected} />
-            {inquiry}
-          </>
-        )}
-      </Modal>
+    <Paper component="section" aria-labelledby="site-plan-heading" withBorder radius="lg" className={`${planStyles.section} ${styles.section}`}>
+      <div className={styles.heading}>
+        <Title order={1} id="site-plan-heading">Find your lot</Title>
+        <Text id="leaflet-help" size="sm">Drag or pinch to explore. Select a lot or use the unit finder for details.</Text>
+      </div>
+      <div className={styles.toolbar}>
+        <Group gap="xs" role="group" aria-label="Site plan view">
+          <Button aria-pressed={view === 'phase'} variant={view === 'phase' ? 'filled' : 'default'} radius={actionRadius} disabled={!ready} onClick={() => fitView('phase')}>Phase 1A</Button>
+          <Button aria-pressed={view === 'whole'} variant={view === 'whole' ? 'filled' : 'default'} radius={actionRadius} disabled={!ready} onClick={() => fitView('whole')}>Whole site</Button>
+        </Group>
+        <Group gap="sm" className={styles.actions}>
+          <Select
+          aria-label="Find a unit"
+          placeholder="Find a unit"
+          className={styles.finder}
+          data={options}
+          searchable
+          clearable
+          disabled={!ready}
+          value={selectedNumber ? String(selectedNumber) : null}
+          onChange={findUnit}
+          nothingFoundMessage="No matching unit"
+          />
+          <Button variant="subtle" disabled={!ready} onClick={() => { setSelectedNumber(null); fitView(view); }}>Reset view</Button>
+        </Group>
+      </div>
+      <MapLegend id="leaflet-legend" />
+      <Text size="xs" className={styles.note}>Illustrative plan. Phases 1B–4 and road corridors are proposed.</Text>
+      {!ready && <Text role={failed ? 'alert' : 'status'} size="sm">{failed ? <>The site plan could not load. Please refresh or <a href="#/contact">contact us for lot details</a>.</> : 'Loading site plan…'}</Text>}
+      <div ref={container} className={styles.map} role="region" aria-label="Interactive site plan" aria-describedby="leaflet-help leaflet-legend" aria-busy={!ready} />
+      {overlay && createPortal(<SiteContext view={view} />, overlay)}
+      {selected && popupContent && createPortal(
+        <aside aria-label="Unit details" className={styles.details}>
+          <Group justify="space-between" gap="sm" mb="sm">
+            <Title order={3} aria-live="polite">Unit {selected.number}</Title>
+          </Group>
+          <UnitFacts unit={selected} />
+          <UnitInquiry number={selected.number} actionRadius={actionRadius} actionClassName={actionClassName} mt="md" />
+        </aside>, popupContent
+      )}
     </Paper>
   );
 }

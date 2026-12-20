@@ -1,0 +1,139 @@
+.section {
+  padding: var(--plan-padding);
+}
+
+.heading {
+  display: grid;
+  gap: .5rem;
+  max-width: 52ch;
+  margin-bottom: 1.5rem;
+}
+
+.eyebrow {
+  color: var(--muted);
+  font-size: .75rem;
+  font-weight: 600;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .75rem 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.finder {
+  width: 12rem;
+  max-width: 100%;
+}
+
+.actions {
+  margin-left: auto;
+  justify-content: flex-end;
+}
+
+.note {
+  margin-block: .75rem;
+  color: var(--muted);
+}
+
+.map {
+  position: relative;
+  isolation: isolate;
+  z-index: 0;
+  aspect-ratio: 446 / 420;
+  border: 1px solid var(--line);
+  border-radius: var(--mantine-radius-md);
+  background: var(--map-land);
+  color: var(--ink);
+  font: inherit;
+}
+
+.map:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.map :global(.leaflet-control-zoom a) {
+  font-family: var(--mantine-font-family);
+}
+
+.map :global(.leaflet-interactive:focus) {
+  outline: none;
+}
+
+.map :global(.leaflet-interactive:focus-visible) {
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-dasharray: 3 2;
+}
+
+.overlay {
+  pointer-events: none;
+}
+
+.lotLabel {
+  display: grid;
+  place-items: center;
+  color: white;
+  font-family: var(--mantine-font-family);
+  font-size: var(--lot-label-size, 12px);
+  font-weight: 600;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.map[data-labels='hidden'] .lotLabel {
+  display: none;
+}
+
+.activeLabel {
+  color: var(--ink);
+}
+
+.details {
+  padding: .5rem .25rem;
+  color: var(--ink);
+  font-family: var(--mantine-font-family);
+}
+
+.map :global(.leaflet-popup-content) {
+  margin: 1rem;
+}
+
+.map :global(.leaflet-popup-close-button) {
+  min-width: 32px;
+  min-height: 32px;
+}
+
+.details a {
+  color: var(--ink);
+}
+
+.details dl {
+  font-size: .875rem;
+}
+
+.map :global(.leaflet-control-attribution) {
+  font-size: 10px;
+}
+
+@media (max-width: 40rem) {
+  .map {
+    aspect-ratio: 300 / 420;
+  }
+
+  .actions {
+    width: 100%;
+  }
+
+  .finder {
+    flex: 1;
+    min-width: 8rem;
+    width: auto;
+  }
+}

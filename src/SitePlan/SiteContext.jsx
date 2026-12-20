@@ -53,7 +53,7 @@ export default function SiteContext({ view }) {
         </mask>
         {phases.flatMap(({ phase, clippedBlocks }) => clippedBlocks.map(({ block, bounds: [x, y, width, height] }) => (
           <clipPath key={`${phase}-${block}`} id={`${clipId}-${phase}-${block}`} clipPathUnits="userSpaceOnUse">
-            <rect x={x} y={y} width={width} height={height} />
+            <rect x={x + 0.25} y={y} width={width - 0.5} height={height} />
           </clipPath>
         )))}
       </defs>

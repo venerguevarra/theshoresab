@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Button, Modal, Paper, ScrollArea, Text, Textarea, TextInput, Title, UnstyledButton } from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
-import SitePlan from '../SitePlan/SitePlan.jsx';
 import BrokerInquiry from './BrokerInquiry.jsx';
 import { contactEmail, contactPhone, inquiryLimits, sendInquiry, validateInquiry } from './inquiry.js';
 import styles from './App.module.css';
+
+const SitePlan = lazy(() => import('../SitePlan/SitePlan.jsx'));
 
 const publicBase = import.meta.env.BASE_URL;
 const actionRadius = 999;
@@ -450,7 +451,9 @@ function Home() {
 function Lots({ openCookieSettings }) {
   return (
     <>
-      <SitePlan actionRadius={actionRadius} actionClassName={styles.primaryAction} />
+      <Suspense fallback={<Paper withBorder radius="lg" p="xl"><Title order={1}>Find your lot</Title><Text role="status">Loading site plan…</Text></Paper>}>
+        <SitePlan actionRadius={actionRadius} actionClassName={styles.primaryAction} />
+      </Suspense>
       <Paper
         component="section"
         aria-labelledby="location-heading"

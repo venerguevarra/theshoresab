@@ -1,14 +1,19 @@
 import { chromium } from 'playwright-core';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { lotTransform } from '../src/SitePlan/plan-geometry.js';
+const units = JSON.parse(readFileSync(new URL('../src/SitePlan/phase-one-units.json', import.meta.url)));
 
 const browser = await chromium.launch({ channel: 'chrome' });
 try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
   await page.addInitScript(() => localStorage.setItem('shores-cookie-choice', 'rejected'));
   await page.goto(new URL('#/lots', process.env.SITE_URL ?? 'http://127.0.0.1:4173/').href);
-  await page.getByRole('tab', { name: 'Whole site', exact: true }).click();
-  const map = page.getByRole('group', { name: 'Phase 1A unit map' });
-  const result = await map.evaluate(async (svg) => {
+  await page.waitForFunction(() => document.querySelector('[aria-label="Interactive site plan"]')?.getAttribute('aria-busy') === 'false');
+  await page.getByRole('button', { name: 'Whole site', exact: true }).click();
+  const host = page.getByRole('region', { name: 'Interactive site plan', exact: true });
+  const map = host.locator('svg[aria-hidden="true"][viewBox]');
+  const result = await map.evaluate(async (svg, { units, lotTransform }) => {
     // Render each visible geometry layer independently, including its actual SVG masks.
     // This checks painted intersections rather than relying on stacking order to hide them.
     const sourceNodes = [svg, ...svg.querySelectorAll('*')];
@@ -26,10 +31,13 @@ try {
     const groups = {
       roads: [...copy.querySelectorAll('[data-map-feature="roads"]')],
       blocks: [...copy.querySelectorAll('[data-phase-area]')],
-      lots: [...copy.querySelectorAll('[data-unit]')].map((plot) => {
+      lots: units.map(({ points }) => {
         const parent = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-        parent.setAttribute('transform', plot.parentElement.getAttribute('transform'));
-        parent.append(plot.querySelector('polygon').cloneNode(true));
+        parent.setAttribute('transform', `matrix(${lotTransform.join(' ')})`);
+        const polygon = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+        polygon.setAttribute('points', points);
+        polygon.setAttribute('fill', '#4e687e');
+        parent.append(polygon);
         return parent;
       }),
       water: [...copy.querySelectorAll('path')].filter((path) => path.style.fill === 'rgb(159, 197, 220)'),
@@ -74,14 +82,13 @@ try {
       collisions[`${a}/${b}`] = count;
     }
     return { counts, collisions };
-  });
+  }, { units, lotTransform });
   console.log(JSON.stringify(result, null, 2));
   for (const [name, count] of Object.entries(result.counts)) assert.ok(count > 1000, `${name} layer is visible`);
   for (const [pair, count] of Object.entries(result.collisions)) assert.equal(count, 0, `${pair} must not overlap`);
   await map.scrollIntoViewIfNeeded();
   await page.mouse.move(1430, 0);
-  await page.getByRole('group', { name: /quick details/ }).waitFor({ state: 'hidden' });
-  await map.screenshot({ path: 'screenshots/map-geometry-verified.png', animations: 'disabled' });
+  await host.screenshot({ path: 'screenshots/map-geometry-verified.png', animations: 'disabled' });
 } finally {
   await browser.close();
 }
