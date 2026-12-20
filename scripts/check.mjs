@@ -487,7 +487,7 @@ try {
   }
   const cookiePage = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true });
   await cookiePage.goto(new URL('#/lots', siteUrl).href);
-  const cookieBanner = cookiePage.getByRole('complementary', { name: 'Optional cookies' });
+  const cookieBanner = cookiePage.getByRole('complementary', { name: 'Map & cookies' });
   const cookieLocation = cookiePage.getByRole('region', { name: 'Find The Shores' });
   const embeddedMap = cookieLocation.locator('iframe');
   await cookieBanner.waitFor();
@@ -496,27 +496,30 @@ try {
   assert.equal(bannerBounds.x, 0);
   assert.equal(bannerBounds.width, 390);
   assert.ok(Math.abs(bannerBounds.y + bannerBounds.height - 844) < 1);
-  assert.equal(await embeddedMap.count(), 0);
+  assert.equal(await embeddedMap.count(), 1);
   await cookiePage.screenshot({ path: 'screenshots/cookies-first-visit-390.png', animations: 'disabled' });
-  await cookieBanner.getByRole('button', { name: 'Reject', exact: true }).tap();
+  await cookieBanner.getByRole('button', { name: 'Got it', exact: true }).tap();
   await cookiePage.reload();
   await cookieLocation.waitFor();
   assert.equal(await cookieBanner.count(), 0);
-  assert.equal(await embeddedMap.count(), 0);
-  await cookieLocation.getByRole('button', { name: 'Cookie settings', exact: true }).tap();
-  const cookieDialog = cookiePage.getByRole('dialog', { name: 'Cookie settings' });
+  assert.equal(await embeddedMap.count(), 1);
+  await cookieLocation.getByRole('button', { name: 'Map & cookies', exact: true }).tap();
+  const cookieDialog = cookiePage.getByRole('dialog', { name: 'Map & cookies' });
   assert.ok((await cookieDialog.getByRole('heading').evaluate((element) => getComputedStyle(element).fontFamily)).includes('Cormorant Garamond'));
-  await cookieDialog.getByText(/embedded Google Map/).waitFor();
+  await cookieDialog.getByText(/Google Maps powers our location map/).waitFor();
   assert.equal(await cookieDialog.getByRole('link', { name: 'How Google uses cookies' }).getAttribute('href'), 'https://policies.google.com/technologies/cookies');
-  await cookieDialog.getByRole('button', { name: 'Accept', exact: true }).tap();
+  await cookieDialog.getByRole('button', { name: 'Got it', exact: true }).tap();
   await embeddedMap.waitFor();
   await cookiePage.reload();
   await embeddedMap.waitFor();
   assert.equal(await cookieBanner.count(), 0);
-  assert.equal(await cookiePage.getByRole('contentinfo').getByRole('button', { name: 'Cookie settings' }).count(), 0);
-  await cookieLocation.getByRole('button', { name: 'Cookie settings' }).tap();
-  await cookieDialog.getByRole('button', { name: 'Reject', exact: true }).tap();
-  await embeddedMap.waitFor({ state: 'detached' });
+  assert.equal(await cookiePage.getByRole('contentinfo').getByRole('button', { name: 'Map & cookies' }).count(), 0);
+  for (const choice of ['accepted', 'rejected']) {
+    await cookiePage.evaluate((value) => localStorage.setItem('shores-cookie-choice', value), choice);
+    await cookiePage.reload();
+    await embeddedMap.waitFor();
+    assert.equal(await embeddedMap.count(), 1);
+  }
   await cookiePage.close();
   const reducedMotionPage = await browser.newPage({ reducedMotion: 'reduce' });
   await reducedMotionPage.goto(siteUrl);

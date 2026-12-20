@@ -2,18 +2,19 @@ import { useEffect, useRef, useState } from 'react';
 import { Button, Modal, Paper, ScrollArea, Text, Textarea, TextInput, Title, UnstyledButton } from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
 import SitePlan from '../SitePlan/SitePlan.jsx';
+import BrokerInquiry from './BrokerInquiry.jsx';
 import { contactEmail, contactPhone, inquiryLimits, sendInquiry, validateInquiry } from './inquiry.js';
 import styles from './App.module.css';
 
 const publicBase = import.meta.env.BASE_URL;
 const actionRadius = 999;
 const cookieChoiceKey = 'shores-cookie-choice';
-const cookieNotice = 'Allow optional cookies to display the embedded Google Map. You can change your choice in Cookie settings on Explore Lots.';
+const cookieNotice = 'Google Maps powers our location map and may use cookies when it loads. The map remains available without accepting cookies on this site.';
 
 function readCookieChoice() {
   try {
     const choice = window.localStorage.getItem(cookieChoiceKey);
-    return choice === 'accepted' || choice === 'rejected' ? choice : null;
+    return ['accepted', 'rejected', 'acknowledged'].includes(choice) ? choice : null;
   } catch {
     return null;
   }
@@ -446,7 +447,7 @@ function Home() {
   );
 }
 
-function Lots({ googleMapsAllowed, openCookieSettings }) {
+function Lots({ openCookieSettings }) {
   return (
     <>
       <SitePlan actionRadius={actionRadius} actionClassName={styles.primaryAction} />
@@ -468,22 +469,17 @@ function Lots({ googleMapsAllowed, openCookieSettings }) {
             Open in Google Maps
           </Button>
           <UnstyledButton className={styles.mapCookieSettings} aria-haspopup="dialog" onClick={openCookieSettings}>
-            Cookie settings
+            Map &amp; cookies
           </UnstyledButton>
         </div>
-        {googleMapsAllowed ? (
-          <iframe
-            className={styles.locationMap}
-            title="Map of The Shores at Lake Isle"
-            src={siteMapEmbed}
-            loading="lazy"
-            allowFullScreen
-          />
-        ) : (
-          <div className={`${styles.locationMap} ${styles.locationMapPlaceholder}`}>
-            <Text>Allow optional cookies to display the embedded Google Map.</Text>
-          </div>
-        )}
+        <iframe
+          className={styles.locationMap}
+          title="Map of The Shores at Lake Isle"
+          src={siteMapEmbed}
+          loading="lazy"
+          referrerPolicy="strict-origin-when-cross-origin"
+          allowFullScreen
+        />
       </Paper>
       <section className={styles.progress} aria-labelledby="progress-heading">
         <Title order={2} id="progress-heading">Development progress</Title>
@@ -569,6 +565,7 @@ function Contact({ hash }) {
   }
 
   return (
+    <>
     <div className={styles.splitPanel}>
       <section className={styles.pageIntro} aria-labelledby="contact-heading">
         <Title order={1} id="contact-heading">Ask about a lot or phase</Title>
@@ -602,6 +599,8 @@ function Contact({ hash }) {
         </div>
       </form>
     </div>
+    <BrokerInquiry />
+    </>
   );
 }
 
@@ -617,8 +616,7 @@ const pageContent = { home: Home, lots: Lots, contact: Contact };
 function CookieActions({ onChoice }) {
   return (
     <div className={styles.cookieActions}>
-      <Button variant="default" radius={actionRadius} onClick={() => onChoice('rejected')}>Reject</Button>
-      <Button radius={actionRadius} className={styles.primaryAction} onClick={() => onChoice('accepted')}>Accept</Button>
+      <Button radius={actionRadius} className={styles.primaryAction} onClick={() => onChoice('acknowledged')}>Got it</Button>
     </div>
   );
 }
@@ -685,17 +683,32 @@ export default function App() {
       </header>
       <Paper component="aside" aria-label="Special offer" radius={0} className={styles.promoBanner}>
         <div className={`${styles.container} ${styles.promoContent}`}>
-          <div>
-            <Text className={styles.promoLabel}>While preselling</Text>
-            <Text className={styles.promoHeadline}><strong>30% below</strong> appraised value.</Text>
+          <div className={styles.promoMessage}>
+            <Text className={styles.promoLabel}>Now preselling</Text>
+            <Text className={styles.promoHeadline}>
+              <span className={styles.promoPercentage}>30%</span>
+              <span className={styles.promoQualifier}>below appraised value.</span>
+            </Text>
           </div>
-          <Button component="a" href="#/contact" radius={actionRadius} variant="filled" className={styles.promoAction}>
-            Ask about the offer <span aria-hidden="true">&nbsp;→</span>
+          <Button
+            component="a"
+            href="#/lots"
+            radius={actionRadius}
+            className={styles.promoAction}
+            styles={{ root: {
+              color: '#101f34',
+              '--button-bg': '#bd9b60',
+              '--button-hover': '#d0ad70',
+              '--button-color': '#101f34',
+              '--button-hover-color': '#101f34',
+            } }}
+          >
+            Explore presale lots <span aria-hidden="true">&nbsp;→</span>
           </Button>
         </div>
       </Paper>
       <main id="content" tabIndex={-1} className={mainClasses}>
-        <Page hash={hash} googleMapsAllowed={cookieChoice === 'accepted'} openCookieSettings={openCookieSettings} />
+        <Page hash={hash} openCookieSettings={openCookieSettings} />
       </main>
       <footer className={styles.footer}>
         <Text size="sm">© {new Date().getFullYear()} Richland Developments AB LTD.</Text>
@@ -705,7 +718,7 @@ export default function App() {
         <Paper component="aside" aria-labelledby="cookie-notice-title" className={`${styles.cookieBanner} ${styles.cookieSurface}`} shadow="md" radius={0}>
           <div className={`${styles.container} ${styles.cookieBannerContent}`}>
             <div>
-              <Title order={2} id="cookie-notice-title" className={styles.cookieTitle}>Optional cookies</Title>
+              <Title order={2} id="cookie-notice-title" className={styles.cookieTitle}>Map &amp; cookies</Title>
               <Text size="sm">{cookieNotice}</Text>
             </div>
             <CookieActions onChoice={chooseCookies} />
@@ -715,12 +728,12 @@ export default function App() {
       <Modal
         opened={cookieSettingsOpen}
         onClose={() => setCookieSettingsOpen(false)}
-        title="Cookie settings"
+        title="Map & cookies"
         centered
         size="sm"
         radius="lg"
         classNames={{ content: styles.cookieSurface }}
-        closeButtonProps={{ 'aria-label': 'Close cookie settings' }}
+        closeButtonProps={{ 'aria-label': 'Close map information' }}
         styles={{ inner: { insetInline: 0 } }}
         withinPortal={false}
       >

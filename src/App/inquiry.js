@@ -2,22 +2,25 @@ const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/u;
 
 export const inquiryLimits = { name: 100, email: 254, phone: 40, lotOrPhase: 100, message: 2000 };
 
-const configuredEndpoint = import.meta.env.VITE_INQUIRY_ENDPOINT?.trim();
-const inquiryEndpoint = configuredEndpoint && URL.canParse(configuredEndpoint)
-  && new URL(configuredEndpoint).protocol === 'https:' ? configuredEndpoint : '';
-const isFormspark = inquiryEndpoint && new URL(inquiryEndpoint).hostname === 'submit-form.com';
+function httpsEndpoint(value) {
+  const endpoint = value?.trim();
+  return endpoint && URL.canParse(endpoint) && new URL(endpoint).protocol === 'https:' ? endpoint : '';
+}
+
+const inquiryEndpoint = httpsEndpoint(import.meta.env.VITE_INQUIRY_ENDPOINT);
+const brokerEndpoint = httpsEndpoint(import.meta.env.VITE_BROKER_INQUIRY_ENDPOINT);
 
 const configuredEmail = import.meta.env.VITE_CONTACT_EMAIL?.trim();
 export const contactEmail = configuredEmail && emailPattern.test(configuredEmail) ? configuredEmail : '';
 export const contactPhone = import.meta.env.VITE_CONTACT_PHONE?.trim() ?? '';
 
-export function validateInquiry(values) {
+export function validateInquiry(values, { requireMessage = true } = {}) {
   const errors = {};
   if (!values.name) errors.name = 'Enter your name.';
   if (!values.email) errors.email = 'Enter your email address.';
   else if (!emailPattern.test(values.email)) errors.email = 'Enter a valid email address.';
   if (values.phone && !isPhoneNumber(values.phone)) errors.phone = 'Enter a valid phone number.';
-  if (!values.message) errors.message = 'Enter a message.';
+  if (requireMessage && !values.message) errors.message = 'Enter a message.';
 
   for (const [field, limit] of Object.entries(inquiryLimits)) {
     if (values[field].length > limit) errors[field] = `Use ${limit} characters or fewer.`;
@@ -33,9 +36,19 @@ function isPhoneNumber(value) {
 }
 
 export async function sendInquiry(data) {
-  if (!inquiryEndpoint) return 'Online inquiries are unavailable right now. Please try again later.';
+  return sendToEndpoint(inquiryEndpoint, data);
+}
 
-  const response = await fetch(inquiryEndpoint, {
+export async function sendBrokerInquiry(data) {
+  if (!brokerEndpoint) return 'Broker introduction requests are not available online yet. Please contact The Shores using the lot inquiry form.';
+  return sendToEndpoint(brokerEndpoint, data);
+}
+
+async function sendToEndpoint(endpoint, data) {
+  if (!endpoint) return 'Online inquiries are unavailable right now. Please try again later.';
+  const isFormspark = new URL(endpoint).hostname === 'submit-form.com';
+
+  const response = await fetch(endpoint, {
     method: 'POST',
     headers: isFormspark
       ? { Accept: 'application/json', 'Content-Type': 'application/json' }

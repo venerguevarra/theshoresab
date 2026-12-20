@@ -1,0 +1,45 @@
+.card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem 3rem;
+  margin-top: clamp(1.5rem, 4vw, 3rem);
+  padding: clamp(1.5rem, 4vw, 3rem);
+  background: #f5eddf;
+  color: var(--ink);
+}
+
+.copy {
+  display: grid;
+  gap: .625rem;
+  max-width: 48ch;
+}
+
+.eyebrow {
+  font-size: .75rem;
+  font-weight: 600;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.card > a,
+.card > button {
+  flex-shrink: 0;
+  max-width: 100%;
+  min-height: 2.75rem;
+}
+
+.card button span {
+  white-space: normal;
+}
+
+.submit {
+  align-self: flex-start;
+}
+
+@media (max-width: 62rem) {
+  .card {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
