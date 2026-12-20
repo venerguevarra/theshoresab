@@ -683,6 +683,12 @@ export default function App() {
           </nav>
         </div>
       </header>
+      <Paper component="aside" aria-label="Special offer" radius={0} className={styles.promoBanner}>
+        <Text component="a" href="#/contact" className={styles.promoLink}>
+          <strong>30% off</strong>
+          <span>Ask about the offer <span aria-hidden="true">→</span></span>
+        </Text>
+      </Paper>
       <main id="content" tabIndex={-1} className={mainClasses}>
         <Page hash={hash} googleMapsAllowed={cookieChoice === 'accepted'} openCookieSettings={openCookieSettings} />
       </main>

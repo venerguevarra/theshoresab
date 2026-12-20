@@ -1,11 +1,12 @@
 # The Shores at Lake Isle website handoff
 
-## Current state — December 19, 2026
+## Current state — December 20, 2026
 
 - Repository `https://github.com/venerguevarra/theshoresab.git`. Work on `website-redesign` for the full site. It contains the code, web-ready media, inventory, and this handoff.
 - Team preview is [theshoresab.ca/preview/](https://theshoresab.ca/preview/). The coming-soon page remains at the public root until the full-site launch is explicitly approved.
+- Added a shared pale-gold promotional strip immediately below the header on Home, Explore Lots and Contact Us. The owner-requested “30% off” message links to Contact Us through “Ask about the offer”; no eligibility, expiry or pricing conditions are invented. Confirm those terms before a live deployment. This change is for the redesign branch; the hosted preview still uses the pinned revision below.
 - Latest verified preview code revision is `0d1503d8373b4a11e4f0884f86a0d738680dcd3d` on `website-redesign`. The publishing commit on `main` is `85457322f8e7a36ece9fe850039698578c5735e4`. [GitHub Actions run 50543886762](https://github.com/venerguevarra/theshoresab/actions/runs/50543886762) succeeded. Hosted JavaScript and CSS matched the Formspark-configured production build byte for byte. Hosted desktop and mobile checks confirmed matching desktop map heights, all 77 lot polygons and lot-details interactions across 1440, 390 and 320 pixels in both browser color schemes. SEO metadata and preview noindex remain present. The public root serves the coming-soon page. The homepage amenities and section-spacing update on `website-redesign` has passed local production and browser checks and awaits preview deployment.
-- The latest browser checks passed at 1440, 390 and 320 pixels in both light and dark browser schemes. The production build and Mantine UI checker passed.
+- The December 20 promotional-banner change passed the production build and existing browser checks against the local dev server at 1440, 390 and 320 pixels in both light and dark browser schemes. Desktop and mobile screenshots were reviewed. The Mantine UI checker could not run on this machine because its skill is not installed; the earlier December 19 revision passed that checker.
 
 ## Continue on another machine
 

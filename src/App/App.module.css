@@ -17,6 +17,39 @@
   border-bottom: 1px solid var(--line);
 }
 
+.promoBanner {
+  background: #f5eddf;
+  color: var(--ink);
+}
+
+.promoLink {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: .25rem 1rem;
+  min-height: 3rem;
+  padding: .625rem 1.25rem;
+  color: inherit;
+  font-size: .875rem;
+  text-align: center;
+  text-decoration: none;
+}
+
+.promoLink strong {
+  font-weight: 600;
+}
+
+.promoLink:hover > span {
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+.promoLink:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -4px;
+}
+
 .headerContent,
 .container,
 .innerPage {
@@ -129,7 +162,7 @@
 .homeOpening {
   display: grid;
   grid-template-rows: 1fr auto;
-  min-height: calc(100svh - 4.75rem);
+  min-height: calc(100svh - 7.75rem);
 }
 
 .hero {
@@ -848,7 +881,7 @@
   }
 
   .homeOpening {
-    min-height: calc(100svh - 6.875rem);
+    min-height: calc(100svh - 9.875rem);
   }
 
   .photoStrip {
