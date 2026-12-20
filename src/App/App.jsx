@@ -282,13 +282,13 @@ function Home() {
             <div className={styles.heroCopy}>
               <Title order={1} id="home-title">Lake life, closer to home</Title>
               <Text className={styles.lead}>
-                The Shores is a master-planned recreational community by Richland Developments on the north shore of Isle Lake.
-                Explore available bareland lots in Phase 1A, with future phases extending east and south.
+                Discover bareland recreational lots on Isle Lake’s north shore, now preselling in Phase 1A.
+                A community by Richland Developments, with future phases extending east and south.
               </Text>
             </div>
             <div className={styles.heroActions}>
               <Button component="a" href="#/lots" size="xl" radius={actionRadius} className={styles.primaryAction}>
-                Explore lots
+                Find your lot
               </Button>
               <Button
                 component="a"
@@ -412,10 +412,10 @@ function Home() {
             alt="Aerial view of the development and Lake Isle"
           />
           <div className={styles.homeDetailCopy}>
-            <Title order={2} id="home-phase">Explore Phase 1A</Title>
-            <Text className={styles.lead}>Find your ideal bareland lot in Phase 1A. Explore available lots and their details on our interactive site plan.</Text>
+            <Title order={2} id="home-phase">Exclusive value for early buyers</Title>
+            <Text className={styles.lead}>Presale pricing is 30% below appraised value. Explore Phase 1A and discover a lot that suits your lake-life plans.</Text>
             <Button component="a" href="#/lots" size="md" radius={actionRadius} className={styles.primaryAction}>
-              See lot details
+              View presale lots
             </Button>
           </div>
         </Paper>
@@ -436,10 +436,10 @@ function Home() {
             alt="Sunset over Lake Isle"
           />
           <div className={styles.homeDetailCopy}>
-            <Title order={2} id="home-visit">Planning a visit?</Title>
-            <Text className={styles.lead}>Get in touch for lot information or help planning your visit to The Shores.</Text>
-            <Button component="a" href="#/contact" variant="default" size="md" radius={actionRadius} vars={outlinedActionOnDark}>
-              Contact The Shores
+            <Title order={2} id="home-visit">Take the next step</Title>
+            <Text className={styles.lead}>Ask about current lot availability, presale pricing or a visit to The Shores. Discover which lot could be right for you.</Text>
+            <Button component="a" href="#/contact?topic=presale" variant="default" size="md" radius={actionRadius} vars={outlinedActionOnDark}>
+              Request presale details
             </Button>
           </div>
         </Paper>
@@ -506,7 +506,10 @@ function Lots({ openCookieSettings }) {
 }
 
 function Contact({ hash }) {
-  const requestedUnit = new URLSearchParams(hash.split('?')[1]).get('unit') ?? '';
+  const inquiryParams = new URLSearchParams(hash.split('?')[1]);
+  const requestedUnit = inquiryParams.get('unit') ?? '';
+  const presaleInquiry = inquiryParams.get('topic') === 'presale';
+  const inquiryMessage = presaleInquiry ? 'I’d like to learn more about presale pricing and current lot availability at The Shores.' : '';
   const inquiryUnit = /^(?:[1-9]|[1-6]\d|7[0-7])$/.test(requestedUnit) ? `Phase 1A, Unit ${requestedUnit}` : '';
   const [errors, setErrors] = useState({});
   const [submission, setSubmission] = useState(null);
@@ -573,7 +576,9 @@ function Contact({ hash }) {
       <section className={styles.pageIntro} aria-labelledby="contact-heading">
         <Title order={1} id="contact-heading">Ask about a lot or phase</Title>
         <Text className={styles.lead}>
-          Tell us which lot or phase interests you, or ask about visiting The Shores.
+          {presaleInquiry
+            ? 'Tell us about your plans. Ask about presale pricing, current lot availability or arranging a visit.'
+            : 'Tell us which lot or phase interests you, or ask about visiting The Shores.'}
         </Text>
         {(contactEmail || contactPhone) && (
           <address className={styles.contactOptions}>
@@ -592,7 +597,7 @@ function Contact({ hash }) {
         <TextInput {...fieldProps('email')} type="email" label="Email" autoComplete="email" required />
         <TextInput {...fieldProps('phone')} type="tel" label="Phone" autoComplete="tel" />
         <TextInput key={inquiryUnit} {...fieldProps('lotOrPhase')} label="Unit or phase of interest" defaultValue={inquiryUnit} />
-        <Textarea {...fieldProps('message')} label="Message" required rows={4} className={styles.inquiryWide} />
+        <Textarea key={presaleInquiry ? 'presale' : 'general'} {...fieldProps('message')} label="Message" defaultValue={inquiryMessage} required rows={4} className={styles.inquiryWide} />
         <div className={styles.inquiryActions}>
           <Button type="submit" size="md" radius={actionRadius} className={styles.primaryAction} loading={sending}>
             Send inquiry

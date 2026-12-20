@@ -47,13 +47,13 @@ try {
       }
       const overview = page.getByLabel('The Shores at Lake Isle teaser');
       assert.ok((await overview.locator('source').getAttribute('src')).endsWith('/videos/the-shores-teaser.mp4'));
-      const viewLotsLink = page.getByRole('link', { name: 'Explore lots', exact: true });
+      const viewLotsLink = page.getByRole('link', { name: 'Find your lot', exact: true });
       assert.equal(await viewLotsLink.getAttribute('href'), '#/lots');
       const visionLink = page.getByRole('link', { name: 'See the vision', exact: true });
       assert.equal(await visionLink.getAttribute('href'), '#/home/overview');
       const homeSections = page.getByRole('main').getByRole('heading', { level: 2 });
       assert.deepEqual(await homeSections.allTextContents(), [
-        'The Shores at a glance', 'A weekend escape', 'The long-term vision', 'Planned amenities', 'Explore Phase 1A', 'Planning a visit?',
+        'The Shores at a glance', 'A weekend escape', 'The long-term vision', 'Planned amenities', 'Exclusive value for early buyers', 'Take the next step',
       ]);
       const facts = page.getByRole('region', { name: 'The Shores at a glance' });
       const navyPanel = await facts.evaluate((section) => getComputedStyle(section).backgroundColor);
@@ -82,11 +82,11 @@ try {
         assert.notEqual(await firstValue.evaluate((value) => getComputedStyle(value).animationName), 'none');
         await page.evaluate(() => window.scrollTo(0, 0));
       }
-      const phaseLink = page.getByRole('link', { name: 'See lot details', exact: true });
+      const phaseLink = page.getByRole('link', { name: 'View presale lots', exact: true });
       assert.equal(await phaseLink.getAttribute('href'), '#/lots');
-      const homeContact = page.getByRole('link', { name: 'Contact The Shores' });
-      assert.equal(await homeContact.getAttribute('href'), '#/contact');
-      for (const name of ['Explore Phase 1A', 'Planning a visit?']) {
+      const homeContact = page.getByRole('link', { name: 'Request presale details' });
+      assert.equal(await homeContact.getAttribute('href'), '#/contact?topic=presale');
+      for (const name of ['Exclusive value for early buyers', 'Take the next step']) {
         const card = page.getByRole('region', { name, exact: true });
         assert.equal(await card.evaluate((section) => getComputedStyle(section).backgroundColor), navyPanel);
       }
@@ -136,7 +136,7 @@ try {
       ]);
       const amenitiesNote = amenities.getByText('Specific amenities, access and timing are subject to final plans.', { exact: false });
       const noteBounds = await amenitiesNote.boundingBox();
-      const phaseCardBounds = await page.getByRole('region', { name: 'Explore Phase 1A' }).boundingBox();
+      const phaseCardBounds = await page.getByRole('region', { name: 'Exclusive value for early buyers' }).boundingBox();
       assert.ok(phaseCardBounds.y - (noteBounds.y + noteBounds.height) <= 72);
       await page.getByText('Includes artist’s renderings of the planned community.', { exact: true }).waitFor();
       const bannerBounds = await overview.boundingBox();
@@ -163,6 +163,7 @@ try {
       assert.equal(new Set(navRows).size, 1);
       await homeContact.click();
       await page.getByRole('heading', { level: 1, name: 'Ask about a lot or phase' }).waitFor();
+      assert.equal(await page.getByLabel('Message', { exact: false }).inputValue(), 'I’d like to learn more about presale pricing and current lot availability at The Shores.');
       await page.goBack();
       await viewLotsLink.click();
       await checkPage(page, 'Find your lot', `lots-${colorScheme}-${width}`, width);
