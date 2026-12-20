@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 
 const browser = await chromium.launch({ channel: 'chrome' });
 const siteUrl = process.env.SITE_URL ?? 'http://127.0.0.1:4173/';
+const canonicalUrl = new URL(new URL(siteUrl).pathname, 'https://theshoresab.ca/').href;
 
 async function checkPage(page, heading, screenshot, width) {
   await page.getByRole('heading', { level: 1, name: heading }).waitFor({ timeout: 3000 });
@@ -30,14 +31,14 @@ try {
       await page.goto(siteUrl);
       await checkPage(page, 'Lake life, closer to home', `home-${colorScheme}-${width}`, width);
       assert.equal(await page.title(), 'The Shores at Lake Isle | Recreational Lots near Edmonton');
-      assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'), 'https://theshoresab.ca/');
+      assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'), canonicalUrl);
       assert.match(await page.locator('meta[name="description"]').getAttribute('content'), /bareland recreational lots near Edmonton/);
       if (width === 1440 && colorScheme === 'light') {
         const sharingImage = await page.locator('meta[property="og:image"]').getAttribute('content');
-        assert.equal(sharingImage, 'https://theshoresab.ca/images/lake-isle-area-1280.jpg');
+        assert.equal(sharingImage, new URL('images/lake-isle-area-1280.jpg', canonicalUrl).href);
         const schema = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
         assert.equal(schema['@type'], 'WebSite');
-        assert.equal(schema.url, 'https://theshoresab.ca/');
+        assert.equal(schema.url, canonicalUrl);
         const sitemap = await page.request.get(new URL('sitemap.xml', siteUrl).href);
         assert.ok(sitemap.ok());
         assert.match(await sitemap.text(), /<loc>https:\/\/theshoresab\.ca\/<\/loc>/);
