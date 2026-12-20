@@ -798,6 +798,11 @@
   background: var(--ink);
 }
 
+.overviewMedia .siteVideo {
+  max-height: calc(100svh - 2rem);
+  object-fit: contain;
+}
+
 .progressVideo {
   width: calc(100% - 2 * var(--media-inset));
   margin-inline: var(--media-inset);

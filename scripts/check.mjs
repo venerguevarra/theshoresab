@@ -158,7 +158,7 @@ try {
       if (await overview.evaluate((video) => video.paused)) await overview.press('Space');
       await page.waitForFunction(() => {
         const video = document.querySelector('main video');
-        return video?.autoplay && !video.muted && !video.paused && video.currentTime > 0;
+        return video && !video.autoplay && !video.muted && !video.paused && video.currentTime > 0;
       });
       assert.equal(await overview.evaluate((video) => video.videoWidth), 1280);
       const navRows = await page.getByRole('navigation').getByRole('link').evaluateAll((links) =>

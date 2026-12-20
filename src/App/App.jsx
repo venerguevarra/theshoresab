@@ -258,6 +258,7 @@ function SiteGallery() {
 function Home() {
   const reduceMotion = useMediaQuery('(prefers-reduced-motion: reduce)', false, { getInitialValueInEffect: false });
   const factsRef = useRef(null);
+  const teaserRef = useRef(null);
   const [factsVisible, setFactsVisible] = useState(false);
 
   useEffect(() => {
@@ -271,6 +272,70 @@ function Home() {
 
     observer.observe(factsRef.current);
     return () => observer.disconnect();
+  }, [reduceMotion]);
+
+  useEffect(() => {
+    const video = teaserRef.current;
+    let fullyVisible = false;
+    let visitorPaused = false;
+    let visibilityPause = false;
+
+    const isInViewport = () => {
+      const bounds = video.getBoundingClientRect();
+      return bounds.width > 0 && bounds.height > 0 && bounds.top >= 0 && bounds.left >= 0
+        && bounds.bottom <= window.innerHeight && bounds.right <= window.innerWidth;
+    };
+
+    const pauseForVisibility = () => {
+      if (!video.paused) {
+        visibilityPause = true;
+        video.pause();
+      }
+    };
+    const updatePlayback = () => {
+      if (!fullyVisible || !isInViewport() || document.hidden) {
+        pauseForVisibility();
+      } else if (!reduceMotion && !visitorPaused && video.paused && !video.ended) {
+        // Audible autoplay may be blocked; native Play remains available.
+        video.play().catch(() => {});
+      }
+    };
+    const onPlay = () => {
+      if (!fullyVisible || !isInViewport() || document.hidden) pauseForVisibility();
+      else visitorPaused = false;
+    };
+    const onPause = () => {
+      if (visibilityPause) visibilityPause = false;
+      else if (fullyVisible && !document.hidden) visitorPaused = true;
+    };
+    const checkViewport = () => {
+      fullyVisible = isInViewport();
+      updatePlayback();
+    };
+    const observer = 'IntersectionObserver' in window ? new IntersectionObserver((entries) => {
+      const entry = entries[entries.length - 1];
+      fullyVisible = entry.isIntersecting && entry.intersectionRatio === 1;
+      updatePlayback();
+    }, { threshold: [0, 1] }) : null;
+
+    video.addEventListener('play', onPlay);
+    video.addEventListener('pause', onPause);
+    document.addEventListener('visibilitychange', updatePlayback);
+    if (observer) observer.observe(video);
+    else {
+      window.addEventListener('scroll', checkViewport, { passive: true });
+      window.addEventListener('resize', checkViewport);
+      checkViewport();
+    }
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('scroll', checkViewport);
+      window.removeEventListener('resize', checkViewport);
+      document.removeEventListener('visibilitychange', updatePlayback);
+      video.removeEventListener('play', onPlay);
+      video.removeEventListener('pause', onPause);
+      video.pause();
+    };
   }, [reduceMotion]);
 
   return (
@@ -351,10 +416,10 @@ function Home() {
           </div>
           <figure className={styles.overviewMedia}>
             <video
+              ref={teaserRef}
               className={styles.siteVideo}
               aria-label="The Shores at Lake Isle teaser"
               aria-describedby="overview-caption"
-              autoPlay={!reduceMotion}
               controls
               playsInline
               preload={reduceMotion ? 'none' : 'metadata'}
