@@ -684,11 +684,13 @@ export default function App() {
       <Paper component="aside" aria-label="Special offer" radius={0} className={styles.promoBanner}>
         <div className={`${styles.container} ${styles.promoContent}`}>
           <div className={styles.promoMessage}>
-            <Text className={styles.promoLabel}>Now preselling</Text>
-            <Text className={styles.promoHeadline}>
+            <div className={styles.promoSeal}>
               <span className={styles.promoPercentage}>30%</span>
-              <span className={styles.promoQualifier}>below appraised value.</span>
-            </Text>
+            </div>
+            <div>
+              <Text className={styles.promoLabel}>Now preselling</Text>
+              <Text className={styles.promoHeadline}>below appraised value.</Text>
+            </div>
           </div>
           <Button
             component="a"

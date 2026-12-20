@@ -42,13 +42,27 @@
 }
 
 .promoMessage {
+  display: flex;
+  align-items: center;
+  gap: clamp(1rem, 2.5vw, 2rem);
   min-width: 0;
 }
 
-.promoPercentage {
+.promoSeal {
   flex-shrink: 0;
-  color: var(--light-gold);
-  font-size: clamp(3.25rem, 5vw, 4.5rem);
+  display: grid;
+  place-items: center;
+  width: clamp(5.5rem, 8vw, 7rem);
+  aspect-ratio: 1;
+  padding: .5rem;
+  clip-path: polygon(50% 0, 94% 25%, 94% 75%, 50% 100%, 6% 75%, 6% 25%);
+  background: var(--light-gold);
+  color: #101f34;
+}
+
+.promoPercentage {
+  font-family: var(--mantine-font-family);
+  font-size: clamp(2rem, 3.3vw, 2.75rem);
   font-weight: 600;
   line-height: 1;
   letter-spacing: -.035em;
@@ -56,9 +70,6 @@
 }
 
 .promoHeadline {
-  display: flex;
-  align-items: baseline;
-  gap: .75rem;
   font-family: var(--mantine-font-family-headings);
   font-size: clamp(1.625rem, 2.5vw, 2.125rem);
   font-weight: 600;
@@ -89,24 +100,9 @@
     text-align: left;
   }
 
-  .promoLabel {
-    text-align: center;
-  }
-
   .promoHeadline {
-    display: block;
-    text-align: center;
-  }
-
-  .promoPercentage {
-    display: block;
-  }
-
-  .promoQualifier {
-    display: block;
-    margin-top: .25rem;
-    font-size: 1.375rem;
-    line-height: 1.3;
+    font-size: 1.625rem;
+    text-wrap: balance;
   }
 }
 
