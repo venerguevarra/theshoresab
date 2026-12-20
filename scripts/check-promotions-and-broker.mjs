@@ -40,17 +40,23 @@ try {
       await page.getByRole('navigation').getByRole('link', { name: 'Contact Us' }).click();
       const inquiryPanel = await page.locator('main form').locator('..').boundingBox();
       const brokerPanel = await page.getByRole('region', { name: 'Explore your financing options' }).boundingBox();
-      if (width >= 768) {
+      if (width >= 1024) {
         assert.ok(brokerPanel.x >= inquiryPanel.x + inquiryPanel.width);
         assert.ok(Math.abs(brokerPanel.y - inquiryPanel.y) < 2);
+        assert.ok(inquiryPanel.width > brokerPanel.width * 1.7);
       } else {
         assert.ok(brokerPanel.y >= inquiryPanel.y + inquiryPanel.height);
       }
       await page.screenshot({ path: `screenshots/contact-sections-${colorScheme}-${width}.png`, fullPage: true, animations: 'disabled' });
       await page.getByRole('button', { name: 'Connect with a broker' }).click();
-      const dialog = page.getByRole('dialog', { name: 'Connect with a mortgage broker' });
+      const dialog = page.getByRole('dialog', { name: 'Let’s talk financing' });
       await dialog.waitFor();
       await dialog.getByLabel('Name', { exact: false }).focus();
+      await page.screenshot({ path: `screenshots/broker-compact-${colorScheme}-${width}.png`, animations: 'disabled' });
+      const messageToggle = dialog.getByRole('button', { name: 'Add a message (optional)' });
+      assert.equal(await messageToggle.getAttribute('aria-expanded'), 'false');
+      await messageToggle.click();
+      await dialog.getByLabel('Message (optional)').fill('I would like to discuss financing a lot.');
       const contactBounds = await dialog.getByLabel('Name', { exact: false }).boundingBox();
       const messageBounds = await dialog.getByLabel('Message (optional)').boundingBox();
       const phoneBounds = await dialog.getByLabel('Phone (optional)').boundingBox();
@@ -59,15 +65,16 @@ try {
       await page.screenshot({ path: `screenshots/broker-${colorScheme}-${width}.png`, animations: 'disabled' });
       const submit = dialog.getByRole('button', { name: 'Request an introduction' });
       await submit.click();
-      await dialog.getByText('Enter your name.', { exact: true }).waitFor();
-      await dialog.getByText('Enter your email address.', { exact: true }).waitFor();
-      await dialog.getByText('Please agree before requesting an introduction.', { exact: true }).waitFor();
+      await dialog.getByText('Name is required.', { exact: true }).waitFor();
+      await dialog.getByText('Email is required.', { exact: true }).waitFor();
+      await dialog.getByText('Consent is required for an introduction.', { exact: true }).waitFor();
+      await page.screenshot({ path: `screenshots/broker-errors-${colorScheme}-${width}.png`, animations: 'disabled' });
       await dialog.getByLabel('Name', { exact: false }).fill('  Test Buyer  ');
       await dialog.getByLabel('Email', { exact: false }).fill('invalid');
       await dialog.getByLabel('Phone (optional)').fill('not a phone');
       await submit.click();
-      await dialog.getByText('Enter a valid email address.', { exact: true }).waitFor();
-      await dialog.getByText('Enter a valid phone number.', { exact: true }).waitFor();
+      await dialog.getByText('Use a valid email address.', { exact: true }).waitFor();
+      await dialog.getByText('Use a valid phone number.', { exact: true }).waitFor();
       await dialog.getByLabel('Email', { exact: false }).fill('buyer@example.com');
       await dialog.getByLabel('Phone (optional)').fill('');
       await dialog.getByRole('checkbox').check();
@@ -98,6 +105,7 @@ try {
         assert.equal(payloads[3].name, 'Test Buyer');
         assert.equal(payloads[3].email, 'buyer@example.com');
         assert.equal(payloads[3].inquiryType, 'Mortgage broker introduction');
+        assert.equal(payloads[3].message, 'I would like to discuss financing a lot.');
         assert.match(payloads[3].consent, /share my contact details/);
         assert.equal(await dialog.getByLabel('Name', { exact: false }).inputValue(), '');
       } else {

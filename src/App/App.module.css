@@ -33,12 +33,9 @@
 }
 
 .promoLabel {
-  margin-bottom: .25rem;
-  color: var(--light-gold);
-  font-size: .75rem;
-  font-weight: 600;
-  letter-spacing: .12em;
-  text-transform: uppercase;
+  margin-top: .375rem;
+  font-size: 1rem;
+  line-height: 1.4;
 }
 
 .promoMessage {
@@ -70,6 +67,7 @@
 }
 
 .promoHeadline {
+  color: var(--light-gold);
   font-family: var(--mantine-font-family-headings);
   font-size: clamp(1.625rem, 2.5vw, 2.125rem);
   font-weight: 600;
@@ -465,6 +463,19 @@
   object-fit: cover;
 }
 
+.lakeLifePhoto .photoButton {
+  height: 100%;
+  border-radius: 0;
+}
+
+.lakeLifePhoto img {
+  border-radius: 0;
+}
+
+.lakeLifePhoto .photoButton:focus-visible {
+  outline-offset: -4px;
+}
+
 .lakeLifeCopy {
   display: grid;
   align-content: center;
@@ -639,6 +650,26 @@
   background: #f5f7f9;
 }
 
+.fullScreenPhotoContent {
+  display: flex;
+  flex-direction: column;
+}
+
+.fullScreenPhotoBody {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  padding: clamp(.5rem, 2vw, 1.5rem);
+  background: #f5f7f9;
+}
+
+.fullScreenPhoto {
+  height: 100%;
+  max-height: none;
+  aspect-ratio: auto;
+  object-fit: contain;
+}
+
 .previewControls {
   display: flex;
   align-items: center;
@@ -806,6 +837,11 @@
   justify-content: flex-start;
   margin-top: 0;
   gap: 1.5rem;
+  padding: clamp(1.5rem, 2.25vw, 2rem);
+}
+
+.contactSections .brokerPanel h2 {
+  font-size: clamp(1.5rem, 2.25vw, 1.875rem);
 }
 
 .contactPanel .pageIntro {
@@ -825,9 +861,9 @@
   grid-column: 1 / -1;
 }
 
-@media (min-width: 48em) {
+@media (min-width: 64em) {
   .contactSections {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 2fr) minmax(18rem, 1fr);
   }
 }
 
@@ -857,6 +893,8 @@
 
 .form .inquiryError {
   color: #ffb4ab;
+  font-size: .8125rem;
+  line-height: 1.4;
 }
 
 .contactOptions {

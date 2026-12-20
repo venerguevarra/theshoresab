@@ -60,17 +60,19 @@ function getPage(hash) {
   return pages.find(({ id }) => path === `#/${id}`)?.id ?? 'home';
 }
 
-function PhotoPreview({ photo, children, ...modalProps }) {
+function PhotoPreview({ photo, children, fullScreen = false, ...modalProps }) {
   return (
     <Modal
       title="Photo preview"
       size="75rem"
       centered
+      fullScreen={fullScreen}
+      classNames={fullScreen ? { content: styles.fullScreenPhotoContent, body: styles.fullScreenPhotoBody } : undefined}
       closeButtonProps={{ 'aria-label': 'Close photo preview' }}
       {...modalProps}
     >
       <img
-        className={styles.previewPhoto}
+        className={[styles.previewPhoto, fullScreen && styles.fullScreenPhoto].filter(Boolean).join(' ')}
         src={`${publicBase}images/${photo.image}-1280.jpg`}
         width="1280"
         height={photo.height ?? 720}
@@ -81,11 +83,11 @@ function PhotoPreview({ photo, children, ...modalProps }) {
   );
 }
 
-function SitePhoto({ image, alt, concept = false, height = 720, onView }) {
+function SitePhoto({ image, alt, concept = false, height = 720, onView, fullScreen = false, className, sizes }) {
   const [opened, setOpened] = useState(false);
 
   return (
-    <div className={styles.photo}>
+    <div className={[styles.photo, className].filter(Boolean).join(' ')}>
       <button
         type="button"
         className={styles.photoButton}
@@ -96,9 +98,9 @@ function SitePhoto({ image, alt, concept = false, height = 720, onView }) {
         <img
           src={`${publicBase}images/${image}-640.jpg`}
           srcSet={`${publicBase}images/${image}-640.jpg 640w, ${publicBase}images/${image}-1280.jpg 1280w`}
-          sizes={onView
+          sizes={sizes ?? (onView
             ? '(max-width: 42rem) calc(100vw - 2.5rem), (max-width: 76rem) 32vw, 24rem'
-            : '(max-width: 42rem) calc(100vw - 2.5rem), (max-width: 76rem) 48vw, 36rem'}
+            : '(max-width: 42rem) calc(100vw - 2.5rem), (max-width: 76rem) 48vw, 36rem')}
           width="1280"
           height={height}
           loading="lazy"
@@ -116,7 +118,7 @@ function SitePhoto({ image, alt, concept = false, height = 720, onView }) {
         </span>
       </button>
       {!onView && (
-        <PhotoPreview photo={{ image, height, alt }} opened={opened} onClose={() => setOpened(false)} />
+        <PhotoPreview photo={{ image, height, alt }} opened={opened} onClose={() => setOpened(false)} fullScreen={fullScreen} />
       )}
     </div>
   );
@@ -319,13 +321,11 @@ function Home() {
       </div>
       <div className={`${styles.container} ${styles.lakeLifeSection}`}>
         <Paper component="section" aria-labelledby="lake-life-heading" className={styles.lakeLife} display="grid" radius="1.5rem" withBorder>
-          <img
-            src={`${publicBase}images/lake-isle-area-640.jpg`}
-            srcSet={`${publicBase}images/lake-isle-area-640.jpg 640w, ${publicBase}images/lake-isle-area-1280.jpg 1280w`}
+          <SitePhoto
+            image="lake-isle-area"
+            fullScreen
+            className={styles.lakeLifePhoto}
             sizes="(max-width: 47.99rem) calc(100vw - 2.5rem), (max-width: 76rem) 55vw, 40rem"
-            width="1280"
-            height="720"
-            loading="lazy"
             alt="Aerial view of Isle Lake, The Shores development and the highway beside it"
           />
           <div className={styles.lakeLifeCopy}>
@@ -688,8 +688,8 @@ export default function App() {
               <span className={styles.promoPercentage}>30%</span>
             </div>
             <div>
-              <Text className={styles.promoLabel}>Now preselling</Text>
-              <Text className={styles.promoHeadline}>below appraised value.</Text>
+              <Text className={styles.promoHeadline}>Now preselling</Text>
+              <Text className={styles.promoLabel}>below appraised value.</Text>
             </div>
           </div>
           <Button

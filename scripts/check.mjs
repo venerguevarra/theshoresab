@@ -103,6 +103,27 @@ try {
       const lakeLife = page.getByRole('region', { name: 'A weekend escape' });
       await lakeLife.getByText('Highways 16 and 633', { exact: false }).waitFor();
       await lakeLife.getByText('23 km² lake', { exact: false }).waitFor();
+      const expandLakePhoto = lakeLife.getByRole('button', { name: /^View photo:/ });
+      if (mobile) await expandLakePhoto.tap();
+      else {
+        await expandLakePhoto.focus();
+        await page.keyboard.press('Enter');
+      }
+      const lakePhotoDialog = page.getByRole('dialog', { name: 'Photo preview' });
+      await lakePhotoDialog.waitFor();
+      const enlargedLakePhoto = lakePhotoDialog.getByRole('img', { name: 'Aerial view of Isle Lake, The Shores development and the highway beside it', exact: true });
+      await enlargedLakePhoto.evaluate((image) => image.decode());
+      assert.equal(await enlargedLakePhoto.evaluate((image) => getComputedStyle(image).objectFit), 'contain');
+      const fullScreenBounds = await lakePhotoDialog.boundingBox();
+      assert.ok(Math.abs(fullScreenBounds.width - width) < 1);
+      assert.ok(Math.abs(fullScreenBounds.height - height) < 1);
+      const enlargedBounds = await enlargedLakePhoto.boundingBox();
+      assert.ok(enlargedBounds.y + enlargedBounds.height <= height + 1);
+      await page.screenshot({ path: `screenshots/lake-full-screen-${colorScheme}-${width}.png`, animations: 'disabled' });
+      if (mobile) await lakePhotoDialog.getByRole('button', { name: 'Close photo preview' }).tap();
+      else await page.keyboard.press('Escape');
+      await lakePhotoDialog.waitFor({ state: 'hidden' });
+      await page.waitForFunction(() => document.activeElement?.getAttribute('aria-label')?.startsWith('View photo: Aerial view of Isle Lake'));
       const vision = page.getByRole('region', { name: 'The long-term vision' });
       const amenities = page.getByRole('region', { name: 'Planned amenities' });
       const teaserBounds = await overview.boundingBox();
@@ -459,10 +480,11 @@ try {
       await page.getByLabel('Phone').fill('not a phone');
       const sendInquiry = page.getByRole('button', { name: 'Send inquiry' });
       await sendInquiry.click();
-      await page.getByText('Enter your name.', { exact: true }).waitFor();
-      await page.getByText('Enter a valid email address.', { exact: true }).waitFor();
-      await page.getByText('Enter a valid phone number.', { exact: true }).waitFor();
-      await page.getByText('Enter a message.', { exact: true }).waitFor();
+      await page.getByText('Name is required.', { exact: true }).waitFor();
+      await page.getByText('Use a valid email address.', { exact: true }).waitFor();
+      await page.getByText('Use a valid phone number.', { exact: true }).waitFor();
+      await page.getByText('Message is required.', { exact: true }).waitFor();
+      await page.screenshot({ path: `screenshots/inquiry-errors-${colorScheme}-${width}.png`, fullPage: true, animations: 'disabled' });
       await page.waitForFunction(() => document.activeElement?.name === 'name');
       await page.getByLabel('Phone').fill('');
       await page.getByLabel('Name').fill('Test Buyer');

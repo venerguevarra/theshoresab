@@ -16,11 +16,11 @@ export const contactPhone = import.meta.env.VITE_CONTACT_PHONE?.trim() ?? '';
 
 export function validateInquiry(values, { requireMessage = true } = {}) {
   const errors = {};
-  if (!values.name) errors.name = 'Enter your name.';
-  if (!values.email) errors.email = 'Enter your email address.';
-  else if (!emailPattern.test(values.email)) errors.email = 'Enter a valid email address.';
-  if (values.phone && !isPhoneNumber(values.phone)) errors.phone = 'Enter a valid phone number.';
-  if (requireMessage && !values.message) errors.message = 'Enter a message.';
+  if (!values.name) errors.name = 'Name is required.';
+  if (!values.email) errors.email = 'Email is required.';
+  else if (!emailPattern.test(values.email)) errors.email = 'Use a valid email address.';
+  if (values.phone && !isPhoneNumber(values.phone)) errors.phone = 'Use a valid phone number.';
+  if (requireMessage && !values.message) errors.message = 'Message is required.';
 
   for (const [field, limit] of Object.entries(inquiryLimits)) {
     if (values[field].length > limit) errors[field] = `Use ${limit} characters or fewer.`;

@@ -1,10 +1,11 @@
 import { useRef, useState } from 'react';
-import { Button, Checkbox, Modal, Paper, Stack, Text, Textarea, TextInput, Title } from '@mantine/core';
+import { Button, Checkbox, Modal, Paper, Stack, Text, Textarea, TextInput, Title, UnstyledButton } from '@mantine/core';
 import { inquiryLimits, sendBrokerInquiry, validateInquiry } from './inquiry.js';
 import styles from './BrokerInquiry.module.css';
 
 export default function BrokerInquiry({ className }) {
   const [opened, setOpened] = useState(false);
+  const [messageOpened, setMessageOpened] = useState(false);
   const [errors, setErrors] = useState({});
   const [submission, setSubmission] = useState(null);
   const [sending, setSending] = useState(false);
@@ -17,7 +18,7 @@ export default function BrokerInquiry({ className }) {
     const data = new FormData(form);
     const values = Object.fromEntries(['name', 'email', 'phone', 'message'].map((name) => [name, String(data.get(name) ?? '').trim()]));
     const fieldErrors = validateInquiry({ ...values, lotOrPhase: '' }, { requireMessage: false });
-    if (!data.has('consent')) fieldErrors.consent = 'Please agree before requesting an introduction.';
+    if (!data.has('consent')) fieldErrors.consent = 'Consent is required for an introduction.';
     setErrors(fieldErrors);
     setSubmission(null);
     const firstError = Array.from(form.elements).find(({ name }) => fieldErrors[name]);
@@ -35,6 +36,7 @@ export default function BrokerInquiry({ className }) {
       if (error) setSubmission({ error });
       else {
         form.reset();
+        setMessageOpened(false);
         setSubmission({ success: true });
       }
     } catch {
@@ -52,7 +54,7 @@ export default function BrokerInquiry({ className }) {
       error: errors[name],
       readOnly: sending,
       size: 'md',
-      classNames: { root: styles.field, label: styles.fieldLabel },
+      classNames: { root: styles.field, label: styles.fieldLabel, input: styles.fieldInput, error: styles.fieldError },
     };
   }
 
@@ -65,6 +67,7 @@ export default function BrokerInquiry({ className }) {
   function close() {
     if (inProgress.current) return;
     setOpened(false);
+    setMessageOpened(false);
     setErrors({});
     setSubmission(null);
   }
@@ -75,16 +78,16 @@ export default function BrokerInquiry({ className }) {
         <div className={styles.copy}>
           <Text className={styles.eyebrow}>Your next step</Text>
           <Title order={2} id="broker-heading">Explore your financing options</Title>
-          <Text>Bring your lake-life plans one step closer. Request an introduction to The Shores’ mortgage broker.</Text>
+          <Text>Connect with The Shores’ mortgage broker to discuss financing a lot.</Text>
         </div>
         <Button radius={999} size="md" onClick={() => setOpened(true)}>Connect with a broker</Button>
       </Paper>
       <Modal
         opened={opened}
         onClose={close}
-        title="Connect with a mortgage broker"
+        title="Let’s talk financing"
         centered
-        size="lg"
+        size="34rem"
         padding="lg"
         radius="lg"
         closeOnClickOutside={!sending}
@@ -92,18 +95,28 @@ export default function BrokerInquiry({ className }) {
         closeButtonProps={{ 'aria-label': 'Close broker request', disabled: sending }}
       >
         <form onSubmit={submit} onChange={clearError} noValidate aria-label="Mortgage broker introduction" aria-describedby="broker-description" aria-busy={sending}>
-          <Stack gap="lg">
-            <Text id="broker-description" size="sm" className={styles.intro}>Request an introduction to discuss financing a lot at The Shores.</Text>
+          <Stack gap="md">
+            <Text id="broker-description" size="sm" className={styles.intro}>Request an introduction to The Shores’ mortgage broker.</Text>
             <Stack gap="md">
               <TextInput {...fieldProps('name')} label="Name" autoComplete="name" data-autofocus required />
               <TextInput {...fieldProps('email')} label="Email" type="email" autoComplete="email" required />
               <TextInput {...fieldProps('phone')} label="Phone (optional)" type="tel" autoComplete="tel" />
-              <Textarea
-                {...fieldProps('message')}
-                label="Message (optional)"
-                rows={3}
-              />
             </Stack>
+            <div>
+              <UnstyledButton
+                type="button"
+                className={styles.messageToggle}
+                aria-expanded={messageOpened}
+                aria-controls="broker-message"
+                onClick={() => setMessageOpened((current) => !current)}
+              >
+                {messageOpened ? 'Hide message' : 'Add a message (optional)'}
+                <span aria-hidden="true">{messageOpened ? '−' : '+'}</span>
+              </UnstyledButton>
+              <div id="broker-message" hidden={!messageOpened}>
+                <Textarea {...fieldProps('message')} label="Message (optional)" rows={3} />
+              </div>
+            </div>
             <Stack gap="md" className={styles.formFooter}>
               <Checkbox
                 name="consent"
@@ -111,6 +124,7 @@ export default function BrokerInquiry({ className }) {
                 error={errors.consent}
                 disabled={sending}
                 required
+                classNames={{ label: styles.consentLabel, error: styles.fieldError }}
               />
               <Button type="submit" radius={999} size="md" loading={sending} className={styles.submit}>Request an introduction</Button>
               {submission?.error && <Text role="alert" size="sm" c="red.8">{submission.error}</Text>}
