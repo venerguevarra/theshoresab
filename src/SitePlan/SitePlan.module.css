@@ -12,7 +12,7 @@
   --map-water: #9fc5dc;
   --map-water-line: #7fa9c2;
   --map-survey-line: #a9b2a2;
-  --map-road: #fffdf8;
+  --map-road: #d4d9d7;
   --map-road-line: #6f7f87;
 }
 
@@ -357,6 +357,30 @@
 .properties {
   margin: 1rem 0 0;
   border-top: 1px solid var(--line);
+}
+
+.priceSummary {
+  display: grid;
+  gap: .375rem;
+}
+
+.priceLabel {
+  color: var(--muted);
+  font-size: .75rem;
+}
+
+.priceAmount {
+  color: var(--ink);
+  font-size: 1.625rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.priceNote {
+  color: var(--muted);
+  font-size: .75rem;
+  line-height: 1.45;
 }
 
 .properties > div {

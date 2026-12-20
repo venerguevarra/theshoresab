@@ -59,7 +59,7 @@ export default function SitePlan({ actionRadius, actionClassName }) {
         scrollWheelZoom: false,
         zoomAnimation: !reducedMotion,
         fadeAnimation: !reducedMotion,
-        maxBounds: [[-1150, -100], [200, 1300]],
+        maxBounds: [[-1500, -400], [700, 1600]],
         maxBoundsViscosity: 0.8,
       });
       map.current = instance;
@@ -69,7 +69,8 @@ export default function SitePlan({ actionRadius, actionClassName }) {
       instance.attributionControl.addAttribution('Site plan: The Shores at Lake Isle');
       const popupHost = document.createElement('div');
       popupHost.id = 'lot-details-popup';
-      popup.current = L.popup({ maxWidth: 280, minWidth: 210, maxHeight: 280, autoPanPadding: [16, 16] }).setContent(popupHost);
+      const popupWidth = () => Math.max(180, Math.min(320, host.clientWidth - 48));
+      popup.current = L.popup({ maxWidth: popupWidth(), minWidth: Math.min(260, popupWidth()), autoPanPadding: [12, 12] }).setContent(popupHost);
       setPopupContent(popupHost);
       instance.on('popupclose', () => setSelectedNumber(null));
 
@@ -140,6 +141,9 @@ export default function SitePlan({ actionRadius, actionClassName }) {
       resizeObserver = new ResizeObserver(() => {
         instance.invalidateSize({ pan: false });
         instance.fitBounds(viewBounds(currentView.current, host.clientWidth < 600), { padding: [0, 0], animate: false });
+        popup.current.options.maxWidth = popupWidth();
+        popup.current.options.minWidth = Math.min(260, popupWidth());
+        if (popup.current.isOpen()) popup.current.update();
       });
       resizeObserver.observe(host);
       setReady(true);

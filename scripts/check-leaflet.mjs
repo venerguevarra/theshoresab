@@ -45,6 +45,52 @@ try {
       await details.getByRole('heading', { name: 'Unit 36', exact: true }).waitFor();
       assert.equal(await map.locator('[data-leaflet-unit="36"]').evaluate((lot) => getComputedStyle(lot).outlineStyle), 'none');
       await page.waitForFunction(() => getComputedStyle(document.querySelector('.leaflet-popup')).opacity === '1');
+      await page.waitForFunction(() => {
+        const host = document.querySelector('[aria-label="Interactive site plan"]');
+        const popup = host.querySelector('.leaflet-popup');
+        const frame = host.getBoundingClientRect();
+        const box = popup.getBoundingClientRect();
+        return box.top >= frame.top - 1 && box.bottom <= frame.bottom + 1 && box.left >= frame.left && box.right <= frame.right;
+      });
+      const priceReadability = await details.evaluate((element) => {
+        const popup = element.closest('.leaflet-popup-content');
+        const background = getComputedStyle(element.closest('.leaflet-popup-content-wrapper')).backgroundColor;
+        const luminance = (color) => {
+          const rgb = color.match(/[\d.]+/g).slice(0, 3).map(Number).map((value) => {
+            const channel = value / 255;
+            return channel <= .04045 ? channel / 12.92 : ((channel + .055) / 1.055) ** 2.4;
+          });
+          return .2126 * rgb[0] + .7152 * rgb[1] + .0722 * rgb[2];
+        };
+        const bg = luminance(background);
+        const ratios = [...element.querySelectorAll('p')].map((paragraph) => {
+          const foreground = luminance(getComputedStyle(paragraph).color);
+          return (Math.max(foreground, bg) + .05) / (Math.min(foreground, bg) + .05);
+        });
+        return { ratios, scrolls: popup.scrollHeight > popup.clientHeight + 1 || popup.scrollWidth > popup.clientWidth + 1 };
+      });
+      assert.ok(priceReadability.ratios.length >= 4);
+      assert.ok(priceReadability.ratios.every((ratio) => ratio >= 4.5), 'Price and supporting text have readable contrast');
+      assert.equal(priceReadability.scrolls, false, 'The full popup has no internal scrolling');
+      assert.doesNotMatch(await details.innerText(), /2020|Dec(?:ember)?\.? 1/);
+      const inquiryAction = details.getByRole('link', { name: 'Ask about unit 36' });
+      for (const state of ['normal', 'hover', 'focus']) {
+        if (state === 'hover') await inquiryAction.hover();
+        if (state === 'focus') { await page.keyboard.press('Tab'); await inquiryAction.focus(); }
+        const contrast = await inquiryAction.evaluate((element) => {
+          const luminance = (color) => {
+            const channels = color.match(/[\d.]+/g).slice(0, 3).map(Number).map((value) => {
+              const channel = value / 255;
+              return channel <= .04045 ? channel / 12.92 : ((channel + .055) / 1.055) ** 2.4;
+            });
+            return .2126 * channels[0] + .7152 * channels[1] + .0722 * channels[2];
+          };
+          const style = getComputedStyle(element);
+          const text = luminance(style.color), background = luminance(style.backgroundColor);
+          return (Math.max(text, background) + .05) / (Math.min(text, background) + .05);
+        });
+        assert.ok(contrast >= 4.5, `Inquiry text remains readable in ${state} state`);
+      }
       assert.equal(await details.getByRole('link', { name: 'Ask about unit 36' }).getAttribute('href'), '#/contact?unit=36');
       await details.screenshot({ path: `screenshots/leaflet-popup-${colorScheme}-${width}.png` });
       await map.locator('.leaflet-popup-close-button').click();

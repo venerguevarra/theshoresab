@@ -45,6 +45,8 @@
   position: relative;
   isolation: isolate;
   z-index: 0;
+  width: 100%;
+  min-width: 0;
   aspect-ratio: 446 / 420;
   border: 1px solid var(--line);
   border-radius: var(--mantine-radius-md);
@@ -96,13 +98,17 @@
 }
 
 .details {
-  padding: .5rem .25rem;
+  padding: .375rem .25rem;
   color: var(--ink);
   font-family: var(--mantine-font-family);
 }
 
 .map :global(.leaflet-popup-content) {
   margin: 1rem;
+}
+
+.details :global(p) {
+  margin: 0;
 }
 
 .map :global(.leaflet-popup-close-button) {
@@ -115,7 +121,12 @@
 }
 
 .details dl {
+  margin-top: 1rem;
   font-size: .875rem;
+}
+
+.details dl > div {
+  padding-block: .5rem;
 }
 
 .map :global(.leaflet-control-attribution) {
@@ -123,8 +134,13 @@
 }
 
 @media (max-width: 40rem) {
+  .map:has(:global(.leaflet-popup)) :global(.leaflet-control-zoom) {
+    visibility: hidden;
+  }
+
   .map {
     aspect-ratio: 300 / 420;
+    min-height: 32rem;
   }
 
   .actions {
