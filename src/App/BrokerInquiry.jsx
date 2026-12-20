@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Button, Checkbox, Modal, Paper, Stack, Text, Textarea, TextInput, Title } from '@mantine/core';
+import { Button, Checkbox, Modal, Paper, SimpleGrid, Stack, Text, Textarea, TextInput, Title } from '@mantine/core';
 import { inquiryLimits, sendBrokerInquiry, validateInquiry } from './inquiry.js';
 import styles from './BrokerInquiry.module.css';
 
@@ -46,7 +46,14 @@ export default function BrokerInquiry() {
   }
 
   function fieldProps(name) {
-    return { name, maxLength: inquiryLimits[name], error: errors[name], readOnly: sending, size: 'md' };
+    return {
+      name,
+      maxLength: inquiryLimits[name],
+      error: errors[name],
+      readOnly: sending,
+      size: 'md',
+      classNames: { root: styles.field, label: styles.fieldLabel },
+    };
   }
 
   function clearError(event) {
@@ -77,29 +84,41 @@ export default function BrokerInquiry() {
         onClose={close}
         title="Connect with a mortgage broker"
         centered
-        size="lg"
+        size="48rem"
+        padding="lg"
         radius="lg"
         closeOnClickOutside={!sending}
         closeOnEscape={!sending}
         closeButtonProps={{ 'aria-label': 'Close broker request', disabled: sending }}
       >
-        <form onSubmit={submit} onChange={clearError} noValidate aria-label="Mortgage broker introduction">
-          <Stack gap="md">
-            <Text size="sm">Leave your details to request a conversation about financing a lot at The Shores.</Text>
-            <TextInput {...fieldProps('name')} label="Name" autoComplete="name" required />
-            <TextInput {...fieldProps('email')} label="Email" type="email" autoComplete="email" required />
-            <TextInput {...fieldProps('phone')} label="Phone (optional)" type="tel" autoComplete="tel" />
-            <Textarea {...fieldProps('message')} label="Message (optional)" rows={3} />
-            <Checkbox
-              name="consent"
-              label="I agree that The Shores may share my contact details and message with its mortgage broker to respond to this request."
-              error={errors.consent}
-              disabled={sending}
-              required
-            />
-            <Button type="submit" radius={999} size="md" loading={sending} className={styles.submit}>Request an introduction</Button>
-            {submission?.error && <Text role="alert" size="sm" c="red.8">{submission.error}</Text>}
-            {submission?.success && <Text role="status" size="sm">Thank you. Your introduction request was sent.</Text>}
+        <form onSubmit={submit} onChange={clearError} noValidate aria-label="Mortgage broker introduction" aria-describedby="broker-description" aria-busy={sending}>
+          <Stack gap="lg">
+            <Text id="broker-description" size="sm" className={styles.intro}>Request an introduction to discuss financing a lot at The Shores.</Text>
+            <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="lg">
+              <Stack gap="md">
+                <TextInput {...fieldProps('name')} label="Name" autoComplete="name" data-autofocus required />
+                <TextInput {...fieldProps('email')} label="Email" type="email" autoComplete="email" required />
+                <TextInput {...fieldProps('phone')} label="Phone (optional)" type="tel" autoComplete="tel" />
+              </Stack>
+              <Textarea
+                {...fieldProps('message')}
+                label="Message (optional)"
+                rows={3}
+                classNames={{ root: styles.messageField, label: styles.fieldLabel, wrapper: styles.messageWrapper, input: styles.messageInput }}
+              />
+            </SimpleGrid>
+            <Stack gap="md" className={styles.formFooter}>
+              <Checkbox
+                name="consent"
+                label="I agree that The Shores may share my contact details and message with its mortgage broker to respond to this request."
+                error={errors.consent}
+                disabled={sending}
+                required
+              />
+              <Button type="submit" radius={999} size="md" loading={sending} className={styles.submit}>Request an introduction</Button>
+              {submission?.error && <Text role="alert" size="sm" c="red.8">{submission.error}</Text>}
+              {submission?.success && <Text role="status" size="sm">Thank you. Your introduction request was sent.</Text>}
+            </Stack>
           </Stack>
         </form>
       </Modal>

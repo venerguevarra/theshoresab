@@ -8,7 +8,8 @@ const browser = await chromium.launch({ channel: 'chrome' });
 try {
   for (const colorScheme of ['light', 'dark']) {
     for (const width of [1440, 390, 320]) {
-      const page = await browser.newPage({ colorScheme, viewport: { width, height: 900 } });
+      const height = width === 1440 ? 900 : width === 390 ? 844 : 700;
+      const page = await browser.newPage({ colorScheme, viewport: { width, height } });
       await page.addInitScript(() => localStorage.setItem('shores-cookie-choice', 'rejected'));
       const errors = [];
       page.on('pageerror', (error) => errors.push(error.message));
@@ -40,6 +41,17 @@ try {
       await page.getByRole('button', { name: 'Connect with a broker' }).click();
       const dialog = page.getByRole('dialog', { name: 'Connect with a mortgage broker' });
       await dialog.waitFor();
+      await dialog.getByLabel('Name', { exact: false }).focus();
+      const contactBounds = await dialog.getByLabel('Name', { exact: false }).boundingBox();
+      const messageBounds = await dialog.getByLabel('Message (optional)').boundingBox();
+      if (width >= 768) {
+        assert.ok(messageBounds.x > contactBounds.x + contactBounds.width);
+        assert.ok(Math.abs(messageBounds.y - contactBounds.y) < 2);
+      } else {
+        const phoneBounds = await dialog.getByLabel('Phone (optional)').boundingBox();
+        assert.ok(messageBounds.y > phoneBounds.y + phoneBounds.height);
+        assert.ok(Math.abs(messageBounds.x - contactBounds.x) < 2);
+      }
       await page.screenshot({ path: `screenshots/broker-${colorScheme}-${width}.png`, animations: 'disabled' });
       const submit = dialog.getByRole('button', { name: 'Request an introduction' });
       await submit.click();
