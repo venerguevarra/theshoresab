@@ -684,10 +684,15 @@ export default function App() {
         </div>
       </header>
       <Paper component="aside" aria-label="Special offer" radius={0} className={styles.promoBanner}>
-        <Text component="a" href="#/contact" className={styles.promoLink}>
-          <strong>30% off</strong>
-          <span>Ask about the offer <span aria-hidden="true">→</span></span>
-        </Text>
+        <div className={`${styles.container} ${styles.promoContent}`}>
+          <div>
+            <Text className={styles.promoLabel}>Special offer</Text>
+            <Text className={styles.promoHeadline}>Save <strong>30%</strong> on your lakeside lot.</Text>
+          </div>
+          <Button component="a" href="#/contact" radius={actionRadius} variant="filled" className={styles.promoAction}>
+            Ask about the offer <span aria-hidden="true">&nbsp;→</span>
+          </Button>
+        </div>
       </Paper>
       <main id="content" tabIndex={-1} className={mainClasses}>
         <Page hash={hash} googleMapsAllowed={cookieChoice === 'accepted'} openCookieSettings={openCookieSettings} />

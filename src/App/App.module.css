@@ -22,32 +22,47 @@
   color: var(--ink);
 }
 
-.promoLink {
+.promoContent {
   display: flex;
   align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: .25rem 1rem;
-  min-height: 3rem;
-  padding: .625rem 1.25rem;
-  color: inherit;
-  font-size: .875rem;
-  text-align: center;
-  text-decoration: none;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  min-height: 7rem;
+  padding-block: 1.25rem;
 }
 
-.promoLink strong {
+.promoLabel {
+  margin-bottom: .25rem;
+  font-size: .75rem;
   font-weight: 600;
+  letter-spacing: .12em;
+  text-transform: uppercase;
 }
 
-.promoLink:hover > span {
-  text-decoration: underline;
-  text-underline-offset: .2em;
+.promoHeadline {
+  font-size: clamp(1.125rem, 2vw, 1.5rem);
+  line-height: 1.35;
+  text-wrap: balance;
 }
 
-.promoLink:focus-visible {
+.promoAction {
+  flex-shrink: 0;
+  min-height: 2.75rem;
+}
+
+.promoAction:focus-visible {
   outline: 2px solid var(--ink);
-  outline-offset: -4px;
+  outline-offset: 3px;
+}
+
+@media (max-width: 42rem) {
+  .promoContent {
+    flex-direction: column;
+    justify-content: center;
+    gap: .875rem;
+    min-height: 10rem;
+    text-align: center;
+  }
 }
 
 .headerContent,
@@ -162,7 +177,7 @@
 .homeOpening {
   display: grid;
   grid-template-rows: 1fr auto;
-  min-height: calc(100svh - 7.75rem);
+  min-height: calc(100svh - 11.75rem);
 }
 
 .hero {
@@ -881,7 +896,7 @@
   }
 
   .homeOpening {
-    min-height: calc(100svh - 9.875rem);
+    min-height: calc(100svh - 16.875rem);
   }
 
   .photoStrip {
