@@ -3,21 +3,17 @@ import { ActionIcon, Badge, Button, Group, Modal, Paper, Select, Tabs, Text, The
 import { useHotkeys, useMediaQuery, useTimeout } from '@mantine/hooks';
 import units from './phase-one-units.json';
 import inventory from './phase-one-inventory.json';
+import { phases } from './site-phase-areas.json';
 import SiteContext from './SiteContext';
+import { lotTransform } from './plan-geometry';
 import styles from './SitePlan.module.css';
 
-const assetBase = import.meta.env.BASE_URL;
 const planBounds = {
-  whole: [100, 24, 950, 895],
+  whole: [100, -10, 950, 895],
   phase: [110, 65, 446, 420],
   phaseMobile: [110, 65, 300, 420],
 };
 const planViews = [{ value: 'phase', label: 'Phase 1A' }, { value: 'whole', label: 'Whole site' }];
-const drawings = {
-  whole: { title: 'Original whole-site drawing', image: 'whole-site-plan.webp', pdf: 'whole-site-plan-2025.pdf' },
-};
-// Align the registered Phase 1A trace to the north-up whole-site drawing.
-const lotTransform = [0.27867, -0.01102, 0.00898, 0.27533, 130.42, 74.02];
 const options = units.map(({ number }) => ({ value: String(number), label: `Unit ${number}` }));
 const numberFormat = new Intl.NumberFormat('en-CA');
 
@@ -209,8 +205,6 @@ export default function SitePlan({ actionRadius, actionClassName }) {
   const [selectedNumber, setSelectedNumber] = useState(null);
   const [zoom, setZoom] = useState(1);
   const [detailsOpen, setDetailsOpen] = useState(false);
-  const [drawing, setDrawing] = useState(null);
-  const [drawingOpen, setDrawingOpen] = useState(false);
   const selected = units.find(({ number }) => number === selectedNumber);
   const showSidePanel = wide && Boolean(selected);
 
@@ -231,11 +225,6 @@ export default function SitePlan({ actionRadius, actionClassName }) {
     setDetailsOpen(false);
   }
 
-  function openDrawing(nextDrawing) {
-    setDrawing(nextDrawing);
-    setDrawingOpen(true);
-  }
-
   const inquiry = selected && (
     <UnitInquiry number={selected.number} actionRadius={actionRadius} actionClassName={actionClassName} />
   );
@@ -249,11 +238,15 @@ export default function SitePlan({ actionRadius, actionClassName }) {
         </div>
         <ul id="site-plan-legend" className={styles.legend} aria-label="Map legend">
           <li className={styles.registeredKey}>Phase 1A</li>
+          {phases.map(({ phase, colorVariable }) => (
+            <li key={phase} data-phase-key={phase} style={{ '--key-color': `var(${colorVariable})` }}>Phase {phase}</li>
+          ))}
           <li className={styles.soldKey}>Sold</li>
-          <li className={styles.proposedKey}>Future Development</li>
+          <li className={styles.roadKey}>Road corridors</li>
           <li className={styles.waterKey}>Lake and ponds</li>
         </ul>
       </div>
+      <Text size="xs" className={styles.phaseNote}>Phases 1B–4 are proposed. Phase areas and road corridors are illustrative.</Text>
       <UnitPlan
         view={view}
         selected={selected}
@@ -263,13 +256,6 @@ export default function SitePlan({ actionRadius, actionClassName }) {
         actionRadius={actionRadius}
         actionClassName={actionClassName}
       />
-      {view === 'whole' && (
-        <div className={styles.references}>
-          <Button variant="default" radius={actionRadius} aria-haspopup="dialog" onClick={() => openDrawing(drawings.whole)}>
-            View whole-site drawing
-          </Button>
-        </div>
-      )}
     </>
   );
 
@@ -354,33 +340,6 @@ export default function SitePlan({ actionRadius, actionClassName }) {
           </>
         )}
       </Modal>
-      <Modal.Root
-        opened={drawingOpen}
-        onClose={() => setDrawingOpen(false)}
-        centered
-        size="64rem"
-        radius="lg"
-        styles={{ inner: { insetInline: 0 } }}
-        withinPortal={false}
-      >
-        <Modal.Overlay />
-        {drawing && (
-          <Modal.Content>
-            <Modal.Header className={styles.drawingHeader}>
-              <Modal.Title>{drawing.title}</Modal.Title>
-              <div className={styles.drawingDownload}>
-                <Button component="a" download href={`${assetBase}images/${drawing.pdf}`} radius={actionRadius} className={actionClassName}>
-                  Download PDF
-                </Button>
-              </div>
-              <Modal.CloseButton className={styles.drawingClose} aria-label="Close drawing preview" />
-            </Modal.Header>
-            <Modal.Body>
-              <img className={styles.drawingPreview} src={`${assetBase}images/${drawing.image}`} alt={drawing.title} />
-            </Modal.Body>
-          </Modal.Content>
-        )}
-      </Modal.Root>
     </Paper>
   );
 }

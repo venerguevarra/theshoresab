@@ -1,36 +1,84 @@
+import { useId } from 'react';
 import geometry from './site-context-geometry.json';
+import { phases } from './site-phase-areas.json';
+import features from './site-map-features.json';
+import units from './phase-one-units.json';
+import { lotTransform } from './plan-geometry';
 import styles from './SitePlan.module.css';
 
 const phaseMarkers = [
-  ['1A', 140, 285],
+  ['1A', 120, 285],
   ['1B', 385, 214],
   ['2', 560, 249],
   ['3', 766, 229],
   ['4', 292, 584],
 ];
+const futureBlocks = geometry.futureBlocks.match(/M[^M]+/g);
+const lakeOutline = 'M102,942 L163,864 Q215,880 286,852 C307,854 312,778 334,708 C379,611 440,521 512,480 L549,472 573,474 591,468 619,474 654,483 696,472 713,478 Q834,525 1019,642 L1070,678 V942Z';
+const pondOutlines = 'M448 132 Q480 131 507 160 Q533 186 533 220 Q529 247 498 254 Q462 252 431 231 Q406 208 411 181 Q418 151 448 132Z M351 270 Q362 259 372 275 L403 305 Q416 324 393 337 L356 351 Q339 355 338 332 L337 293 Q339 279 351 270Z M853 229 Q877 217 899 229 Q925 245 922 271 L919 308 Q906 323 878 315 Q848 305 836 286 Q828 272 835 255 Q842 238 853 229Z';
 
 // Drawn in the north-up coordinate space of Whole site 2025.pdf.
 // Road corridors and proposed blocks are traced from the site drawing, merged and clipped
 // against the registered lots and water so that their rendered boundaries are disjoint.
 export default function SiteContext({ view }) {
+  const clipId = useId();
   const phaseView = view === 'phase';
   const visibleMarkers = phaseView ? phaseMarkers.filter(([label]) => label === '1A') : phaseMarkers;
   return (
     <g aria-hidden="true" className={styles.siteContext}>
-      <path className={styles.lake} d="M102,942 L163,864 Q215,880 286,852 C307,854 312,778 334,708 C379,611 440,521 512,480 L549,472 573,474 591,468 619,474 654,483 696,472 713,478 Q834,525 1019,642 L1070,678 V942Z" />
+      <path className={styles.lake} d={lakeOutline} />
       <path className={styles.surveyLine} d="M69 58 121 56 151 466 169 865 M142 24 1040 0 M142 41 1040 16 M142 54 1040 29 M148 67 994 39 1021 882 M116 899 1033 874" />
-      <path className={styles.proposed} d={geometry.futureBlocks} fillRule="evenodd" />
-      <path className={styles.pond} d="M448 132 Q480 131 507 160 Q533 186 533 220 Q529 247 498 254 Q462 252 431 231 Q406 208 411 181 Q418 151 448 132Z M351 270 Q362 259 372 275 L403 305 Q416 324 393 337 L356 351 Q339 355 338 332 L337 293 Q339 279 351 270Z M853 229 Q877 217 899 229 Q925 245 922 271 L919 308 Q906 323 878 315 Q848 305 836 286 Q828 272 835 255 Q842 238 853 229Z" />
+      <g data-map-feature="roads" mask={`url(#${clipId}-roads)`}>
+        <path className={styles.roadEdge} d={`${features.roadCorridors} ${features.roadAllowance}`} />
+        <path className={styles.road} d={`${features.roadCorridors} ${features.roadAllowance}`} />
+      </g>
+      <path className={styles.pond} data-map-feature="phase-4-pond" d={features.phaseFourPond} />
+      <defs>
+        <mask id={`${clipId}-blocks`} maskUnits="userSpaceOnUse" x="90" y="-15" width="1000" height="970">
+          <rect x="90" y="-15" width="1000" height="970" fill="white" />
+          <path d={`${lakeOutline} ${pondOutlines} ${features.phaseFourPond}`} fill="black" stroke="black" strokeWidth="2.5" />
+          <g transform={`matrix(${lotTransform.join(' ')})`} fill="black" stroke="black" strokeWidth="8" strokeLinejoin="round">
+            {units.map(({ number, points }) => <polygon key={number} points={points} />)}
+          </g>
+        </mask>
+        <mask id={`${clipId}-roads`} maskUnits="userSpaceOnUse" x="90" y="-15" width="1000" height="970">
+          <rect x="90" y="-15" width="1000" height="970" fill="white" />
+          <g fill="black" stroke="black" strokeWidth="2.5" strokeLinejoin="round">
+            <path d={geometry.futureBlocks} fillRule="evenodd" />
+            <path d={`${lakeOutline} ${pondOutlines} ${features.phaseFourPond}`} />
+          </g>
+          <g transform={`matrix(${lotTransform.join(' ')})`} fill="black" stroke="black" strokeWidth="8" strokeLinejoin="round" data-road-exclusion="registered-lots">
+            {units.map(({ number, points }) => <polygon key={number} points={points} />)}
+          </g>
+        </mask>
+        {phases.flatMap(({ phase, clippedBlocks }) => clippedBlocks.map(({ block, bounds: [x, y, width, height] }) => (
+          <clipPath key={`${phase}-${block}`} id={`${clipId}-${phase}-${block}`} clipPathUnits="userSpaceOnUse">
+            <rect x={x} y={y} width={width} height={height} />
+          </clipPath>
+        )))}
+      </defs>
+      {phases.map(({ phase, colorVariable, blocks, clippedBlocks }) => (
+        <g key={phase} data-phase-area={phase} mask={`url(#${clipId}-blocks)`} style={{ '--phase-color': `var(${colorVariable})` }}>
+          <path className={styles.proposed} d={blocks.map((index) => futureBlocks[index]).join(' ')} fillRule="evenodd" />
+          {clippedBlocks.map(({ block }) => (
+            <path key={block} className={styles.proposed} d={futureBlocks[block]} fillRule="evenodd" clipPath={`url(#${clipId}-${phase}-${block})`} />
+          ))}
+        </g>
+      ))}
+      <path className={styles.pond} d={pondOutlines} />
       {!phaseView && <text className={styles.lakeLabel} x="656" y="713" textAnchor="middle">Isle Lake</text>}
       <g transform={phaseView ? 'translate(-885 22)' : undefined}>
         <path className={styles.north} d="M1019 53 1011 73 1019 69 1027 73Z" />
         <text className={styles.north} x="1019" y="87" textAnchor="middle">N</text>
       </g>
       {visibleMarkers.map(([label, x, y]) => (
-        <g key={label} className={styles.phaseMarker} data-phase={label} transform={`translate(${x} ${y})`}>
-          <circle r={label === '1A' ? 16 : 12} />
+        <g key={label} className={styles.phaseMarker} data-phase={label} transform={`translate(${x} ${y})`} style={{ '--phase-color': `var(${phases.find(({ phase }) => phase === label)?.colorVariable ?? '--map-lot'})` }}>
+          <circle r={label === '1A' ? (phaseView ? 10 : 16) : 12} />
           <text textAnchor="middle" dominantBaseline="central">{label}</text>
         </g>
+      ))}
+      {features.labels.filter(({ views }) => views.includes(view)).map(({ text, x, y, rotate, kind }) => (
+        <text key={`${text}-${x}-${y}`} className={styles.featureLabel} data-map-label={kind} x={x} y={y} textAnchor="middle" transform={rotate ? `rotate(${rotate} ${x} ${y})` : undefined}>{text}</text>
       ))}
     </g>
   );

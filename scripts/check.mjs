@@ -184,7 +184,26 @@ try {
       const wholeScale = await unitMap.evaluate((svg) => svg.getScreenCTM().a);
       assert.equal(await unitMap.getAttribute('data-view'), 'whole');
       assert.deepEqual(await unitMap.locator('[data-phase]').evaluateAll((markers) => markers.map((marker) => marker.dataset.phase)), ['1A', '1B', '2', '3', '4']);
-      await sitePlan.getByRole('list', { name: 'Map legend' }).getByText('Future Development', { exact: true }).waitFor();
+      const mapLegend = sitePlan.getByRole('list', { name: 'Map legend' });
+      assert.deepEqual(await mapLegend.locator('li').allTextContents(), [
+        'Phase 1A', 'Phase 1B', 'Phase 2', 'Phase 3', 'Phase 4', 'Sold', 'Road corridors', 'Lake and ponds',
+      ]);
+      const phaseColors = await unitMap.locator('[data-phase-area]').evaluateAll((areas) => areas.map((area) => getComputedStyle(area.querySelector('path')).fill));
+      assert.equal(new Set(phaseColors).size, 4);
+      assert.ok(phaseColors.every((color) => color !== 'rgb(0, 0, 0)' && color !== 'none'));
+      for (const phase of ['1B', '2', '3', '4']) {
+        const areaColor = await unitMap.locator(`[data-phase-area="${phase}"] path`).first().evaluate((path) => getComputedStyle(path).fill);
+        const keyColor = await mapLegend.locator(`[data-phase-key="${phase}"]`).evaluate((key) => getComputedStyle(key, '::before').backgroundColor);
+        assert.equal(areaColor, keyColor);
+        assert.equal(await unitMap.locator(`[data-phase-area="${phase}"]`).evaluate((area) => getComputedStyle(area).pointerEvents), 'none');
+      }
+      assert.equal(await unitMap.getByText('Road allowance', { exact: true }).count(), 2);
+      await unitMap.getByText('Road plan 2150 LZ', { exact: true }).waitFor();
+      assert.equal(await unitMap.getByText('Pond', { exact: true }).count(), 4);
+      assert.equal(await unitMap.locator('[data-map-feature="roads"] path').count(), 2);
+      assert.match(await unitMap.locator('[data-map-feature="roads"]').getAttribute('mask'), /^url\(#.+-roads\)$/);
+      assert.equal(await unitMap.locator('[data-road-exclusion="registered-lots"] polygon').count(), 77);
+      assert.equal(await sitePlan.getByRole('button', { name: 'View whole-site drawing', exact: true }).count(), 0);
       assert.equal(await unitMap.getByText('Future Development', { exact: true }).count(), 0);
       assert.equal(await unitMap.getByRole('button').count(), 77);
       const futurePoint = await unitMap.evaluate((svg) => {
@@ -339,7 +358,7 @@ try {
       await wholeSiteTab.click();
       assert.equal(await unitMap.getAttribute('viewBox'), wholeViewBox);
       assert.equal(await unitMap.getByRole('button', { name: 'Select unit 77', exact: true }).getAttribute('aria-pressed'), 'true');
-      await sitePlan.getByRole('button', { name: 'View whole-site drawing' }).waitFor();
+      assert.equal(await sitePlan.getByRole('button', { name: 'View whole-site drawing' }).count(), 0);
       await unitMap.getByRole('button', { name: 'Select unit 77', exact: true }).press('Enter');
       const unitInquiry = searchedUnit.getByRole('link', { name: 'Ask about unit 77', exact: true });
       assert.equal(await unitInquiry.evaluate((link) => getComputedStyle(link).backgroundColor), goldAction);
@@ -388,31 +407,7 @@ try {
         assert.ok(Math.abs(zoomBounds.y + zoomBounds.height - unitFinderBounds.y - unitFinderBounds.height) < 2);
       }
       assert.equal(await sitePlan.getByRole('button', { name: 'View registered plan', exact: true }).count(), 0);
-      if (width !== 320 && colorScheme === 'light') {
-        await sitePlan.getByRole('button', { name: 'View whole-site drawing', exact: true }).click();
-        const title = 'Original whole-site drawing';
-        const drawing = page.getByRole('dialog', { name: title });
-        assert.ok((await drawing.getByRole('heading').evaluate((element) => getComputedStyle(element).fontFamily)).includes('Cormorant Garamond'));
-        const preview = drawing.getByRole('img', { name: title });
-        await preview.evaluate((image) => image.decode());
-        const download = drawing.getByRole('link', { name: 'Download PDF' });
-        const closeDrawing = drawing.getByRole('button', { name: 'Close drawing preview' });
-        const downloadBounds = await download.boundingBox();
-        const closeBounds = await closeDrawing.boundingBox();
-        if (mobile) {
-          assert.ok(Math.abs(downloadBounds.x + downloadBounds.width - closeBounds.x - closeBounds.width) < 2);
-        } else {
-          assert.ok(downloadBounds.x + downloadBounds.width < closeBounds.x);
-          assert.ok(Math.abs(downloadBounds.y + downloadBounds.height / 2 - closeBounds.y - closeBounds.height / 2) < 2);
-        }
-        assert.notEqual(await download.getAttribute('download'), null);
-        const pdf = await page.request.get(new URL(await download.getAttribute('href'), page.url()).href);
-        assert.ok(pdf.ok());
-        assert.match(pdf.headers()['content-type'], /^application\/pdf/);
-        await page.screenshot({ path: `screenshots/plan-drawing-whole-${width}.png`, animations: 'disabled' });
-        await closeDrawing.click();
-        await drawing.waitFor({ state: 'hidden' });
-      }
+      assert.equal(await sitePlan.getByRole('button', { name: 'View whole-site drawing', exact: true }).count(), 0);
       const listingBounds = await sitePlan.boundingBox();
       const location = page.getByRole('region', { name: 'Find The Shores', exact: true });
       const map = location.locator('iframe[title="Map of The Shores at Lake Isle"]');

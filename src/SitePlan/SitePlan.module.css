@@ -4,7 +4,10 @@
   --map-land: #e5eadf;
   --map-lot: #4e687e;
   --map-sold: #8a3b47;
-  --map-proposed: #d3d7d6;
+  --map-phase-1b: #d7bc82;
+  --map-phase-2: #a8bca8;
+  --map-phase-3: #b7adc7;
+  --map-phase-4: #d6a28c;
   --map-proposed-line: #727b78;
   --map-water: #9fc5dc;
   --map-water-line: #7fa9c2;
@@ -186,16 +189,43 @@
 
 .registeredKey { --key-color: var(--map-lot); }
 .soldKey { --key-color: var(--map-sold); }
-.proposedKey { --key-color: var(--map-proposed); }
 .waterKey { --key-color: var(--map-water); }
+.roadKey { --key-color: #fffdf8; }
+.roadKey::before { border: 1px solid var(--map-proposed-line); }
+
+.phaseNote {
+  margin-bottom: .75rem;
+  color: var(--muted);
+}
 
 .lake, .pond { fill: var(--map-water); }
 .pond { stroke: var(--map-water-line); stroke-width: 1; }
 .surveyLine { fill: none; stroke: var(--map-survey-line); stroke-width: 1; }
-.proposed { fill: var(--map-proposed); stroke: var(--map-proposed-line); stroke-width: 1.1; }
+.roadEdge,
+.road {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.roadEdge { stroke: #b7bdb9; stroke-width: 12; }
+.road { stroke: #fffdf8; stroke-width: 9; }
+.proposed { fill: var(--phase-color); stroke: var(--map-proposed-line); stroke-width: 1.1; }
+
+.featureLabel {
+  fill: #354c56;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  paint-order: stroke;
+  stroke: #f7f9f4;
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.featureLabel[data-map-label='road'] { font-size: 10px; }
 
 .phaseMarker circle {
-  fill: var(--navy-panel);
+  fill: var(--phase-color);
   stroke: white;
   stroke-width: 1.5;
 }
@@ -207,12 +237,12 @@
 }
 
 .phaseMarker:not([data-phase='1A']) circle {
-  fill: #eef0f1;
+  fill: var(--phase-color);
   stroke: var(--map-proposed-line);
 }
 
 .phaseMarker:not([data-phase='1A']) text {
-  fill: #545c64;
+  fill: var(--ink);
   font-size: 12px;
 }
 
@@ -296,47 +326,6 @@
 
 .plot:focus-visible polygon {
   stroke-dasharray: 3 2;
-}
-
-.drawingPreview {
-  display: block;
-  width: 100%;
-  height: auto;
-  margin-top: clamp(.875rem, 2vw, 1.5rem);
-}
-
-.drawingHeader {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
-  gap: .5rem .75rem;
-}
-
-.drawingDownload {
-  justify-self: end;
-}
-
-@media (max-width: 38rem) {
-  .drawingHeader {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-
-  .drawingClose {
-    grid-column: 2;
-    grid-row: 1;
-  }
-
-  .drawingDownload {
-    grid-column: 1 / -1;
-    grid-row: 2;
-  }
-}
-
-.references {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: .625rem;
-  margin-top: 1rem;
 }
 
 .status {

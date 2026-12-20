@@ -1,0 +1,116 @@
+{
+  "source": "Road layout and road allowances follow Whole site 2025.pdf, with Phase 1A context checked against registered plan 172 1569. Road centerlines and future-phase areas are illustrative planning context, not surveyed boundaries or construction commitments. No undocumented pedestrian paths are added.",
+  "roadCorridors": "M154 476 C251 482 285 441 370 425 C501 392 570 394 655 423 C769 456 884 511 1012 611 M280 119 973 95 Q987 94 984 77 L983 10 M455 313 L579 279 Q624 262 656 264 Q686 267 710 292 M585 110 Q586 190 608 235 Q628 260 660 265 M710 292 L760 281 792 292 806 310 831 338 851 354 874 368 898 375 922 373 939 377 950 391 952 409 M366 118 Q354 149 354 178 Q350 225 376 255 Q397 277 436 300 Q455 316 457 340 L459 410 M214 474 L207 202 Q205 188 213 177 L247 132 Q257 119 270 119 L306 119 M300 445 L298 432 294 419 289 403 Q285 390 287 378 L282 225 Q280 209 291 199 Q302 193 314 199 M472 407 L441 420 428 439 408 459 386 485 362 516 343 545 326 573 309 603 294 634 280 668 266 708 251 759 235 810 222 852 M220 474 L220 852",
+  "roadAllowance": "M142 32 L1040 8 M142 32 L164 873",
+  "phaseFourPond": "M259.17,496.46 L271.32,491.51 L311.91,469.73 L317.85,468.29 L325.32,468.38 L331.35,470.00 L333.69,472.79 L330.54,477.56 L314.61,491.51 L303.81,512.84 L283.56,534.44 L276.54,543.62 L270.87,556.31 L262.95,587.45 L256.74,604.91 L247.11,622.46 L243.24,626.60 L239.64,627.86 L237.03,625.88 L235.41,622.55 L232.62,609.41 L231.99,598.07 L233.25,564.50 L235.86,554.69 L250.26,526.07 L257.01,510.41 L259.62,501.32 L259.17,496.46 Z",
+  "labels": [
+    {
+      "text": "Road allowance",
+      "x": 620,
+      "y": 17,
+      "rotate": -1.6,
+      "views": [
+        "whole"
+      ],
+      "kind": "road"
+    },
+    {
+      "text": "Road plan 2150 LZ",
+      "x": 570,
+      "y": 411,
+      "rotate": 3,
+      "views": [
+        "whole"
+      ],
+      "kind": "road"
+    },
+    {
+      "text": "Internal road",
+      "x": 211,
+      "y": 324,
+      "rotate": 88,
+      "views": [
+        "phase"
+      ],
+      "kind": "road"
+    },
+    {
+      "text": "Pond",
+      "x": 470,
+      "y": 195,
+      "views": [
+        "whole",
+        "phase"
+      ],
+      "kind": "water"
+    },
+    {
+      "text": "Pond",
+      "x": 371,
+      "y": 317,
+      "views": [
+        "whole",
+        "phase"
+      ],
+      "kind": "water"
+    },
+    {
+      "text": "Pond",
+      "x": 879,
+      "y": 278,
+      "views": [
+        "whole"
+      ],
+      "kind": "water"
+    },
+    {
+      "text": "Pond",
+      "x": 270,
+      "y": 551,
+      "views": [
+        "whole"
+      ],
+      "kind": "water"
+    },
+    {
+      "text": "Reserve",
+      "x": 478,
+      "y": 121,
+      "views": [
+        "whole",
+        "phase"
+      ],
+      "kind": "land"
+    },
+    {
+      "text": "Reserve",
+      "x": 389,
+      "y": 361,
+      "views": [
+        "whole",
+        "phase"
+      ],
+      "kind": "land"
+    },
+    {
+      "text": "Environmental reserve",
+      "x": 322,
+      "y": 738,
+      "rotate": -72,
+      "views": [
+        "whole"
+      ],
+      "kind": "land"
+    },
+    {
+      "text": "Road allowance",
+      "x": 141,
+      "y": 683,
+      "rotate": 88,
+      "views": [
+        "whole"
+      ],
+      "kind": "road"
+    }
+  ]
+}

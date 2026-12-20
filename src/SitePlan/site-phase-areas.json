@@ -1,0 +1,37 @@
+{
+  "source": "Whole site 2025.pdf; phase areas are illustrative while future plans are revised.",
+  "phases": [
+    {
+      "phase": "1B",
+      "colorVariable": "--map-phase-1b",
+      "blocks": [0, 2, 4],
+      "clippedBlocks": [
+        { "block": 1, "bounds": [0, 0, 500, 942] },
+        { "block": 8, "bounds": [0, 0, 438, 942] }
+      ]
+    },
+    {
+      "phase": "2",
+      "colorVariable": "--map-phase-2",
+      "blocks": [3],
+      "clippedBlocks": [
+        { "block": 1, "bounds": [500, 0, 550, 942] },
+        { "block": 8, "bounds": [438, 0, 152, 942] }
+      ]
+    },
+    {
+      "phase": "3",
+      "colorVariable": "--map-phase-3",
+      "blocks": [9, 10, 11, 12, 13, 14, 15, 16],
+      "clippedBlocks": [
+        { "block": 8, "bounds": [590, 0, 460, 942] }
+      ]
+    },
+    {
+      "phase": "4",
+      "colorVariable": "--map-phase-4",
+      "blocks": [5, 6, 7],
+      "clippedBlocks": []
+    }
+  ]
+}
