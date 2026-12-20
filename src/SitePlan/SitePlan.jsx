@@ -30,6 +30,8 @@ export default function SitePlan({ actionRadius, actionClassName }) {
   const labels = useRef(new Map());
   const popup = useRef(null);
   const currentView = useRef('phase');
+  const resetCamera = useRef(null);
+  const positionPopup = useRef(null);
   const [popupContent, setPopupContent] = useState(null);
   const [overlay, setOverlay] = useState(null);
   const [ready, setReady] = useState(false);
@@ -41,6 +43,7 @@ export default function SitePlan({ actionRadius, actionClassName }) {
   useEffect(() => {
     let cancelled = false;
     let resizeObserver;
+    let popupObserver;
     let instance;
 
     async function initialize() {
@@ -59,20 +62,50 @@ export default function SitePlan({ actionRadius, actionClassName }) {
         scrollWheelZoom: false,
         zoomAnimation: !reducedMotion,
         fadeAnimation: !reducedMotion,
-        maxBounds: [[-1500, -400], [700, 1600]],
-        maxBoundsViscosity: 0.8,
+        maxBoundsViscosity: 1,
       });
       map.current = instance;
       instance.zoomControl.setPosition('topright');
-      instance.fitBounds(viewBounds('phase', host.clientWidth < 600), { padding: [0, 0], animate: false });
+      resetCamera.current = (nextView) => {
+        const bounds = L.latLngBounds(viewBounds(nextView, host.clientWidth < 600));
+        instance.setMaxBounds(null);
+        instance.setMinZoom(-4);
+        instance.setMaxZoom(6);
+        instance.fitBounds(bounds, { padding: [0, 0], animate: false });
+        const minimum = instance.getZoom();
+        instance.setMinZoom(minimum);
+        instance.setMaxZoom(minimum + 2);
+        instance.setMaxBounds(bounds);
+      };
+      resetCamera.current('phase');
       instance.attributionControl.setPrefix(false);
       instance.attributionControl.addAttribution('Site plan: The Shores at Lake Isle');
       const popupHost = document.createElement('div');
       popupHost.id = 'lot-details-popup';
       const popupWidth = () => Math.max(180, Math.min(320, host.clientWidth - 48));
-      popup.current = L.popup({ maxWidth: popupWidth(), minWidth: Math.min(260, popupWidth()), autoPanPadding: [12, 12] }).setContent(popupHost);
+      popup.current = L.popup({ maxWidth: popupWidth(), minWidth: Math.min(260, popupWidth()), autoPan: false }).setContent(popupHost);
       setPopupContent(popupHost);
       instance.on('popupclose', () => setSelectedNumber(null));
+      positionPopup.current = () => {
+        const active = popup.current;
+        if (!active?.isOpen()) return;
+        active.options.offset = L.point(0, 7);
+        active.update();
+        const element = active.getElement();
+        const card = element.getBoundingClientRect();
+        const frame = host.getBoundingClientRect();
+        const dx = Math.max(frame.left + 12 - card.left, Math.min(0, frame.right - 12 - card.right));
+        const dy = Math.max(frame.top + 12 - card.top, Math.min(0, frame.bottom - 12 - card.bottom));
+        element.toggleAttribute('data-shifted', Math.abs(dx) > .5 || Math.abs(dy) > .5 || card.bottom > frame.bottom - 20);
+        if (dx || dy) {
+          active.options.offset = L.point(dx, 7 + dy);
+          active.update();
+        }
+      };
+      instance.on('move zoomend', () => positionPopup.current?.());
+      popup.current.on('add', () => positionPopup.current?.());
+      popupObserver = new ResizeObserver(() => positionPopup.current?.());
+      popupObserver.observe(popupHost);
 
       const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
       svg.setAttribute('viewBox', '90 -15 1000 970');
@@ -139,8 +172,9 @@ export default function SitePlan({ actionRadius, actionClassName }) {
       });
       updateLabels();
       resizeObserver = new ResizeObserver(() => {
+        instance.closePopup();
         instance.invalidateSize({ pan: false });
-        instance.fitBounds(viewBounds(currentView.current, host.clientWidth < 600), { padding: [0, 0], animate: false });
+        resetCamera.current(currentView.current);
         popup.current.options.maxWidth = popupWidth();
         popup.current.options.minWidth = Math.min(260, popupWidth());
         if (popup.current.isOpen()) popup.current.update();
@@ -162,9 +196,12 @@ export default function SitePlan({ actionRadius, actionClassName }) {
     return () => {
       cancelled = true;
       resizeObserver?.disconnect();
+      popupObserver?.disconnect();
       instance?.remove();
       map.current = null;
       popup.current = null;
+      resetCamera.current = null;
+      positionPopup.current = null;
       polygons.current.clear();
       labels.current.clear();
     };
@@ -189,15 +226,18 @@ export default function SitePlan({ actionRadius, actionClassName }) {
     });
     if (selectedNumber) {
       popup.current.setLatLng(polygons.current.get(selectedNumber).getBounds().getCenter()).openOn(map.current);
+      positionPopup.current?.();
     } else {
       map.current.closePopup();
     }
   }, [selectedNumber, ready]);
 
   function fitView(nextView) {
+    map.current?.closePopup();
+    setSelectedNumber(null);
     currentView.current = nextView;
     setView(nextView);
-    map.current?.fitBounds(viewBounds(nextView, container.current.clientWidth < 600), { padding: [0, 0], animate: false });
+    resetCamera.current?.(nextView);
   }
 
   function findUnit(value) {
@@ -234,10 +274,10 @@ export default function SitePlan({ actionRadius, actionClassName }) {
           <Button variant="subtle" disabled={!ready} onClick={() => { setSelectedNumber(null); fitView(view); }}>Reset view</Button>
         </Group>
       </div>
-      <MapLegend id="leaflet-legend" />
-      <Text size="xs" className={styles.note}>Illustrative plan and trees. Phases 1B–4 and road corridors are proposed.</Text>
+      <MapLegend id="leaflet-legend" view={view} />
+      <Text size="xs" className={styles.note}>{view === 'phase' ? 'Registered Phase 1A lots with illustrative road and landscape context.' : 'Illustrative plan and trees. Phases 1B–4 and road corridors are proposed.'}</Text>
       {!ready && <Text role={failed ? 'alert' : 'status'} size="sm">{failed ? <>The site plan could not load. Please refresh or <a href="#/contact">contact us for lot details</a>.</> : 'Loading site plan…'}</Text>}
-      <div ref={container} className={styles.map} role="region" aria-label="Interactive site plan" aria-describedby="leaflet-help leaflet-legend" aria-busy={!ready} />
+      <div ref={container} data-view={view} className={styles.map} role="region" aria-label="Interactive site plan" aria-describedby="leaflet-help leaflet-legend" aria-busy={!ready} />
       {overlay && createPortal(<SiteContext view={view} />, overlay)}
       {selected && popupContent && createPortal(
         <aside aria-label="Unit details" className={styles.details}>

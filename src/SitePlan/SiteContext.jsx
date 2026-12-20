@@ -4,7 +4,7 @@ import { phases } from './site-phase-areas.json';
 import features from './site-map-features.json';
 import units from './phase-one-units.json';
 import landscape from './site-landscape.json';
-import { lotTransform } from './plan-geometry';
+import { lotTransform, planBounds } from './plan-geometry';
 import styles from './SitePlan.module.css';
 
 const phaseMarkers = [
@@ -26,7 +26,7 @@ export default function SiteContext({ view }) {
   const phaseView = view === 'phase';
   const visibleMarkers = phaseView ? phaseMarkers.filter(([label]) => label === '1A') : phaseMarkers;
   return (
-    <g aria-hidden="true" className={styles.siteContext}>
+    <g aria-hidden="true" className={styles.siteContext} clipPath={phaseView ? `url(#${clipId}-phase-context)` : undefined}>
       <path className={styles.lake} d={lakeOutline} />
       <path className={styles.surveyLine} d="M69 58 121 56 151 466 169 865 M142 24 1040 0 M142 41 1040 16 M142 54 1040 29 M148 67 994 39 1021 882 M116 899 1033 874" />
       <g data-map-feature="roads" mask={`url(#${clipId}-roads)`}>
@@ -35,6 +35,9 @@ export default function SiteContext({ view }) {
       </g>
       <path className={styles.pond} data-map-feature="phase-4-pond" d={features.phaseFourPond} />
       <defs>
+        <clipPath id={`${clipId}-phase-context`} clipPathUnits="userSpaceOnUse">
+          <rect x={planBounds.phase[0]} y={planBounds.phase[1]} width={planBounds.phase[2]} height={planBounds.phase[3]} />
+        </clipPath>
         <mask id={`${clipId}-trees`} maskUnits="userSpaceOnUse" x="90" y="-15" width="1000" height="970">
           <rect x="90" y="-15" width="1000" height="970" fill="white" />
           <g fill="black" stroke="black" strokeWidth="8" strokeLinejoin="round">
@@ -73,7 +76,7 @@ export default function SiteContext({ view }) {
           </clipPath>
         )))}
       </defs>
-      {phases.map(({ phase, colorVariable, blocks, clippedBlocks }) => (
+      {!phaseView && phases.map(({ phase, colorVariable, blocks, clippedBlocks }) => (
         <g key={phase} data-phase-area={phase} mask={`url(#${clipId}-blocks)`} style={{ '--phase-color': `var(${colorVariable})` }}>
           <path className={styles.proposed} d={blocks.map((index) => futureBlocks[index]).join(' ')} fillRule="evenodd" />
           {clippedBlocks.map(({ block }) => (

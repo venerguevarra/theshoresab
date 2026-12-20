@@ -107,6 +107,10 @@
   margin: 1rem;
 }
 
+.map :global(.leaflet-popup[data-shifted] .leaflet-popup-tip-container) {
+  display: none;
+}
+
 .details :global(p) {
   margin: 0;
 }
@@ -141,6 +145,11 @@
   .map {
     aspect-ratio: 300 / 420;
     min-height: 32rem;
+  }
+
+  .map[data-view='whole'] {
+    aspect-ratio: 950 / 895;
+    min-height: 24rem;
   }
 
   .actions {

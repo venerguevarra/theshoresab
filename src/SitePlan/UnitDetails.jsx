@@ -63,11 +63,11 @@ export function UnitFacts({ unit }) {
   );
 }
 
-export function MapLegend({ id = 'site-plan-legend' }) {
+export function MapLegend({ id = 'site-plan-legend', view = 'whole' }) {
   return (
     <ul id={id} className={styles.legend} aria-label="Map legend">
       <li className={styles.registeredKey}>Phase 1A</li>
-      {phases.map(({ phase, colorVariable }) => (
+      {view === 'whole' && phases.map(({ phase, colorVariable }) => (
         <li key={phase} data-phase-key={phase} style={{ '--key-color': `var(${colorVariable})` }}>Phase {phase}</li>
       ))}
       <li className={styles.soldKey}>Sold</li>
