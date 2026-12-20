@@ -69,7 +69,7 @@ try {
         });
         return { ratios, scrolls: popup.scrollHeight > popup.clientHeight + 1 || popup.scrollWidth > popup.clientWidth + 1 };
       });
-      assert.ok(priceReadability.ratios.length >= 4);
+      assert.ok(priceReadability.ratios.length >= 3);
       assert.ok(priceReadability.ratios.every((ratio) => ratio >= 4.5), 'Price and supporting text have readable contrast');
       assert.equal(priceReadability.scrolls, false, 'The full popup has no internal scrolling');
       assert.doesNotMatch(await details.innerText(), /2020|Dec(?:ember)?\.? 1/);

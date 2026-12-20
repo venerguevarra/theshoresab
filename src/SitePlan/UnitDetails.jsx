@@ -40,8 +40,7 @@ export function UnitFacts({ unit }) {
         <div className={styles.priceSummary}>
           <Text size="xs" className={styles.priceLabel}>Calculated presale · CAD</Text>
           <Text className={styles.priceAmount}>{presaleFormat.format(presaleCents / 100)}</Text>
-          <Text size="xs" className={styles.priceLabel}>Appraised value: {appraisedFormat.format(appraisedValue)}</Text>
-          <Text size="xs" className={styles.priceNote}>{pricing.presaleDiscountPercent}% below appraised value.</Text>
+          <Text size="xs" className={styles.priceLabel}>Appraised: {appraisedFormat.format(appraisedValue)} · {pricing.presaleDiscountPercent}% off</Text>
         </div>
       )}
       <dl className={styles.properties}>

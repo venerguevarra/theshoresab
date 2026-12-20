@@ -377,12 +377,6 @@
   line-height: 1.2;
 }
 
-.priceNote {
-  color: var(--muted);
-  font-size: .75rem;
-  line-height: 1.45;
-}
-
 .properties > div {
   display: flex;
   flex-wrap: wrap;

@@ -41,8 +41,7 @@ try {
     } else {
       assert.ok(row, `Unsold unit ${unit} has an explicit source value`);
       await details.getByText(presaleFormat.format(row.presale), { exact: true }).waitFor();
-      await details.getByText(`Appraised value: ${appraisedFormat.format(row.appraised)}`, { exact: true }).waitFor();
-      assert.match(await details.innerText(), /30% below appraised value/);
+      await details.getByText(`Appraised: ${appraisedFormat.format(row.appraised)} · 30% off`, { exact: true }).waitFor();
       assert.doesNotMatch(await details.innerText(), /2020|Dec(?:ember)?\.? 1/);
       assert.equal(await details.getByRole('link').getAttribute('href'), `#/contact?unit=${unit}`);
     }
