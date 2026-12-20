@@ -355,7 +355,6 @@ function Home() {
               aria-label="The Shores at Lake Isle teaser"
               aria-describedby="overview-caption"
               autoPlay={!reduceMotion}
-              muted
               controls
               playsInline
               preload={reduceMotion ? 'none' : 'metadata'}
