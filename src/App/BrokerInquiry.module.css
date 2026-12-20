@@ -38,8 +38,7 @@
   min-height: 2.75rem;
 }
 
-.field,
-.messageField {
+.field {
   min-width: 0;
 }
 
@@ -53,32 +52,12 @@
   margin-bottom: .375rem;
 }
 
-.messageField {
-  display: flex;
-  flex-direction: column;
-}
-
-.messageWrapper {
-  flex: 1;
-  display: flex;
-}
-
-.messageInput {
-  flex: 1;
-  min-height: 9rem;
-}
-
 .formFooter {
   border-top: 1px solid #dbe2e8;
   padding-top: 1.25rem;
 }
 
 @media (max-width: 47.99em) {
-  .messageInput {
-    height: 7rem;
-    min-height: 7rem;
-  }
-
   .submit {
     align-self: stretch;
     padding-inline: 1rem;

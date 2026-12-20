@@ -38,20 +38,24 @@ try {
       await page.screenshot({ path: `screenshots/promo-home-${colorScheme}-${width}.png` });
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
       await page.getByRole('navigation').getByRole('link', { name: 'Contact Us' }).click();
+      const inquiryPanel = await page.locator('main form').locator('..').boundingBox();
+      const brokerPanel = await page.getByRole('region', { name: 'Explore your financing options' }).boundingBox();
+      if (width >= 768) {
+        assert.ok(brokerPanel.x >= inquiryPanel.x + inquiryPanel.width);
+        assert.ok(Math.abs(brokerPanel.y - inquiryPanel.y) < 2);
+      } else {
+        assert.ok(brokerPanel.y >= inquiryPanel.y + inquiryPanel.height);
+      }
+      await page.screenshot({ path: `screenshots/contact-sections-${colorScheme}-${width}.png`, fullPage: true, animations: 'disabled' });
       await page.getByRole('button', { name: 'Connect with a broker' }).click();
       const dialog = page.getByRole('dialog', { name: 'Connect with a mortgage broker' });
       await dialog.waitFor();
       await dialog.getByLabel('Name', { exact: false }).focus();
       const contactBounds = await dialog.getByLabel('Name', { exact: false }).boundingBox();
       const messageBounds = await dialog.getByLabel('Message (optional)').boundingBox();
-      if (width >= 768) {
-        assert.ok(messageBounds.x > contactBounds.x + contactBounds.width);
-        assert.ok(Math.abs(messageBounds.y - contactBounds.y) < 2);
-      } else {
-        const phoneBounds = await dialog.getByLabel('Phone (optional)').boundingBox();
-        assert.ok(messageBounds.y > phoneBounds.y + phoneBounds.height);
-        assert.ok(Math.abs(messageBounds.x - contactBounds.x) < 2);
-      }
+      const phoneBounds = await dialog.getByLabel('Phone (optional)').boundingBox();
+      assert.ok(messageBounds.y > phoneBounds.y + phoneBounds.height);
+      assert.ok(Math.abs(messageBounds.x - contactBounds.x) < 2);
       await page.screenshot({ path: `screenshots/broker-${colorScheme}-${width}.png`, animations: 'disabled' });
       const submit = dialog.getByRole('button', { name: 'Request an introduction' });
       await submit.click();

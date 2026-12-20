@@ -1,9 +1,9 @@
 import { useRef, useState } from 'react';
-import { Button, Checkbox, Modal, Paper, SimpleGrid, Stack, Text, Textarea, TextInput, Title } from '@mantine/core';
+import { Button, Checkbox, Modal, Paper, Stack, Text, Textarea, TextInput, Title } from '@mantine/core';
 import { inquiryLimits, sendBrokerInquiry, validateInquiry } from './inquiry.js';
 import styles from './BrokerInquiry.module.css';
 
-export default function BrokerInquiry() {
+export default function BrokerInquiry({ className }) {
   const [opened, setOpened] = useState(false);
   const [errors, setErrors] = useState({});
   const [submission, setSubmission] = useState(null);
@@ -71,7 +71,7 @@ export default function BrokerInquiry() {
 
   return (
     <>
-      <Paper component="section" aria-labelledby="broker-heading" radius="md" className={styles.card}>
+      <Paper component="section" aria-labelledby="broker-heading" radius="md" className={[styles.card, className].filter(Boolean).join(' ')}>
         <div className={styles.copy}>
           <Text className={styles.eyebrow}>Your next step</Text>
           <Title order={2} id="broker-heading">Explore your financing options</Title>
@@ -84,7 +84,7 @@ export default function BrokerInquiry() {
         onClose={close}
         title="Connect with a mortgage broker"
         centered
-        size="48rem"
+        size="lg"
         padding="lg"
         radius="lg"
         closeOnClickOutside={!sending}
@@ -94,19 +94,16 @@ export default function BrokerInquiry() {
         <form onSubmit={submit} onChange={clearError} noValidate aria-label="Mortgage broker introduction" aria-describedby="broker-description" aria-busy={sending}>
           <Stack gap="lg">
             <Text id="broker-description" size="sm" className={styles.intro}>Request an introduction to discuss financing a lot at The Shores.</Text>
-            <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="lg">
-              <Stack gap="md">
-                <TextInput {...fieldProps('name')} label="Name" autoComplete="name" data-autofocus required />
-                <TextInput {...fieldProps('email')} label="Email" type="email" autoComplete="email" required />
-                <TextInput {...fieldProps('phone')} label="Phone (optional)" type="tel" autoComplete="tel" />
-              </Stack>
+            <Stack gap="md">
+              <TextInput {...fieldProps('name')} label="Name" autoComplete="name" data-autofocus required />
+              <TextInput {...fieldProps('email')} label="Email" type="email" autoComplete="email" required />
+              <TextInput {...fieldProps('phone')} label="Phone (optional)" type="tel" autoComplete="tel" />
               <Textarea
                 {...fieldProps('message')}
                 label="Message (optional)"
                 rows={3}
-                classNames={{ root: styles.messageField, label: styles.fieldLabel, wrapper: styles.messageWrapper, input: styles.messageInput }}
               />
-            </SimpleGrid>
+            </Stack>
             <Stack gap="md" className={styles.formFooter}>
               <Checkbox
                 name="consent"

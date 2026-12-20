@@ -565,8 +565,8 @@ function Contact({ hash }) {
   }
 
   return (
-    <>
-    <div className={styles.splitPanel}>
+    <div className={styles.contactSections}>
+    <div className={`${styles.splitPanel} ${styles.contactPanel}`}>
       <section className={styles.pageIntro} aria-labelledby="contact-heading">
         <Title order={1} id="contact-heading">Ask about a lot or phase</Title>
         <Text className={styles.lead}>
@@ -589,7 +589,7 @@ function Contact({ hash }) {
         <TextInput {...fieldProps('email')} type="email" label="Email" autoComplete="email" required />
         <TextInput {...fieldProps('phone')} type="tel" label="Phone" autoComplete="tel" />
         <TextInput key={inquiryUnit} {...fieldProps('lotOrPhase')} label="Unit or phase of interest" defaultValue={inquiryUnit} />
-        <Textarea {...fieldProps('message')} label="Message" required rows={4} />
+        <Textarea {...fieldProps('message')} label="Message" required rows={4} className={styles.inquiryWide} />
         <div className={styles.inquiryActions}>
           <Button type="submit" size="md" radius={actionRadius} className={styles.primaryAction} loading={sending}>
             Send inquiry
@@ -599,8 +599,8 @@ function Contact({ hash }) {
         </div>
       </form>
     </div>
-    <BrokerInquiry />
-    </>
+    <BrokerInquiry className={styles.brokerPanel} />
+    </div>
   );
 }
 
