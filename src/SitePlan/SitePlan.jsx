@@ -231,7 +231,7 @@ export default function SitePlan({ actionRadius, actionClassName }) {
         </Group>
       </div>
       <MapLegend id="leaflet-legend" />
-      <Text size="xs" className={styles.note}>Illustrative plan. Phases 1B–4 and road corridors are proposed.</Text>
+      <Text size="xs" className={styles.note}>Illustrative plan and trees. Phases 1B–4 and road corridors are proposed.</Text>
       {!ready && <Text role={failed ? 'alert' : 'status'} size="sm">{failed ? <>The site plan could not load. Please refresh or <a href="#/contact">contact us for lot details</a>.</> : 'Loading site plan…'}</Text>}
       <div ref={container} className={styles.map} role="region" aria-label="Interactive site plan" aria-describedby="leaflet-help leaflet-legend" aria-busy={!ready} />
       {overlay && createPortal(<SiteContext view={view} />, overlay)}

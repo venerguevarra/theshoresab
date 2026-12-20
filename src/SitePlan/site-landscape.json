@@ -1,0 +1,125 @@
+{
+  "source": "Illustrative tree symbols in open reserve context, guided by Whole site 2025.pdf and the reserve/pond outline in 1721569 units.pdf. The PDFs do not survey individual trees. These symbols do not represent exact tree positions, quantities, species, retention or proposed planting.",
+  "areas": [
+    {
+      "name": "Phase 1A pond reserve",
+      "trees": [
+        [
+          333,
+          232,
+          0
+        ],
+        [
+          343,
+          239,
+          1
+        ],
+        [
+          332,
+          246,
+          2
+        ],
+        [
+          350,
+          248,
+          0
+        ],
+        [
+          341,
+          256,
+          1
+        ],
+        [
+          344,
+          362,
+          1
+        ],
+        [
+          355,
+          367,
+          2
+        ],
+        [
+          423,
+          337,
+          1
+        ],
+        [
+          433,
+          327,
+          2
+        ],
+        [
+          426,
+          318,
+          0
+        ]
+      ]
+    },
+    {
+      "name": "Northern pond reserve",
+      "trees": [
+        [
+          458,
+          258,
+          0
+        ],
+        [
+          474,
+          263,
+          1
+        ]
+      ]
+    },
+    {
+      "name": "Eastern pond reserve",
+      "trees": [
+        [
+          934,
+          287,
+          2
+        ],
+        [
+          936,
+          265,
+          0
+        ],
+        [
+          925,
+          243,
+          1
+        ],
+        [
+          907,
+          224,
+          2
+        ]
+      ]
+    },
+    {
+      "name": "Southern environmental reserve context",
+      "trees": [
+        [
+          350,
+          622,
+          0
+        ],
+        [
+          341,
+          641,
+          1
+        ],
+        [
+          339,
+          650,
+          0
+        ],
+        [
+          285,
+          825,
+          1
+        ]
+      ]
+    }
+  ]
+}

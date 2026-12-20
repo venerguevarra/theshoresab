@@ -3,6 +3,7 @@ import geometry from './site-context-geometry.json';
 import { phases } from './site-phase-areas.json';
 import features from './site-map-features.json';
 import units from './phase-one-units.json';
+import landscape from './site-landscape.json';
 import { lotTransform } from './plan-geometry';
 import styles from './SitePlan.module.css';
 
@@ -34,6 +35,21 @@ export default function SiteContext({ view }) {
       </g>
       <path className={styles.pond} data-map-feature="phase-4-pond" d={features.phaseFourPond} />
       <defs>
+        <mask id={`${clipId}-trees`} maskUnits="userSpaceOnUse" x="90" y="-15" width="1000" height="970">
+          <rect x="90" y="-15" width="1000" height="970" fill="white" />
+          <g fill="black" stroke="black" strokeWidth="8" strokeLinejoin="round">
+            <path d={geometry.futureBlocks} fillRule="evenodd" />
+            <path d={`${lakeOutline} ${pondOutlines} ${features.phaseFourPond}`} />
+          </g>
+          <path d={`${features.roadCorridors} ${features.roadAllowance}`} fill="none" stroke="black" strokeWidth="18" strokeLinecap="round" strokeLinejoin="round" />
+          <g transform={`matrix(${lotTransform.join(' ')})`} fill="black" stroke="black" strokeWidth="28" strokeLinejoin="round">
+            {units.map(({ number, points }) => <polygon key={number} points={points} />)}
+          </g>
+          {features.labels.map(({ text, x, y, rotate }) => (
+            <rect key={`${text}-${x}`} x={x - text.length * 3.4 - 5} y={y - 14} width={text.length * 6.8 + 10} height="22" fill="black" transform={rotate ? `rotate(${rotate} ${x} ${y})` : undefined} />
+          ))}
+          {phaseMarkers.map(([label, x, y]) => <circle key={label} cx={x} cy={y} r="22" fill="black" />)}
+        </mask>
         <mask id={`${clipId}-blocks`} maskUnits="userSpaceOnUse" x="90" y="-15" width="1000" height="970">
           <rect x="90" y="-15" width="1000" height="970" fill="white" />
           <path d={`${lakeOutline} ${pondOutlines} ${features.phaseFourPond}`} fill="black" stroke="black" strokeWidth="2.5" />
@@ -66,6 +82,14 @@ export default function SiteContext({ view }) {
         </g>
       ))}
       <path className={styles.pond} d={pondOutlines} />
+      <g data-map-feature="trees" mask={`url(#${clipId}-trees)`}>
+        {landscape.areas.flatMap(({ name, trees }) => trees.map(([x, y, variant]) => (
+          <g key={`${name}-${x}-${y}`} data-map-tree="illustrative" transform={`translate(${x} ${y}) rotate(${variant * 37}) scale(${variant === 0 ? 1.1 : 0.9})`}>
+            <path className={styles.treeCrown} d="M0 -4.8 C1.6 -5.6 3.6 -4.3 3.4 -2.7 C5.4 -2.2 5.3 .6 3.8 1.4 C4.2 3.5 2.1 4.7 .5 3.8 C-1 5 -3.4 4 -3.3 2.3 C-5.5 1.9 -5.3 -.8 -3.8 -1.7 C-4.4 -3.7 -2 -5.2 0 -4.8Z" />
+            <path className={styles.treeBranches} d="M0 2.7 -.3 -2.8 M-.1 .8 2.4 -.8 M-.2 -.7 -2.4 -2" />
+          </g>
+        )))}
+      </g>
       {!phaseView && <text className={styles.lakeLabel} x="656" y="713" textAnchor="middle">Isle Lake</text>}
       <g transform={phaseView ? 'translate(-885 22)' : undefined}>
         <path className={styles.north} d="M1019 53 1011 73 1019 69 1027 73Z" />

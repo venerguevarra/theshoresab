@@ -31,6 +31,7 @@ try {
     const groups = {
       roads: [...copy.querySelectorAll('[data-map-feature="roads"]')],
       blocks: [...copy.querySelectorAll('[data-phase-area]')],
+      trees: [...copy.querySelectorAll('[data-map-feature="trees"]')],
       lots: units.map(({ points }) => {
         const parent = document.createElementNS('http://www.w3.org/2000/svg', 'g');
         parent.setAttribute('transform', `matrix(${lotTransform.join(' ')})`);
@@ -74,6 +75,7 @@ try {
     }
     const collisions = {};
     const pairs = [['roads', 'blocks'], ['roads', 'lots'], ['roads', 'water'], ['blocks', 'lots'], ['blocks', 'water'], ['lots', 'water']];
+    for (const other of ['roads', 'blocks', 'lots', 'water']) pairs.push(['trees', other]);
     const phaseNames = Object.keys(groups).filter((name) => name.startsWith('phase-'));
     phaseNames.forEach((name, index) => phaseNames.slice(index + 1).forEach((other) => pairs.push([name, other])));
     for (const [a, b] of pairs) {
