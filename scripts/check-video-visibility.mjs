@@ -70,24 +70,46 @@ for (const [route, label] of [['home', 'The Shores at Lake Isle teaser'], ['lots
 
   const strict = await chromium.launch({ channel: 'chrome', args: ['--autoplay-policy=user-gesture-required'] });
   try {
-    const page = await strict.newPage();
-    await page.goto(siteUrl, { waitUntil: 'domcontentloaded' });
-    const video = page.locator('video').and(page.getByLabel(label));
-    // Playwright evaluate calls can grant user activation. Scroll without granting it
-    // so this case exercises a real browser denial of audible automatic playback.
-    const session = await page.context().newCDPSession(page);
-    await session.send('Runtime.evaluate', { expression: 'document.fonts.ready', awaitPromise: true, userGesture: false });
-    await session.send('Runtime.evaluate', {
-      expression: `(${centerVideo.toString()})(document.querySelector('main video'))`,
-      userGesture: false,
-    });
-    await page.waitForTimeout(150);
-    const state = await session.send('Runtime.evaluate', { expression: 'document.querySelector("main video").paused', returnByValue: true, userGesture: false });
-    assert.equal(state.result.value, true, 'Browser policy can block audible autoplay');
-    await video.press('Space');
-    await page.waitForFunction(playing);
+    for (const width of [1440, 390]) {
+      const page = await strict.newPage({ viewport: { width, height: 900 }, hasTouch: width < 600 });
+      await page.goto(siteUrl, { waitUntil: 'domcontentloaded' });
+      const video = page.locator('video').and(page.getByLabel(label));
+      // Playwright evaluate calls can grant user activation. Scroll without granting it
+      // so this case exercises a real browser denial of audible automatic playback.
+      const session = await page.context().newCDPSession(page);
+      await session.send('Runtime.evaluate', { expression: 'document.fonts.ready', awaitPromise: true, userGesture: false });
+      await session.send('Runtime.evaluate', {
+        expression: `(${centerVideo.toString()})(document.querySelector('main video'))`,
+        userGesture: false,
+      });
+      const readState = async () => (await session.send('Runtime.evaluate', {
+        expression: '({ paused: document.querySelector("main video").paused, muted: document.querySelector("main video").muted, time: document.querySelector("main video").currentTime })',
+        returnByValue: true, userGesture: false,
+      })).result.value;
+      let state;
+      for (let attempt = 0; attempt < 100; attempt++) {
+        state = await readState();
+        if (!state.paused && state.muted && state.time > 0) break;
+        await page.waitForTimeout(100);
+      }
+      assert.equal(state.paused, false, 'Blocked audible autoplay retries without sound');
+      assert.equal(state.muted, true, 'Fallback starts muted');
+      assert.ok(state.time > 0, 'Fallback playback advances');
+      await session.send('Runtime.evaluate', { expression: `(${clipVideo.toString()})(document.querySelector('main video'))`, userGesture: false });
+      await page.waitForFunction(paused);
+      await session.send('Runtime.evaluate', { expression: `(${centerVideo.toString()})(document.querySelector('main video'))`, userGesture: false });
+      await page.waitForFunction(() => !document.querySelector('main video').paused);
+      await video.evaluate(element => { element.muted = false; });
+      await page.waitForFunction(playing);
+      await video.evaluate(element => element.pause());
+      await video.evaluate(clipVideo);
+      await video.evaluate(centerVideo);
+      await page.waitForTimeout(150);
+      assert.equal(await video.evaluate(element => element.paused), true, 'Manual pause still works after fallback');
+      await page.close();
+    }
   } finally {
     await strict.close();
   }
-  console.log(`${route}: full-visibility play, one-pixel exit pause, resume, manual pause, reduced motion, navigation and audible-autoplay fallback passed.`);
+  console.log(`${route}: full-visibility play, one-pixel exit pause, resume, manual pause, reduced motion, navigation and muted-autoplay fallback passed.`);
 }

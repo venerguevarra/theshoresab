@@ -264,6 +264,8 @@ function useVisibleVideo() {
     let fullyVisible = false;
     let visitorPaused = false;
     let visibilityPause = false;
+    let disposed = false;
+    let playPending = false;
 
     const isInViewport = () => {
       const bounds = video.getBoundingClientRect();
@@ -277,12 +279,28 @@ function useVisibleVideo() {
         video.pause();
       }
     };
+    const canAutoPlay = () => !disposed && fullyVisible && isInViewport() && !document.hidden
+      && !reduceMotion && !visitorPaused && !video.ended;
+    const startPlayback = async () => {
+      if (playPending) return;
+      playPending = true;
+      try {
+        await video.play();
+      } catch (error) {
+        // Retry only permission denials, while this video is still eligible.
+        if (error.name === 'NotAllowedError' && !video.muted && canAutoPlay()) {
+          video.muted = true;
+          try { await video.play(); } catch { /* Native Play remains available. */ }
+        }
+      } finally {
+        playPending = false;
+      }
+    };
     const updatePlayback = () => {
       if (!fullyVisible || !isInViewport() || document.hidden) {
         pauseForVisibility();
-      } else if (!reduceMotion && !visitorPaused && video.paused && !video.ended) {
-        // Audible autoplay may be blocked; native Play remains available.
-        video.play().catch(() => {});
+      } else if (canAutoPlay() && video.paused) {
+        startPlayback();
       }
     };
     const onPlay = () => {
@@ -313,6 +331,7 @@ function useVisibleVideo() {
       checkViewport();
     }
     return () => {
+      disposed = true;
       observer?.disconnect();
       window.removeEventListener('scroll', checkViewport);
       window.removeEventListener('resize', checkViewport);
