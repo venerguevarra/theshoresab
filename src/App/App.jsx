@@ -602,10 +602,18 @@ function Contact({ hash }) {
   const presaleInquiry = inquiryParams.get('topic') === 'presale';
   const inquiryMessage = presaleInquiry ? 'I’d like to learn more about presale pricing and current lot availability at The Shores.' : '';
   const inquiryUnit = /^(?:[1-9]|[1-6]\d|7[0-7])$/.test(requestedUnit) ? `Phase 1A, Unit ${requestedUnit}` : '';
+  const nameInputRef = useRef(null);
   const [errors, setErrors] = useState({});
   const [submission, setSubmission] = useState(null);
   const [sending, setSending] = useState(false);
   const submissionInProgress = useRef(false);
+
+  useEffect(() => {
+    if (!inquiryUnit) return;
+    // Run after navigation restores the page position and main-content focus.
+    const frame = requestAnimationFrame(() => nameInputRef.current?.focus());
+    return () => cancelAnimationFrame(frame);
+  }, [inquiryUnit]);
 
   async function submitInquiry(event) {
     event.preventDefault();
@@ -684,7 +692,7 @@ function Contact({ hash }) {
         onSubmit={submitInquiry}
         onChange={handleInquiryChange}
       >
-        <TextInput {...fieldProps('name')} label="Name" autoComplete="name" required />
+        <TextInput ref={nameInputRef} {...fieldProps('name')} label="Name" autoComplete="name" required />
         <TextInput {...fieldProps('email')} type="email" label="Email" autoComplete="email" required />
         <TextInput {...fieldProps('phone')} type="tel" label="Phone" autoComplete="tel" />
         <TextInput key={inquiryUnit} {...fieldProps('lotOrPhase')} label="Unit or phase of interest" defaultValue={inquiryUnit} />
