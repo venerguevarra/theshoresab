@@ -255,27 +255,12 @@ function SiteGallery() {
   );
 }
 
-function Home() {
+function useVisibleVideo() {
   const reduceMotion = useMediaQuery('(prefers-reduced-motion: reduce)', false, { getInitialValueInEffect: false });
-  const factsRef = useRef(null);
-  const teaserRef = useRef(null);
-  const [factsVisible, setFactsVisible] = useState(false);
+  const videoRef = useRef(null);
 
   useEffect(() => {
-    if (reduceMotion || !('IntersectionObserver' in window)) return;
-
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.intersectionRatio < 0.2) return;
-      setFactsVisible(true);
-      observer.disconnect();
-    }, { threshold: 0.2 });
-
-    observer.observe(factsRef.current);
-    return () => observer.disconnect();
-  }, [reduceMotion]);
-
-  useEffect(() => {
-    const video = teaserRef.current;
+    const video = videoRef.current;
     let fullyVisible = false;
     let visitorPaused = false;
     let visibilityPause = false;
@@ -336,6 +321,27 @@ function Home() {
       video.removeEventListener('pause', onPause);
       video.pause();
     };
+  }, [reduceMotion]);
+
+  return { videoRef, reduceMotion };
+}
+
+function Home() {
+  const { videoRef: teaserRef, reduceMotion } = useVisibleVideo();
+  const factsRef = useRef(null);
+  const [factsVisible, setFactsVisible] = useState(false);
+
+  useEffect(() => {
+    if (reduceMotion || !('IntersectionObserver' in window)) return;
+
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.intersectionRatio < 0.2) return;
+      setFactsVisible(true);
+      observer.disconnect();
+    }, { threshold: 0.2 });
+
+    observer.observe(factsRef.current);
+    return () => observer.disconnect();
   }, [reduceMotion]);
 
   return (
@@ -513,6 +519,7 @@ function Home() {
 }
 
 function Lots({ openCookieSettings }) {
+  const { videoRef: progressRef, reduceMotion } = useVisibleVideo();
   return (
     <>
       <Suspense fallback={<Paper withBorder radius="lg" p="xl"><Title order={1}>Find your lot</Title><Text role="status">Loading site plan…</Text></Paper>}>
@@ -551,11 +558,12 @@ function Lots({ openCookieSettings }) {
       <section className={styles.progress} aria-labelledby="progress-heading">
         <Title order={2} id="progress-heading">Development progress</Title>
         <video
+          ref={progressRef}
           className={`${styles.siteVideo} ${styles.progressVideo}`}
           aria-labelledby="progress-heading"
           controls
           playsInline
-          preload="none"
+          preload={reduceMotion ? 'none' : 'metadata'}
           poster={`${publicBase}images/development-progress-poster.jpg`}
           width="1280"
           height="720"

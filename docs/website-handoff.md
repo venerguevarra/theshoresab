@@ -1,6 +1,6 @@
 # The Shores at Lake Isle website handoff
 
-## Current state — December 20, 2026
+## Current state — December 24, 2026
 
 - Repository `https://github.com/venerguevarra/theshoresab.git`. Work on `website-redesign` for the full site. It contains the code, web-ready media, inventory, and this handoff.
 - Team preview is [theshoresab.ca/preview/](https://theshoresab.ca/preview/). The coming-soon page remains at the public root until the full-site launch is explicitly approved.
@@ -65,6 +65,9 @@
 - Extent-update verification passed `pnpm build`, full-site checks, existing Leaflet popup/contrast checks, all 77 lot-price mappings, the dedicated pan/zoom limit checks at 1440/390/320 in light/dark, and all 16 geometry overlap pairs. Desktop/mobile previews were reviewed. No inventory, source price or registered-boundary data changed.
 
 - Phase-specific map extents are deployed in the latest release above. Hosted checks passed distinct Phase 1A/Whole site scales, minimum/maximum zoom, bounded panning and Reset at 1440, 390 and 320 pixels in light/dark. All five hosted JS/CSS assets match the release build; homepage, lot prices, popup layout, inquiry prefilling and broker-dialog smoke checks passed. No forms were submitted; the public root remains coming soon.
+
+- **Explore Lots video visibility — December 24.** The Development progress video now shares the homepage’s `useVisibleVideo` hook: automatic playback requires the entire video rectangle inside the viewport and a visible document; partial visibility pauses playback without resetting its position. Visitor pauses and reduced-motion preferences are respected, audible autoplay denials keep native Play available, and navigation cleanup stops playback. Both videos fit short viewports with uncropped letterboxing. Explore Lots now preloads metadata unless reduced motion is enabled. The existing video sources and posters are unchanged.
+- Verification: `pnpm build` and the expanded `scripts/check-video-visibility.mjs` cover both routes at 1440×900, 1440×500, 390×844 and 320×700 in light/dark, including one-pixel clipping, resume, manual pause, reduced motion, navigation and strict audible-autoplay fallback. Desktop/mobile screenshots were reviewed. The clipping test moves the lower edge outside the viewport because the Lots page footer can prevent moving the upper edge offscreen. Browser plugin and Mantine skills/checker are unavailable; regular Playwright/Chrome and the production build provide the available checks. This change is prepared on `website-redesign`; the hosted preview remains the last deployed revision above until a deployment is requested.
 
 ## Continue on another machine
 

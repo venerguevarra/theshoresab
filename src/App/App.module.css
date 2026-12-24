@@ -796,9 +796,6 @@
   aspect-ratio: 16 / 9;
   border-radius: var(--mantine-radius-md);
   background: var(--ink);
-}
-
-.overviewMedia .siteVideo {
   max-height: calc(100svh - 2rem);
   object-fit: contain;
 }
